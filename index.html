@@ -556,6 +556,7 @@
 
     /* Vertically Scrollable Table Body (strictly below Header) */
     #tableBodyScroll {
+      position: relative;
       flex: 1;
       min-height: 0;
       overflow-y: auto;
@@ -738,20 +739,20 @@
     #notionEditorBar {
       position: fixed;
       left: 0;
-      right: 0;
+      width: 100%;
       bottom: 0;
       z-index: 60;
       background: #1E1E1E;
       border-top: 1px solid var(--border);
       box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.65);
-      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
       opacity: 0;
       pointer-events: none;
       transform: translateY(16px);
-      transition: opacity 0.16s ease-out, transform 0.16s ease-out;
+      transition: opacity 0.14s ease-out, transform 0.14s ease-out;
     }
     #notionEditorBar.open {
       opacity: 1;
@@ -759,7 +760,7 @@
       transform: translateY(0);
     }
     #notionEditorBar.kb-active {
-      padding-bottom: 10px;
+      padding-bottom: 8px;
     }
 
     .editor-top {
@@ -1480,7 +1481,7 @@
           ['col1', 'col2', 'col3'].forEach((col) => {
             html +=
               '<label class="td-check" aria-label="' + col + '">' +
-              '<input type="checkbox" switch class="ios-haptic-switch" data-cb-id="' + r.id + '" data-cb-col="' + col + '"' + (r[col] ? ' checked' : '') + '>' +
+              '<input type="checkbox" switch tabindex="-1" class="ios-haptic-switch" data-cb-id="' + r.id + '" data-cb-col="' + col + '"' + (r[col] ? ' checked' : '') + '>' +
               '<span class="cb-box' + (r[col] ? ' checked' : '') + '">' + (r[col] ? CHECK_SVG : '') + '</span>' +
               '</label><div class="v-div"></div>';
           });
@@ -1553,13 +1554,17 @@
         window.scrollTo(0, 0);
         const vv = window.visualViewport;
         if (vv) {
-          const barH = editorBar.offsetHeight || 104;
+          const barH = editorBar.offsetHeight || 92;
           const kbOpen = vv.height < window.innerHeight - 80;
           editorBar.classList.toggle('kb-active', kbOpen);
           const topY = Math.max(0, Math.round(vv.offsetTop + vv.height - barH));
+          editorBar.style.left = Math.round(vv.offsetLeft) + 'px';
+          editorBar.style.width = Math.round(vv.width) + 'px';
           editorBar.style.top = topY + 'px';
           editorBar.style.bottom = 'auto';
         } else {
+          editorBar.style.left = '0px';
+          editorBar.style.width = '100%';
           editorBar.style.top = 'auto';
           editorBar.style.bottom = '0px';
         }
@@ -1571,23 +1576,41 @@
         if (!rowEl) return;
 
         const vv = window.visualViewport;
-        const barH = editorBar.offsetHeight || 104;
+        const barH = editorBar.offsetHeight || 92;
         const editorTop = vv ? (vv.offsetTop + vv.height - barH) : (window.innerHeight - barH);
         const scrollRect = tableBodyScroll.getBoundingClientRect();
         const rowRect = rowEl.getBoundingClientRect();
-        const visibleTop = scrollRect.top + 4;
-        const visibleBottom = Math.min(scrollRect.bottom, editorTop - 14);
 
-        if (rowRect.bottom > visibleBottom || rowRect.top < visibleTop) {
-          const visibleHeight = Math.max(80, visibleBottom - scrollRect.top);
-          const desiredOffset = Math.max(8, Math.min(visibleHeight * 0.42, visibleHeight - rowRect.height - 16));
-          const targetScrollTop = Math.max(0, rowEl.offsetTop - desiredOffset);
+        // Exact offset inside #tableBodyScroll regardless of offsetParent!
+        const rowTopInScroll = (rowRect.top - scrollRect.top) + tableBodyScroll.scrollTop;
+        const visibleHeight = Math.max(60, Math.min(scrollRect.bottom, editorTop - 10) - scrollRect.top);
+        const visibleTop = scrollRect.top + 2;
+        const visibleBottom = Math.min(scrollRect.bottom, editorTop - 10);
+
+        if (rowRect.top < visibleTop || rowRect.bottom > visibleBottom) {
+          // Center the active row nicely inside the visible area above the Notion Editor Bar
+          const desiredY = Math.max(0, Math.round((visibleHeight - rowRect.height) * 0.45));
+          const targetScrollTop = Math.max(0, Math.round(rowTopInScroll - desiredY));
           tableBodyScroll.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
         }
       }
 
+      function syncHorizontalForEditingField() {
+        if (!editingTarget) return;
+        if (editingTarget.field === 'title') {
+          if (tableHScroll.scrollLeft > 0) {
+            tableHScroll.scrollTo({ left: 0, behavior: 'smooth' });
+          }
+        } else {
+          // Pan right smoothly so the active 備註可掛 cell is clearly visible while typing
+          const maxLeft = Math.max(0, tableHScroll.scrollWidth - tableHScroll.clientWidth);
+          if (maxLeft > 0 && tableHScroll.scrollLeft < maxLeft) {
+            tableHScroll.scrollTo({ left: maxLeft, behavior: 'smooth' });
+          }
+        }
+      }
+
       function selectCellForEditing(rowId, field) {
-        haptic(10);
         if (!settingsPanel.classList.contains('hidden')) {
           settingsPanel.classList.add('hidden');
           settingsToggleBtn.classList.remove('active');
@@ -1598,7 +1621,7 @@
 
         editingTarget = { id: rowId, field: field };
         // Expand bottom spacer synchronously so lower rows (11主, 12蘋) can immediately scroll above keyboard
-        const spacerH = Math.max(Math.round(window.innerHeight * 0.65), 500);
+        const spacerH = Math.max(Math.round(window.innerHeight * 0.72), 520);
         bottomSpacer.style.height = spacerH + 'px';
 
         updateEditorUI();
@@ -1609,6 +1632,7 @@
         // CRITICAL iOS rule: focus synchronously inside user gesture so keyboard pops up immediately!
         editorInput.focus({ preventScroll: true });
         syncEditorBarPosition();
+        syncHorizontalForEditingField();
 
         requestAnimationFrame(() => {
           syncEditorBarPosition();
@@ -1632,6 +1656,8 @@
         editorBar.setAttribute('aria-hidden', 'true');
         editorBar.style.top = '';
         editorBar.style.bottom = '';
+        editorBar.style.left = '';
+        editorBar.style.width = '';
         bottomSpacer.style.height = '24px';
         syncCellHighlight();
 
@@ -1653,7 +1679,6 @@
         const nextIdx = idx + step;
         if (idx < 0 || nextIdx < 0 || nextIdx >= list.length) return;
 
-        haptic(10);
         editingTarget = { id: list[nextIdx].id, field: editingTarget.field };
         updateEditorUI();
         editorInput.focus({ preventScroll: true });
@@ -1917,17 +1942,17 @@
       // Notion Editor Bar events
       pillTitle.addEventListener('click', () => {
         if (!editingTarget) return;
-        haptic(10);
         editingTarget = { id: editingTarget.id, field: 'title' };
         updateEditorUI();
+        syncHorizontalForEditingField();
         editorInput.focus({ preventScroll: true });
       });
 
       pillNote.addEventListener('click', () => {
         if (!editingTarget) return;
-        haptic(10);
         editingTarget = { id: editingTarget.id, field: 'col4' };
         updateEditorUI();
+        syncHorizontalForEditingField();
         editorInput.focus({ preventScroll: true });
       });
 
@@ -2004,7 +2029,7 @@
           title: '🍁 楓 — 永久離線版',
           message:
             modeText +
-            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 支援 iOS Safari 原生 Taptic Engine 觸覺震動回饋\n• 所有資料自動儲存在手機本機（可於設定匯出 JSON 備份）\n• 版本：Web PWA v1.1.0',
+            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 支援 iOS Safari 原生 Taptic Engine 觸覺震動回饋\n• 所有資料自動儲存在手機本機（可於設定匯出 JSON 備份）\n• 版本：Web PWA v1.2.0',
           buttons: [{ label: '知道了', bold: true }]
         });
       });
