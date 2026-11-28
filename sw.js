@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maple-web-v1.2.0';
+const CACHE_NAME = 'maple-web-v1.2.1';
 const ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,13 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) => Promise.all(
+        ASSETS.map((asset) =>
+          fetch(new Request(asset, { cache: 'reload' }))
+            .then((res) => (res && res.status === 200 ? cache.put(asset, res) : null))
+            .catch(() => cache.add(asset).catch(() => null))
+        )
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -26,8 +32,8 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-first for HTML (always gets latest updates when online, instant cache fallback offline)
-// Cache-first for static icons & manifest
+// Always revalidate HTML via network (cache: 'no-cache') so updates appear immediately,
+// while still falling back instantly to offline cache when there is no internet.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
@@ -37,7 +43,7 @@ self.addEventListener('fetch', (event) => {
 
   if (isDocument) {
     event.respondWith(
-      fetch(event.request)
+      fetch(new Request(event.request.url, { cache: 'no-cache' }))
         .then((response) => {
           if (response && response.status === 200) {
             const copy = response.clone();

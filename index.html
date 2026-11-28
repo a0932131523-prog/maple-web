@@ -2018,6 +2018,21 @@
         }
       });
 
+      function forceCheckUpdate() {
+        const reloadFresh = () => {
+          window.location.replace(window.location.origin + window.location.pathname + '?u=' + Date.now());
+        };
+        const clearCaches = ('caches' in window)
+          ? caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {})
+          : Promise.resolve();
+        const unregSw = ('serviceWorker' in navigator)
+          ? navigator.serviceWorker.getRegistrations()
+              .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+              .catch(() => {})
+          : Promise.resolve();
+        Promise.all([clearCaches, unregSw]).then(reloadFresh);
+      }
+
       // Top & Controls bar actions
       document.getElementById('statusPillBtn').addEventListener('click', () => {
         haptic(10);
@@ -2029,8 +2044,11 @@
           title: '🍁 楓 — 永久離線版',
           message:
             modeText +
-            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 支援 iOS Safari 原生 Taptic Engine 觸覺震動回饋\n• 所有資料自動儲存在手機本機（可於設定匯出 JSON 備份）\n• 版本：Web PWA v1.2.0',
-          buttons: [{ label: '知道了', bold: true }]
+            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 支援 iOS Safari 原生 Taptic Engine 觸覺震動回饋\n• 所有資料自動儲存在手機本機（可於設定匯出 JSON 備份）\n• 版本：Web PWA v1.2.1',
+          buttons: [
+            { label: '檢查更新', onClick: forceCheckUpdate },
+            { label: '知道了', bold: true }
+          ]
         });
       });
 
@@ -2239,10 +2257,20 @@
       window.addEventListener('online', updateOnlineStatus);
       window.addEventListener('offline', updateOnlineStatus);
 
-      // Register Service Worker for 100% offline launch
+      // Register Service Worker for 100% offline launch + automatic instant updates
       if ('serviceWorker' in navigator) {
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+            .then((reg) => {
+              reg.update().catch(() => {});
+            })
+            .catch(() => {});
         });
       }
 
