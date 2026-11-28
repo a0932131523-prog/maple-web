@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>楓 - 楓之谷 M 行動小助手</title>
+
+  <!-- iOS Standalone PWA Settings (Permanent, Never Expires) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="楓">
+  <meta name="theme-color" content="#0F0F0F">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- Local Self-Contained Icons (100% Offline Ready) -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+
+  <style>
+    :root {
+      --bg: #0F0F0F;
+      --surface: #111111;
+      --header-surface: #161616;
+      --panel: #1F1F1F;
+      --control-bg: #222222;
+      --seg-bg: #2A2A2A;
+      --seg-active: #373737;
+      --border: #2F2F2F;
+      --subtle-border: #262626;
+      --text-primary: #E3E3E3;
+      --text-secondary: #9B9B9B;
+      --text-tertiary: #808080;
+      --text-muted: #5A5A5A;
+      --accent-blue: #2383E2;
+      --checkbox-border: #4C4C4C;
+      --row-editing: rgba(35, 131, 226, 0.11);
+      --cell-editing: rgba(35, 131, 226, 0.16);
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+
+      --col-title: 160px;
+      --col-1: 60px;
+      --col-2: 60px;
+      --col-3: 60px;
+      --col-4: 160px;
+      --col-4-eff: 160px;
+      --table-total-w: 504px;
+      --row-height: 48px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea {
+      font-family: inherit;
+      user-select: text;
+      -webkit-user-select: text;
+      font-size: 16px;
+    }
+
+    button {
+      font-family: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Root App Shell — 100% locked to viewport, immune to keyboard shifting */
+    #app {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 16px 6px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(34, 34, 34, 0.85);
+      border: 1px solid var(--subtle-border);
+      transition: transform 0.12s, background 0.15s;
+    }
+    .status-pill:active {
+      transform: scale(0.96);
+      background: #2c2c2c;
+    }
+    .status-pill .leaf { font-size: 14px; line-height: 1; }
+    .status-pill .dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.75);
+      flex-shrink: 0;
+    }
+    .status-pill .dot.offline {
+      background: var(--amber);
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.75);
+    }
+    .status-pill .label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .icon-btn:active {
+      background: var(--control-bg);
+      transform: scale(0.92);
+    }
+
+    /* Title Row */
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px 10px;
+      flex-shrink: 0;
+    }
+    .title-row h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.15;
+      letter-spacing: 0.5px;
+    }
+    .subtitle-pill {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--control-bg);
+      border: 1px solid var(--subtle-border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Controls Section */
+    .controls-wrap {
+      padding: 0 16px 10px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .controls-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .controls-left .star {
+      font-size: 16px;
+      color: var(--text-secondary);
+      line-height: 1;
+    }
+    .controls-left .list-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+    .controls-left .count {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+    .sync-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 5px rgba(16, 185, 129, 0.85);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .sync-dot.saving {
+      background: var(--amber);
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.85);
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ctrl-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-tertiary);
+      transition: color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .ctrl-btn.active { color: #FFFFFF; }
+    .ctrl-btn:active { background: var(--control-bg); transform: scale(0.9); }
+
+    .add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      padding: 6px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .add-btn:active { opacity: 0.85; transform: scale(0.94); }
+    .add-btn .sep {
+      width: 1px;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Search Bar */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .search-bar input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #FFFFFF;
+      font-size: 16px;
+      padding: 0;
+    }
+    .search-bar input::placeholder { color: var(--text-tertiary); }
+
+    /* Settings Panel */
+    .settings-panel {
+      background: var(--panel);
+      border: 1px solid var(--subtle-border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      max-height: 55vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .settings-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .settings-divider {
+      height: 1px;
+      background: var(--border);
+      width: 100%;
+    }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .settings-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .segmented {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--seg-bg);
+      padding: 3px;
+      border-radius: 7px;
+    }
+    .seg-btn {
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--seg-active);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .slider-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .slider-top .val {
+      color: #FFFFFF;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-blue);
+      margin: 0;
+      height: 22px;
+    }
+
+    /* Native-style iOS Toggle Switch */
+    .ios-switch {
+      position: relative;
+      width: 44px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .ios-switch .track {
+      position: absolute;
+      inset: 0;
+      background: #39393D;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+    .ios-switch .thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 22px;
+      height: 22px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .ios-switch input:checked + .track {
+      background: var(--accent-blue);
+    }
+    .ios-switch input:checked + .track .thumb {
+      transform: translateX(18px);
+    }
+
+    .backup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .backup-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--seg-bg);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: 7px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .backup-btn:active { background: var(--seg-active); transform: scale(0.97); }
+    .settings-feedback {
+      font-size: 11px;
+      font-weight: 500;
+      min-height: 0;
+    }
+    .settings-feedback.ok { color: var(--emerald); }
+    .settings-feedback.err { color: var(--rose); }
+
+    /* Table Viewport & Permanently Pinned Header Architecture */
+    #tableViewport {
+      flex: 1;
+      min-height: 0;
+      padding: 0 16px 12px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    #tableHScroll {
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      scrollbar-width: none;
+    }
+    #tableHScroll::-webkit-scrollbar { display: none; }
+
+    #tableCard {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: var(--table-total-w);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    /* Permanently Pinned Table Header */
+    #tableHeader {
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+      height: 46px;
+      background: var(--header-surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .th-cell {
+      display: flex;
+      align-items: center;
+      color: var(--text-tertiary);
+      font-size: 12px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+    .th-title {
+      width: var(--col-title);
+      padding: 0 12px;
+      gap: 5px;
+    }
+    .th-note {
+      width: var(--col-4-eff);
+      flex-shrink: 0;
+      padding: 0 12px;
+      gap: 5px;
+    }
+    .th-check {
+      width: var(--col-1);
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      transition: background 0.12s;
+    }
+    .th-check:active { background: #222222; }
+    .th-check .top-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+    }
+    .th-check .sub-lbl {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    .th-check .sub-lbl.restorable {
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .v-div {
+      width: 1px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    /* Vertically Scrollable Table Body (strictly below Header) */
+    #tableBodyScroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-x pan-y;
+      scrollbar-width: none;
+    }
+    #tableBodyScroll::-webkit-scrollbar { display: none; }
+
+    .task-row {
+      display: flex;
+      align-items: stretch;
+      height: var(--row-height);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s;
+    }
+    .task-row.row-editing {
+      background: var(--row-editing);
+    }
+
+    .td-title-wrap {
+      width: var(--col-title);
+      flex-shrink: 0;
+      display: flex;
+      align-items: stretch;
+    }
+    .reorder-controls {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-left: 4px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .reorder-btn {
+      width: 22px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+    .reorder-btn:disabled {
+      color: rgba(90, 90, 90, 0.35);
+      pointer-events: none;
+    }
+
+    .cell-tap-btn {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      text-align: left;
+      position: relative;
+      border-radius: 4px;
+      margin: 1px;
+      border: 1.5px solid transparent;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .cell-tap-btn.cell-active {
+      background: var(--cell-editing);
+      border-color: var(--accent-blue);
+    }
+    .cell-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      width: 100%;
+    }
+    .cell-title-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .cell-title-text.placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .cell-note-text {
+      font-size: 15px;
+      font-weight: 400;
+      color: #D4D4D4;
+    }
+
+    .td-check {
+      width: var(--col-1);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s;
+    }
+    .td-check:active {
+      background: #262626;
+    }
+    .td-check:active .cb-box {
+      transform: scale(0.88);
+    }
+    .cb-box {
+      width: 19px;
+      height: 19px;
+      border-radius: 4.5px;
+      border: 1.5px solid var(--checkbox-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), background 0.15s, border-color 0.15s;
+    }
+    .cb-box.checked {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .td-note-wrap {
+      width: var(--col-4-eff);
+      flex-shrink: 0;
+      display: flex;
+      align-items: stretch;
+    }
+    .del-btn {
+      width: 30px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: color 0.12s, background 0.12s;
+    }
+    .del-btn:active {
+      color: var(--rose);
+      background: #262626;
+    }
+
+    .empty-search {
+      height: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--text-tertiary);
+      font-size: 13px;
+    }
+
+    #bottomSpacer {
+      height: 24px;
+      width: 100%;
+    }
+
+    /* Notion-Style Cell Editor Bar (flush above iOS keyboard via visualViewport) */
+    #notionEditorBar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: #1E1E1E;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.65);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(16px);
+      transition: opacity 0.16s ease-out, transform 0.16s ease-out;
+    }
+    #notionEditorBar.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    #notionEditorBar.kb-active {
+      padding-bottom: 10px;
+    }
+
+    .editor-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .col-pills {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .col-pill {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--control-bg);
+      padding: 5px 9px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .col-pill.active {
+      background: rgba(35, 131, 226, 0.92);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .editor-row-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+      margin-left: 2px;
+    }
+    .editor-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .nav-arrow-btn {
+      width: 30px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--control-bg);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-arrow-btn:disabled {
+      color: rgba(90, 90, 90, 0.45);
+      pointer-events: none;
+    }
+    .nav-arrow-btn:active { background: #333333; }
+    .done-btn {
+      font-size: 13px;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: var(--accent-blue);
+      padding: 6px 12px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+    .done-btn:active { opacity: 0.85; }
+
+    .editor-input-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #161616;
+      border: 1.2px solid rgba(35, 131, 226, 0.78);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    #editorInput {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #FFFFFF;
+      font-size: 16px;
+      padding: 0;
+      caret-color: var(--accent-blue);
+    }
+    #editorInput.title-mode { font-weight: 600; }
+    #editorInput::placeholder { color: var(--text-muted); }
+    .clear-input-btn {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-tertiary);
+      flex-shrink: 0;
+    }
+
+    /* Undo Delete Toast */
+    #undoToast {
+      position: fixed;
+      left: 20px;
+      right: 20px;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      z-index: 55;
+      background: #242424;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+    #undoToast .toast-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: #FFFFFF;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #undoToast .undo-btn {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      flex-shrink: 0;
+      padding: 2px 4px;
+    }
+
+    /* Dark iOS-Style Dialog Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 310px;
+      background: #232325;
+      border: 1px solid #353538;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+    .modal-body {
+      padding: 18px 16px 16px;
+      text-align: center;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin: 0 0 8px;
+    }
+    .modal-msg {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #CFCFCF;
+      margin: 0;
+      white-space: pre-line;
+      text-align: left;
+    }
+    .modal-msg.center { text-align: center; }
+    .modal-textarea {
+      width: 100%;
+      height: 110px;
+      margin-top: 10px;
+      background: #141416;
+      border: 1px solid #3A3A3D;
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: #FFFFFF;
+      font-size: 13px;
+      resize: none;
+      outline: none;
+    }
+    .modal-actions {
+      display: flex;
+      border-top: 1px solid #353538;
+    }
+    .modal-btn {
+      flex: 1;
+      padding: 12px 10px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--accent-blue);
+      text-align: center;
+    }
+    .modal-btn + .modal-btn {
+      border-left: 1px solid #353538;
+    }
+    .modal-btn.bold { font-weight: 700; }
+    .modal-btn.danger { color: var(--rose); font-weight: 600; }
+    .modal-btn:active { background: rgba(255, 255, 255, 0.06); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <button id="statusPillBtn" class="status-pill" aria-label="永久離線狀態">
+        <span class="leaf">🍁</span>
+        <span id="statusDot" class="dot"></span>
+        <span id="statusLabel" class="label">永久版・離線可用</span>
+      </button>
+
+      <div class="top-actions">
+        <button id="shareBtn" class="icon-btn" aria-label="分享清單">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+        </button>
+        <button id="moreBtn" class="icon-btn" aria-label="版面設定">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5" cy="12" r="1"></circle>
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="19" cy="12" r="1"></circle>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Title Section -->
+    <div class="title-row">
+      <h1>楓</h1>
+      <span class="subtitle-pill">楓之谷 M 行動小助手</span>
+    </div>
+
+    <!-- Controls + Collapsible Search & Settings -->
+    <div class="controls-wrap">
+      <div class="controls-bar">
+        <div class="controls-left">
+          <span class="star">★</span>
+          <span class="list-title">任務列表</span>
+          <span id="rowCountText" class="count">(8)</span>
+          <span id="syncDot" class="sync-dot" title="本機已存檔"></span>
+        </div>
+
+        <div class="controls-right">
+          <button id="searchToggleBtn" class="ctrl-btn" aria-label="搜尋">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+
+          <button id="resetBtn" class="ctrl-btn" aria-label="重設預設值">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+
+          <button id="settingsToggleBtn" class="ctrl-btn" aria-label="版面微調">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <circle cx="9" cy="6" r="2" fill="var(--bg)"></circle>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <circle cx="15" cy="12" r="2" fill="var(--bg)"></circle>
+              <line x1="4" y1="18" x2="20" y2="18"></line>
+              <circle cx="10" cy="18" r="2" fill="var(--bg)"></circle>
+            </svg>
+          </button>
+
+          <button id="addRowBtn" class="add-btn" aria-label="新增任務">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span class="sep"></span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Search Bar -->
+      <div id="searchBar" class="search-bar hidden">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#808080" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="searchInput" type="search" placeholder="搜尋任務或備註..." enterkeyhint="search" autocomplete="off">
+        <button id="clearSearchBtn" class="clear-input-btn hidden" aria-label="清除搜尋">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.54 12.12-1.42 1.42L12 13.41l-2.12 2.13-1.42-1.42L10.59 12 8.46 9.88l1.42-1.42L12 10.59l2.12-2.13 1.42 1.42L13.41 12l2.13 2.12z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Collapsible Settings Panel -->
+      <div id="settingsPanel" class="settings-panel hidden">
+        <div class="settings-header">
+          <span class="settings-title">⚙️ 版面微調中心</span>
+          <button id="closeSettingsBtn" class="ctrl-btn" aria-label="關閉設定">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div class="settings-row">
+          <span class="settings-label">行距調整：</span>
+          <div class="segmented">
+            <button class="seg-btn" data-spacing="compact">緊湊</button>
+            <button class="seg-btn active" data-spacing="cozy">適中</button>
+            <button class="seg-btn" data-spacing="loose">寬鬆</button>
+          </div>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <span class="settings-label">欄位寬度調整 (px)：</span>
+          <div class="sliders-grid">
+            <div class="slider-box">
+              <div class="slider-top">
+                <span>任務名稱</span>
+                <span id="valTitleWidth" class="val">160px</span>
+              </div>
+              <input id="rangeTitleWidth" type="range" min="90" max="280" step="5" value="160">
+            </div>
+            <div class="slider-box">
+              <div class="slider-top">
+                <span>備註可掛</span>
+                <span id="valNoteWidth" class="val">160px</span>
+              </div>
+              <input id="rangeNoteWidth" type="range" min="90" max="280" step="5" value="160">
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div class="settings-row">
+          <span class="settings-label" style="color: var(--text-primary);">↕ 調整任務順序（顯示上下移動鈕）</span>
+          <label class="ios-switch">
+            <input id="reorderToggle" type="checkbox">
+            <span class="track"><span class="thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <span class="settings-label">資料備份與還原（與原生 iOS App 備份格式互通）：</span>
+          <div class="backup-actions">
+            <button id="copyBackupBtn" class="backup-btn">📋 複製備份</button>
+            <button id="restoreBackupBtn" class="backup-btn">📥 從剪貼簿還原</button>
+          </div>
+          <div id="settingsFeedback" class="settings-feedback hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Pinned-Header Interactive Table -->
+    <div id="tableViewport">
+      <div id="tableHScroll">
+        <div id="tableCard">
+          <!-- Permanently Pinned Header -->
+          <div id="tableHeader">
+            <div class="th-cell th-title">
+              <span style="opacity:0.75;font-size:13px;">≡</span>
+              <span>任務名稱</span>
+            </div>
+            <div class="v-div"></div>
+            <button class="th-cell th-check" data-clear-col="col1">
+              <span class="top-lbl"><span style="font-size:10px;opacity:0.75;">☑</span><span>掛機</span></span>
+              <span id="clearLbl-col1" class="sub-lbl">清空</span>
+            </button>
+            <div class="v-div"></div>
+            <button class="th-cell th-check" data-clear-col="col2">
+              <span class="top-lbl"><span style="font-size:10px;opacity:0.75;">☑</span><span>副本</span></span>
+              <span id="clearLbl-col2" class="sub-lbl">清空</span>
+            </button>
+            <div class="v-div"></div>
+            <button class="th-cell th-check" data-clear-col="col3">
+              <span class="top-lbl"><span style="font-size:10px;opacity:0.75;">☑</span><span>活動</span></span>
+              <span id="clearLbl-col3" class="sub-lbl">清空</span>
+            </button>
+            <div class="v-div"></div>
+            <div class="th-cell th-note">
+              <span style="opacity:0.75;font-size:13px;">≡</span>
+              <span>備註可掛</span>
+            </div>
+          </div>
+
+          <!-- Vertically Scrollable Rows -->
+          <div id="tableBodyScroll">
+            <div id="tableRows"></div>
+            <div id="bottomSpacer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Notion-Style Cell Editor Bar (flush on top of iOS keyboard) -->
+  <div id="notionEditorBar" aria-hidden="true">
+    <div class="editor-top">
+      <div class="col-pills">
+        <button id="pillTitle" class="col-pill" onpointerdown="event.preventDefault()">任務名稱</button>
+        <button id="pillNote" class="col-pill" onpointerdown="event.preventDefault()">備註可掛</button>
+      </div>
+      <span id="editorRowName" class="editor-row-name"></span>
+      <div class="editor-nav">
+        <button id="navUpBtn" class="nav-arrow-btn" onpointerdown="event.preventDefault()" aria-label="上一列">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+        </button>
+        <button id="navDownBtn" class="nav-arrow-btn" onpointerdown="event.preventDefault()" aria-label="下一列">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
+      <button id="editorDoneBtn" class="done-btn" onpointerdown="event.preventDefault()">完成</button>
+    </div>
+
+    <div class="editor-input-box">
+      <input id="editorInput" type="text" placeholder="輸入備註可掛..." enterkeyhint="next" autocomplete="off" autocorrect="off">
+      <button id="clearEditorInputBtn" class="clear-input-btn hidden" onpointerdown="event.preventDefault()" aria-label="清除內容">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.54 12.12-1.42 1.42L12 13.41l-2.12 2.13-1.42-1.42L10.59 12 8.46 9.88l1.42-1.42L12 10.59l2.12-2.13 1.42 1.42L13.41 12l2.13 2.12z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Undo Delete Toast -->
+  <div id="undoToast" class="hidden">
+    <span id="undoToastText" class="toast-text">已刪除任務</span>
+    <button id="undoDeleteBtn" class="undo-btn">復原</button>
+  </div>
+
+  <!-- Dark iOS-Style Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-body">
+        <h3 id="modalTitle" class="modal-title"></h3>
+        <p id="modalMsg" class="modal-msg"></p>
+        <textarea id="modalTextarea" class="modal-textarea hidden" placeholder="請貼上備份 JSON 內容..."></textarea>
+      </div>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        rows: 'maple_web_rows_v1',
+        spacing: 'maple_web_spacing_v1',
+        colWidths: 'maple_web_colWidths_v1'
+      };
+
+      const SPACING_HEIGHT = {
+        compact: 40,
+        cozy: 48,
+        loose: 60
+      };
+
+      function makeUUID() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID().toUpperCase();
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+          const r = (Math.random() * 16) | 0;
+          return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16).toUpperCase();
+        });
+      }
+
+      function makeDefaultRows() {
+        return [
+          { id: makeUUID(), title: '1本🥇💰', col1: true, col2: true, col3: true, col4: '' },
+          { id: makeUUID(), title: '3分🥇', col1: false, col2: true, col3: true, col4: 'tms' },
+          { id: makeUUID(), title: '5分🥇', col1: true, col2: true, col3: true, col4: '本 5 7' },
+          { id: makeUUID(), title: '8隱', col1: true, col2: true, col3: true, col4: '' },
+          { id: makeUUID(), title: '9惡🥇', col1: false, col2: false, col3: false, col4: '' },
+          { id: makeUUID(), title: '10夜🥇💰', col1: true, col2: true, col3: true, col4: '' },
+          { id: makeUUID(), title: '11主🥇', col1: true, col2: true, col3: true, col4: '' },
+          { id: makeUUID(), title: '12蘋🥇', col1: true, col2: true, col3: true, col4: '' }
+        ];
+      }
+
+      // State
+      let rows = loadJSON(STORAGE_KEYS.rows, null);
+      if (!Array.isArray(rows) || rows.length === 0) rows = makeDefaultRows();
+
+      let rowSpacing = localStorage.getItem(STORAGE_KEYS.spacing) || 'cozy';
+      if (!SPACING_HEIGHT[rowSpacing]) rowSpacing = 'cozy';
+
+      let colWidths = loadJSON(STORAGE_KEYS.colWidths, null);
+      if (!colWidths || typeof colWidths !== 'object') {
+        colWidths = { title: 160, col1: 60, col2: 60, col3: 60, col4: 160 };
+      }
+
+      let searchText = '';
+      let isReorderMode = false;
+      let editingTarget = null; // { id: string, field: 'title' | 'col4' }
+      let lastColumnBackup = { col1: null, col2: null, col3: null };
+      let recentlyDeleted = null; // { row, index }
+      let saveTimer = null;
+      let undoTimer = null;
+      let feedbackTimer = null;
+      let isComposing = false;
+
+      // DOM refs
+      const rootEl = document.documentElement;
+      const syncDot = document.getElementById('syncDot');
+      const rowCountText = document.getElementById('rowCountText');
+      const statusDot = document.getElementById('statusDot');
+      const statusLabel = document.getElementById('statusLabel');
+      const tableHScroll = document.getElementById('tableHScroll');
+      const tableBodyScroll = document.getElementById('tableBodyScroll');
+      const tableRowsEl = document.getElementById('tableRows');
+      const bottomSpacer = document.getElementById('bottomSpacer');
+
+      const searchToggleBtn = document.getElementById('searchToggleBtn');
+      const searchBar = document.getElementById('searchBar');
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      const settingsToggleBtn = document.getElementById('settingsToggleBtn');
+      const moreBtn = document.getElementById('moreBtn');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const settingsPanel = document.getElementById('settingsPanel');
+      const rangeTitleWidth = document.getElementById('rangeTitleWidth');
+      const rangeNoteWidth = document.getElementById('rangeNoteWidth');
+      const valTitleWidth = document.getElementById('valTitleWidth');
+      const valNoteWidth = document.getElementById('valNoteWidth');
+      const reorderToggle = document.getElementById('reorderToggle');
+      const settingsFeedback = document.getElementById('settingsFeedback');
+
+      const editorBar = document.getElementById('notionEditorBar');
+      const pillTitle = document.getElementById('pillTitle');
+      const pillNote = document.getElementById('pillNote');
+      const editorRowName = document.getElementById('editorRowName');
+      const navUpBtn = document.getElementById('navUpBtn');
+      const navDownBtn = document.getElementById('navDownBtn');
+      const editorDoneBtn = document.getElementById('editorDoneBtn');
+      const editorInput = document.getElementById('editorInput');
+      const clearEditorInputBtn = document.getElementById('clearEditorInputBtn');
+
+      const undoToast = document.getElementById('undoToast');
+      const undoToastText = document.getElementById('undoToastText');
+      const undoDeleteBtn = document.getElementById('undoDeleteBtn');
+
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalMsg = document.getElementById('modalMsg');
+      const modalTextarea = document.getElementById('modalTextarea');
+      const modalActions = document.getElementById('modalActions');
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function haptic(ms) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(ms || 10); } catch (e) {}
+        }
+      }
+
+      function scheduleSave() {
+        syncDot.classList.add('saving');
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(persistNow, 300);
+      }
+
+      function persistNow() {
+        clearTimeout(saveTimer);
+        try {
+          localStorage.setItem(STORAGE_KEYS.rows, JSON.stringify(rows));
+          localStorage.setItem(STORAGE_KEYS.spacing, rowSpacing);
+          localStorage.setItem(STORAGE_KEYS.colWidths, JSON.stringify(colWidths));
+        } catch (e) {}
+        syncDot.classList.remove('saving');
+      }
+
+      function getFilteredRows() {
+        const q = searchText.trim().toLowerCase();
+        if (!q) return rows;
+        return rows.filter((r) =>
+          (r.title || '').toLowerCase().includes(q) ||
+          (r.col4 || '').toLowerCase().includes(q)
+        );
+      }
+
+      function applyLayoutVars() {
+        const viewportW = Math.max((tableHScroll && tableHScroll.clientWidth) || (window.innerWidth - 32), 280);
+        const c1 = colWidths.col1 || 60;
+        const c2 = colWidths.col2 || 60;
+        const c3 = colWidths.col3 || 60;
+        const fixedPrefix = colWidths.title + c1 + c2 + c3 + 4;
+        const effectiveCol4 = Math.max(colWidths.col4, viewportW - fixedPrefix - 2);
+        const totalTableW = fixedPrefix + effectiveCol4 + 2;
+
+        rootEl.style.setProperty('--col-title', colWidths.title + 'px');
+        rootEl.style.setProperty('--col-1', c1 + 'px');
+        rootEl.style.setProperty('--col-2', c2 + 'px');
+        rootEl.style.setProperty('--col-3', c3 + 'px');
+        rootEl.style.setProperty('--col-4', colWidths.col4 + 'px');
+        rootEl.style.setProperty('--col-4-eff', effectiveCol4 + 'px');
+        rootEl.style.setProperty('--table-total-w', totalTableW + 'px');
+        rootEl.style.setProperty('--row-height', SPACING_HEIGHT[rowSpacing] + 'px');
+
+        rangeTitleWidth.value = colWidths.title;
+        rangeNoteWidth.value = colWidths.col4;
+        valTitleWidth.textContent = colWidths.title + 'px';
+        valNoteWidth.textContent = colWidths.col4 + 'px';
+
+        document.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.spacing === rowSpacing);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function updateHeaderClearLabels() {
+        ['col1', 'col2', 'col3'].forEach((col) => {
+          const el = document.getElementById('clearLbl-' + col);
+          if (!el) return;
+          const allUnchecked = rows.length > 0 && rows.every((r) => !r[col]);
+          const restorable = allUnchecked && !!lastColumnBackup[col];
+          el.textContent = restorable ? '還原' : '清空';
+          el.classList.toggle('restorable', restorable);
+        });
+      }
+
+      function renderTable() {
+        const list = getFilteredRows();
+        rowCountText.textContent = '(' + rows.length + ')';
+
+        if (list.length === 0) {
+          tableRowsEl.innerHTML =
+            '<div class="empty-search">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A5A5A" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+            '<span>找不到符合「' + escapeHtml(searchText) + '」的任務</span>' +
+            '</div>';
+          updateHeaderClearLabels();
+          return;
+        }
+
+        const checkSvg =
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+        let html = '';
+        for (let i = 0; i < list.length; i++) {
+          const r = list[i];
+          const isEditingTitle = editingTarget && editingTarget.id === r.id && editingTarget.field === 'title';
+          const isEditingNote = editingTarget && editingTarget.id === r.id && editingTarget.field === 'col4';
+          const isEditingRow = isEditingTitle || isEditingNote;
+          const hasTitle = r.title && r.title.length > 0;
+
+          html += '<div id="row-' + r.id + '" class="task-row' + (isEditingRow ? ' row-editing' : '') + '">';
+
+          // Column 1: Title
+          html += '<div class="td-title-wrap">';
+          if (isReorderMode) {
+            html +=
+              '<div class="reorder-controls">' +
+              '<button class="reorder-btn" data-move="' + r.id + '" data-dir="-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="上移">' +
+              '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg></button>' +
+              '<button class="reorder-btn" data-move="' + r.id + '" data-dir="1"' + (i === list.length - 1 ? ' disabled' : '') + ' aria-label="下移">' +
+              '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></button>' +
+              '</div>';
+          }
+          html +=
+            '<button class="cell-tap-btn' + (isEditingTitle ? ' cell-active' : '') + '" data-edit-id="' + r.id + '" data-edit-field="title">' +
+            '<span id="cell-title-' + r.id + '" class="cell-text cell-title-text' + (hasTitle ? '' : ' placeholder') + '">' +
+            escapeHtml(hasTitle ? r.title : '未命名任務') +
+            '</span></button></div>';
+
+          html += '<div class="v-div"></div>';
+
+          // Columns 2, 3, 4: Checkboxes
+          ['col1', 'col2', 'col3'].forEach((col) => {
+            html +=
+              '<button class="td-check" data-cb-id="' + r.id + '" data-cb-col="' + col + '" aria-label="' + col + '">' +
+              '<span class="cb-box' + (r[col] ? ' checked' : '') + '">' + (r[col] ? checkSvg : '') + '</span>' +
+              '</button><div class="v-div"></div>';
+          });
+
+          // Column 5: Note + Delete
+          html +=
+            '<div class="td-note-wrap">' +
+            '<button class="cell-tap-btn' + (isEditingNote ? ' cell-active' : '') + '" data-edit-id="' + r.id + '" data-edit-field="col4">' +
+            '<span id="cell-col4-' + r.id + '" class="cell-text cell-note-text">' +
+            (r.col4 ? escapeHtml(r.col4) : '&nbsp;') +
+            '</span></button>' +
+            '<button class="del-btn" data-del-id="' + r.id + '" aria-label="刪除任務">' +
+            '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+            '</button></div>';
+
+          html += '</div>';
+        }
+
+        tableRowsEl.innerHTML = html;
+        updateHeaderClearLabels();
+      }
+
+      // Highlight active cell without rebuilding entire DOM (keeps touch & scroll silky smooth)
+      function syncCellHighlight() {
+        tableRowsEl.querySelectorAll('.row-editing').forEach((el) => el.classList.remove('row-editing'));
+        tableRowsEl.querySelectorAll('.cell-active').forEach((el) => el.classList.remove('cell-active'));
+        if (!editingTarget) return;
+        const rowEl = document.getElementById('row-' + editingTarget.id);
+        if (rowEl) {
+          rowEl.classList.add('row-editing');
+          const cellBtn = rowEl.querySelector('[data-edit-field="' + editingTarget.field + '"]');
+          if (cellBtn) cellBtn.classList.add('cell-active');
+        }
+      }
+
+      function updateEditorUI() {
+        if (!editingTarget) return;
+        const list = getFilteredRows();
+        const idx = list.findIndex((r) => r.id === editingTarget.id);
+        const row = rows.find((r) => r.id === editingTarget.id);
+        if (!row) {
+          dismissEditing();
+          return;
+        }
+
+        const isTitle = editingTarget.field === 'title';
+        pillTitle.classList.toggle('active', isTitle);
+        pillNote.classList.toggle('active', !isTitle);
+
+        const cleanName = (row.title || '').trim();
+        editorRowName.textContent = cleanName || (idx >= 0 ? '第 ' + (idx + 1) + ' 列' : '');
+
+        navUpBtn.disabled = idx <= 0;
+        navDownBtn.disabled = idx < 0 || idx >= list.length - 1;
+
+        editorInput.placeholder = isTitle ? '輸入任務名稱...' : '輸入備註可掛...';
+        editorInput.classList.toggle('title-mode', isTitle);
+        editorInput.setAttribute('enterkeyhint', (idx >= 0 && idx < list.length - 1) ? 'next' : 'done');
+
+        const val = isTitle ? (row.title || '') : (row.col4 || '');
+        if (editorInput.value !== val) {
+          editorInput.value = val;
+        }
+        clearEditorInputBtn.classList.toggle('hidden', !val);
+        syncCellHighlight();
+      }
+
+      function syncEditorBarPosition() {
+        if (!editingTarget) return;
+        window.scrollTo(0, 0);
+        const vv = window.visualViewport;
+        if (vv) {
+          const barH = editorBar.offsetHeight || 104;
+          const kbOpen = vv.height < window.innerHeight - 80;
+          editorBar.classList.toggle('kb-active', kbOpen);
+          const topY = Math.max(0, Math.round(vv.offsetTop + vv.height - barH));
+          editorBar.style.top = topY + 'px';
+          editorBar.style.bottom = 'auto';
+        } else {
+          editorBar.style.top = 'auto';
+          editorBar.style.bottom = '0px';
+        }
+      }
+
+      function ensureEditingRowVisible() {
+        if (!editingTarget) return;
+        const rowEl = document.getElementById('row-' + editingTarget.id);
+        if (!rowEl) return;
+
+        const vv = window.visualViewport;
+        const barH = editorBar.offsetHeight || 104;
+        const editorTop = vv ? (vv.offsetTop + vv.height - barH) : (window.innerHeight - barH);
+        const scrollRect = tableBodyScroll.getBoundingClientRect();
+        const rowRect = rowEl.getBoundingClientRect();
+        const visibleTop = scrollRect.top + 4;
+        const visibleBottom = Math.min(scrollRect.bottom, editorTop - 14);
+
+        if (rowRect.bottom > visibleBottom || rowRect.top < visibleTop) {
+          const visibleHeight = Math.max(80, visibleBottom - scrollRect.top);
+          const desiredOffset = Math.max(8, Math.min(visibleHeight * 0.42, visibleHeight - rowRect.height - 16));
+          const targetScrollTop = Math.max(0, rowEl.offsetTop - desiredOffset);
+          tableBodyScroll.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
+        }
+      }
+
+      function selectCellForEditing(rowId, field) {
+        haptic(10);
+        if (!settingsPanel.classList.contains('hidden')) {
+          settingsPanel.classList.add('hidden');
+          settingsToggleBtn.classList.remove('active');
+        }
+        if (document.activeElement === searchInput) {
+          searchInput.blur();
+        }
+
+        editingTarget = { id: rowId, field: field };
+        // Expand bottom spacer synchronously so lower rows (11主, 12蘋) can immediately scroll above keyboard
+        const spacerH = Math.max(Math.round(window.innerHeight * 0.65), 500);
+        bottomSpacer.style.height = spacerH + 'px';
+
+        updateEditorUI();
+        editorBar.classList.add('open');
+        editorBar.setAttribute('aria-hidden', 'false');
+        undoToast.classList.add('hidden');
+
+        // CRITICAL iOS rule: focus synchronously inside user gesture so keyboard pops up immediately!
+        editorInput.focus({ preventScroll: true });
+        syncEditorBarPosition();
+
+        requestAnimationFrame(() => {
+          syncEditorBarPosition();
+          ensureEditingRowVisible();
+        });
+        setTimeout(() => {
+          syncEditorBarPosition();
+          ensureEditingRowVisible();
+        }, 120);
+        setTimeout(() => {
+          syncEditorBarPosition();
+          ensureEditingRowVisible();
+        }, 320);
+      }
+
+      function dismissEditing() {
+        if (!editingTarget) return;
+        editingTarget = null;
+        editorInput.blur();
+        editorBar.classList.remove('open', 'kb-active');
+        editorBar.setAttribute('aria-hidden', 'true');
+        editorBar.style.top = '';
+        editorBar.style.bottom = '';
+        bottomSpacer.style.height = '24px';
+        syncCellHighlight();
+
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          if (tableHScroll.scrollLeft > 0) {
+            tableHScroll.scrollTo({ left: 0, behavior: 'smooth' });
+          }
+          if (getFilteredRows().length <= 10 && tableBodyScroll.scrollTop > 0) {
+            tableBodyScroll.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }, 80);
+      }
+
+      function jumpEditingRow(step) {
+        if (!editingTarget) return;
+        const list = getFilteredRows();
+        const idx = list.findIndex((r) => r.id === editingTarget.id);
+        const nextIdx = idx + step;
+        if (idx < 0 || nextIdx < 0 || nextIdx >= list.length) return;
+
+        haptic(10);
+        editingTarget = { id: list[nextIdx].id, field: editingTarget.field };
+        updateEditorUI();
+        editorInput.focus({ preventScroll: true });
+        requestAnimationFrame(() => {
+          syncEditorBarPosition();
+          ensureEditingRowVisible();
+        });
+      }
+
+      function toggleCheckbox(rowId, col) {
+        if (editingTarget) dismissEditing();
+        const row = rows.find((r) => r.id === rowId);
+        if (!row) return;
+        haptic(10);
+        row[col] = !row[col];
+        scheduleSave();
+        renderTable();
+      }
+
+      function handleClearColumn(col) {
+        if (editingTarget) dismissEditing();
+        haptic(15);
+        const allUnchecked = rows.length > 0 && rows.every((r) => !r[col]);
+        if (allUnchecked && lastColumnBackup[col]) {
+          const backup = lastColumnBackup[col];
+          rows.forEach((r) => { r[col] = !!backup[r.id]; });
+          lastColumnBackup[col] = null;
+        } else {
+          const snapshot = {};
+          rows.forEach((r) => { snapshot[r.id] = !!r[col]; r[col] = false; });
+          lastColumnBackup[col] = snapshot;
+        }
+        scheduleSave();
+        renderTable();
+      }
+
+      function addNewRow() {
+        haptic(10);
+        if (searchText) {
+          searchText = '';
+          searchInput.value = '';
+          clearSearchBtn.classList.add('hidden');
+        }
+        const newRow = { id: makeUUID(), title: '', col1: false, col2: false, col3: false, col4: '' };
+        rows.push(newRow);
+        scheduleSave();
+        renderTable();
+        selectCellForEditing(newRow.id, 'title');
+      }
+
+      function deleteRow(rowId) {
+        const idx = rows.findIndex((r) => r.id === rowId);
+        if (idx < 0) return;
+        if (editingTarget && editingTarget.id === rowId) dismissEditing();
+        haptic(20);
+        const removed = rows.splice(idx, 1)[0];
+        recentlyDeleted = { row: removed, index: idx };
+        scheduleSave();
+        renderTable();
+
+        const displayName = (removed.title || '').trim() || '未命名任務';
+        undoToastText.textContent = '已刪除「' + displayName + '」';
+        undoToast.classList.remove('hidden');
+        clearTimeout(undoTimer);
+        undoTimer = setTimeout(() => {
+          undoToast.classList.add('hidden');
+          recentlyDeleted = null;
+        }, 4000);
+      }
+
+      function undoDelete() {
+        if (!recentlyDeleted) return;
+        haptic(12);
+        clearTimeout(undoTimer);
+        const targetIdx = Math.min(recentlyDeleted.index, rows.length);
+        rows.splice(targetIdx, 0, recentlyDeleted.row);
+        recentlyDeleted = null;
+        undoToast.classList.add('hidden');
+        scheduleSave();
+        renderTable();
+      }
+
+      function moveRow(rowId, dir) {
+        const idx = rows.findIndex((r) => r.id === rowId);
+        const targetIdx = idx + dir;
+        if (idx < 0 || targetIdx < 0 || targetIdx >= rows.length) return;
+        haptic(10);
+        const tmp = rows[idx];
+        rows[idx] = rows[targetIdx];
+        rows[targetIdx] = tmp;
+        scheduleSave();
+        renderTable();
+      }
+
+      function buildShareSummary() {
+        const lines = ['🍁 楓 - 任務列表'];
+        rows.forEach((r) => {
+          const name = (r.title || '').trim() || '未命名任務';
+          const c1 = r.col1 ? '✅' : '⬜';
+          const c2 = r.col2 ? '✅' : '⬜';
+          const c3 = r.col3 ? '✅' : '⬜';
+          const note = (r.col4 || '').trim();
+          lines.push(name + '  掛' + c1 + ' 副' + c2 + ' 活' + c3 + (note ? '｜' + note : ''));
+        });
+        return lines.join('\n');
+      }
+
+      function exportBackupJSON() {
+        return JSON.stringify({
+          version: 1,
+          rows: rows,
+          spacing: rowSpacing,
+          colWidths: colWidths
+        }, null, 2);
+      }
+
+      function importBackupJSON(rawText) {
+        try {
+          const payload = JSON.parse(rawText);
+          if (!payload || !Array.isArray(payload.rows) || payload.rows.length === 0) return false;
+          rows = payload.rows.map((r) => ({
+            id: typeof r.id === 'string' && r.id ? r.id : makeUUID(),
+            title: typeof r.title === 'string' ? r.title : '',
+            col1: !!r.col1,
+            col2: !!r.col2,
+            col3: !!r.col3,
+            col4: typeof r.col4 === 'string' ? r.col4 : ''
+          }));
+          if (payload.spacing && SPACING_HEIGHT[payload.spacing]) {
+            rowSpacing = payload.spacing;
+          }
+          if (payload.colWidths && typeof payload.colWidths === 'object') {
+            colWidths = {
+              title: Number(payload.colWidths.title) || 160,
+              col1: Number(payload.colWidths.col1) || 60,
+              col2: Number(payload.colWidths.col2) || 60,
+              col3: Number(payload.colWidths.col3) || 60,
+              col4: Number(payload.colWidths.col4) || 160
+            };
+          }
+          lastColumnBackup = { col1: null, col2: null, col3: null };
+          searchText = '';
+          searchInput.value = '';
+          clearSearchBtn.classList.add('hidden');
+          persistNow();
+          applyLayoutVars();
+          renderTable();
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function showSettingsFeedback(msg, isError) {
+        settingsFeedback.textContent = msg;
+        settingsFeedback.className = 'settings-feedback ' + (isError ? 'err' : 'ok');
+        clearTimeout(feedbackTimer);
+        feedbackTimer = setTimeout(() => {
+          settingsFeedback.classList.add('hidden');
+        }, 2800);
+      }
+
+      function showModal({ title, message, center = false, showTextarea = false, buttons = [] }) {
+        modalTitle.textContent = title;
+        modalMsg.textContent = message;
+        modalMsg.classList.toggle('center', center);
+        modalTextarea.value = '';
+        modalTextarea.classList.toggle('hidden', !showTextarea);
+        modalActions.innerHTML = '';
+
+        buttons.forEach((b) => {
+          const btn = document.createElement('button');
+          btn.className = 'modal-btn' + (b.bold ? ' bold' : '') + (b.danger ? ' danger' : '');
+          btn.textContent = b.label;
+          btn.addEventListener('click', () => {
+            const val = modalTextarea.value;
+            modalBackdrop.classList.add('hidden');
+            if (b.onClick) b.onClick(val);
+          });
+          modalActions.appendChild(btn);
+        });
+
+        modalBackdrop.classList.remove('hidden');
+        if (showTextarea) {
+          setTimeout(() => modalTextarea.focus(), 80);
+        }
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function updateOnlineStatus() {
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (navigator.onLine) {
+          statusDot.classList.remove('offline');
+          statusLabel.textContent = isStandalone ? '永久版・離線就緒' : '永久版・可加主畫面';
+        } else {
+          statusDot.classList.add('offline');
+          statusLabel.textContent = '永久版・離線運作中';
+        }
+      }
+
+      // Event Listeners
+      tableRowsEl.addEventListener('click', (e) => {
+        const moveBtn = e.target.closest('[data-move]');
+        if (moveBtn) {
+          moveRow(moveBtn.dataset.move, parseInt(moveBtn.dataset.dir, 10));
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-id]');
+        if (delBtn) {
+          deleteRow(delBtn.dataset.delId);
+          return;
+        }
+        const cbBtn = e.target.closest('[data-cb-id]');
+        if (cbBtn) {
+          toggleCheckbox(cbBtn.dataset.cbId, cbBtn.dataset.cbCol);
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-id]');
+        if (editBtn) {
+          selectCellForEditing(editBtn.dataset.editId, editBtn.dataset.editField);
+          return;
+        }
+      });
+
+      bottomSpacer.addEventListener('click', () => {
+        if (editingTarget) dismissEditing();
+      });
+
+      document.querySelectorAll('[data-clear-col]').forEach((btn) => {
+        btn.addEventListener('click', () => handleClearColumn(btn.dataset.clearCol));
+      });
+
+      // Notion Editor Bar events
+      pillTitle.addEventListener('click', () => {
+        if (!editingTarget) return;
+        haptic(10);
+        editingTarget = { id: editingTarget.id, field: 'title' };
+        updateEditorUI();
+        editorInput.focus({ preventScroll: true });
+      });
+
+      pillNote.addEventListener('click', () => {
+        if (!editingTarget) return;
+        haptic(10);
+        editingTarget = { id: editingTarget.id, field: 'col4' };
+        updateEditorUI();
+        editorInput.focus({ preventScroll: true });
+      });
+
+      navUpBtn.addEventListener('click', () => jumpEditingRow(-1));
+      navDownBtn.addEventListener('click', () => jumpEditingRow(1));
+      editorDoneBtn.addEventListener('click', () => {
+        haptic(10);
+        dismissEditing();
+      });
+
+      clearEditorInputBtn.addEventListener('click', () => {
+        if (!editingTarget) return;
+        haptic(10);
+        editorInput.value = '';
+        handleEditorInputChange('');
+        editorInput.focus({ preventScroll: true });
+      });
+
+      function handleEditorInputChange(val) {
+        if (!editingTarget) return;
+        const row = rows.find((r) => r.id === editingTarget.id);
+        if (!row) return;
+        row[editingTarget.field] = val;
+        scheduleSave();
+        clearEditorInputBtn.classList.toggle('hidden', !val);
+
+        // Live update cell text without full DOM rebuild
+        if (editingTarget.field === 'title') {
+          const span = document.getElementById('cell-title-' + row.id);
+          if (span) {
+            const hasVal = val.length > 0;
+            span.textContent = hasVal ? val : '未命名任務';
+            span.classList.toggle('placeholder', !hasVal);
+          }
+          editorRowName.textContent = val.trim() || editorRowName.textContent;
+        } else {
+          const span = document.getElementById('cell-col4-' + row.id);
+          if (span) {
+            span.innerHTML = val ? escapeHtml(val) : '&nbsp;';
+          }
+        }
+      }
+
+      editorInput.addEventListener('compositionstart', () => { isComposing = true; });
+      editorInput.addEventListener('compositionend', () => {
+        isComposing = false;
+        handleEditorInputChange(editorInput.value);
+      });
+      editorInput.addEventListener('input', () => {
+        handleEditorInputChange(editorInput.value);
+      });
+      editorInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          if (isComposing || e.isComposing || e.keyCode === 229) return;
+          e.preventDefault();
+          const list = getFilteredRows();
+          const idx = editingTarget ? list.findIndex((r) => r.id === editingTarget.id) : -1;
+          if (idx >= 0 && idx < list.length - 1) {
+            jumpEditingRow(1);
+          } else {
+            dismissEditing();
+          }
+        }
+      });
+
+      // Top & Controls bar actions
+      document.getElementById('statusPillBtn').addEventListener('click', () => {
+        haptic(10);
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        const modeText = isStandalone
+          ? '目前模式：iPhone 主畫面獨立 App（永久不過期）'
+          : '目前模式：Safari 瀏覽器\n建議點下方「分享 → 加入主畫面」變成全螢幕桌面 App！';
+        showModal({
+          title: '🍁 楓 — 永久離線版',
+          message:
+            modeText +
+            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 所有資料自動儲存在手機本機（可於設定匯出 JSON 備份）\n• 版本：Web PWA v1.0.0',
+          buttons: [{ label: '知道了', bold: true }]
+        });
+      });
+
+      document.getElementById('shareBtn').addEventListener('click', () => {
+        haptic(10);
+        const summary = buildShareSummary();
+        if (navigator.share) {
+          navigator.share({ title: '楓 - 任務列表', text: summary }).catch(() => {});
+        } else {
+          copyToClipboard(summary).then(() => {
+            showModal({
+              title: '已複製任務清單',
+              message: '已將目前所有任務狀態複製到剪貼簿，可直接貼上分享！',
+              center: true,
+              buttons: [{ label: '好', bold: true }]
+            });
+          });
+        }
+      });
+
+      function toggleSettings() {
+        haptic(10);
+        if (editingTarget) dismissEditing();
+        const willShow = settingsPanel.classList.contains('hidden');
+        settingsPanel.classList.toggle('hidden', !willShow);
+        settingsToggleBtn.classList.toggle('active', willShow);
+      }
+      moreBtn.addEventListener('click', toggleSettings);
+      settingsToggleBtn.addEventListener('click', toggleSettings);
+      closeSettingsBtn.addEventListener('click', () => {
+        settingsPanel.classList.add('hidden');
+        settingsToggleBtn.classList.remove('active');
+      });
+
+      searchToggleBtn.addEventListener('click', () => {
+        haptic(10);
+        if (editingTarget) dismissEditing();
+        const willShow = searchBar.classList.contains('hidden');
+        searchBar.classList.toggle('hidden', !willShow);
+        searchToggleBtn.classList.toggle('active', willShow);
+        if (willShow) {
+          searchInput.focus({ preventScroll: true });
+        } else {
+          searchText = '';
+          searchInput.value = '';
+          clearSearchBtn.classList.add('hidden');
+          searchInput.blur();
+          renderTable();
+        }
+      });
+
+      searchInput.addEventListener('input', () => {
+        searchText = searchInput.value;
+        clearSearchBtn.classList.toggle('hidden', !searchText);
+        renderTable();
+      });
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') searchInput.blur();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchText = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderTable();
+        searchInput.focus({ preventScroll: true });
+      });
+
+      document.getElementById('addRowBtn').addEventListener('click', addNewRow);
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        haptic(10);
+        if (editingTarget) dismissEditing();
+        showModal({
+          title: '重設預設值',
+          message: '是否將任務列表重設為預設值？這將會清除您目前的所有修改！',
+          center: true,
+          buttons: [
+            { label: '取消' },
+            {
+              label: '確定重設',
+              danger: true,
+              onClick: () => {
+                haptic(18);
+                rows = makeDefaultRows();
+                lastColumnBackup = { col1: null, col2: null, col3: null };
+                searchText = '';
+                searchInput.value = '';
+                clearSearchBtn.classList.add('hidden');
+                undoToast.classList.add('hidden');
+                recentlyDeleted = null;
+                persistNow();
+                renderTable();
+              }
+            }
+          ]
+        });
+      });
+
+      document.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          haptic(10);
+          rowSpacing = btn.dataset.spacing;
+          applyLayoutVars();
+          scheduleSave();
+        });
+      });
+
+      rangeTitleWidth.addEventListener('input', () => {
+        colWidths.title = parseInt(rangeTitleWidth.value, 10);
+        applyLayoutVars();
+        scheduleSave();
+      });
+
+      rangeNoteWidth.addEventListener('input', () => {
+        colWidths.col4 = parseInt(rangeNoteWidth.value, 10);
+        applyLayoutVars();
+        scheduleSave();
+      });
+
+      reorderToggle.addEventListener('change', () => {
+        haptic(10);
+        isReorderMode = reorderToggle.checked;
+        renderTable();
+      });
+
+      document.getElementById('copyBackupBtn').addEventListener('click', () => {
+        copyToClipboard(exportBackupJSON()).then(() => {
+          haptic(15);
+          showSettingsFeedback('✅ 已複製備份到剪貼簿', false);
+        });
+      });
+
+      function openManualPasteRestoreModal() {
+        showModal({
+          title: '還原備份資料',
+          message: '請在下方欄位長按貼上之前複製的 JSON 備份（支援直接貼上原生 iOS App 的備份）：',
+          showTextarea: true,
+          buttons: [
+            { label: '取消' },
+            {
+              label: '確定還原',
+              bold: true,
+              onClick: (val) => {
+                if (importBackupJSON(val)) {
+                  haptic(18);
+                  showSettingsFeedback('✅ 已成功還原備份資料！', false);
+                } else {
+                  haptic(25);
+                  showSettingsFeedback('❌ 內容不是有效的備份格式', true);
+                }
+              }
+            }
+          ]
+        });
+      }
+
+      document.getElementById('restoreBackupBtn').addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then((txt) => {
+            if (txt && importBackupJSON(txt)) {
+              haptic(18);
+              showSettingsFeedback('✅ 已成功從剪貼簿還原！', false);
+            } else {
+              openManualPasteRestoreModal();
+            }
+          }).catch(() => {
+            openManualPasteRestoreModal();
+          });
+        } else {
+          openManualPasteRestoreModal();
+        }
+      });
+
+      undoDeleteBtn.addEventListener('click', undoDelete);
+
+      editorInput.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (editingTarget && document.activeElement !== editorInput) {
+            dismissEditing();
+          }
+        }, 160);
+      });
+
+      window.addEventListener('resize', () => {
+        applyLayoutVars();
+        if (editingTarget) {
+          syncEditorBarPosition();
+          ensureEditingRowVisible();
+        }
+      });
+
+      // VisualViewport sync for iOS Safari / Standalone PWA keyboard positioning
+      if (window.visualViewport) {
+        const onViewportChange = () => {
+          if (editingTarget) {
+            syncEditorBarPosition();
+            ensureEditingRowVisible();
+          } else {
+            window.scrollTo(0, 0);
+          }
+        };
+        window.visualViewport.addEventListener('resize', onViewportChange);
+        window.visualViewport.addEventListener('scroll', onViewportChange);
+      }
+
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+
+      // Register Service Worker for 100% offline launch
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Initial render
+      applyLayoutVars();
+      renderTable();
+      updateOnlineStatus();
+    })();
+  </script>
+</body>
+</html>
