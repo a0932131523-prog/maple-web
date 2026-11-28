@@ -405,10 +405,11 @@
       flex-shrink: 0;
     }
     .ios-switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
+      opacity: 0.001;
+      width: 1px;
+      height: 1px;
       position: absolute;
+      pointer-events: none;
     }
     .ios-switch .track {
       position: absolute;
@@ -646,10 +647,34 @@
     .td-check {
       width: var(--col-1);
       flex-shrink: 0;
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
       transition: background 0.12s;
+    }
+    .ios-haptic-switch {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0.001;
+      margin: 0;
+      padding: 0;
+      pointer-events: none;
+    }
+    #iosGlobalHapticWrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0.001;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: -1;
     }
     .td-check:active {
       background: #262626;
@@ -1090,7 +1115,7 @@
         <div class="settings-row">
           <span class="settings-label" style="color: var(--text-primary);">↕ 調整任務順序（顯示上下移動鈕）</span>
           <label class="ios-switch">
-            <input id="reorderToggle" type="checkbox">
+            <input id="reorderToggle" type="checkbox" switch>
             <span class="track"><span class="thumb"></span></span>
           </label>
         </div>
@@ -1187,6 +1212,12 @@
   <div id="undoToast" class="hidden">
     <span id="undoToastText" class="toast-text">已刪除任務</span>
     <button id="undoDeleteBtn" class="undo-btn">復原</button>
+  </div>
+
+  <!-- Hidden native iOS switch element for Safari 17.4+ Taptic Engine haptic feedback -->
+  <div id="iosGlobalHapticWrap" aria-hidden="true">
+    <input id="iosHapticSwitch" type="checkbox" switch tabindex="-1">
+    <label id="iosHapticLabel" for="iosHapticSwitch"></label>
   </div>
 
   <!-- Dark iOS-Style Modal -->
@@ -1306,6 +1337,10 @@
       const modalMsg = document.getElementById('modalMsg');
       const modalTextarea = document.getElementById('modalTextarea');
       const modalActions = document.getElementById('modalActions');
+      const iosHapticLabel = document.getElementById('iosHapticLabel');
+
+      const CHECK_SVG =
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
       function loadJSON(key, fallback) {
         try {
@@ -1316,9 +1351,13 @@
         }
       }
 
+      // Real iOS Taptic Engine haptic via WebKit <input type="checkbox" switch> + Android vibrate fallback
       function haptic(ms) {
         if (navigator.vibrate) {
           try { navigator.vibrate(ms || 10); } catch (e) {}
+        }
+        if (iosHapticLabel) {
+          try { iosHapticLabel.click(); } catch (e) {}
         }
       }
 
@@ -1408,9 +1447,6 @@
           return;
         }
 
-        const checkSvg =
-          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-
         let html = '';
         for (let i = 0; i < list.length; i++) {
           const r = list[i];
@@ -1440,12 +1476,13 @@
 
           html += '<div class="v-div"></div>';
 
-          // Columns 2, 3, 4: Checkboxes
+          // Columns 2, 3, 4: Real <label> + <input type="checkbox" switch> for 100% native iOS Taptic Engine haptics!
           ['col1', 'col2', 'col3'].forEach((col) => {
             html +=
-              '<button class="td-check" data-cb-id="' + r.id + '" data-cb-col="' + col + '" aria-label="' + col + '">' +
-              '<span class="cb-box' + (r[col] ? ' checked' : '') + '">' + (r[col] ? checkSvg : '') + '</span>' +
-              '</button><div class="v-div"></div>';
+              '<label class="td-check" aria-label="' + col + '">' +
+              '<input type="checkbox" switch class="ios-haptic-switch" data-cb-id="' + r.id + '" data-cb-col="' + col + '"' + (r[col] ? ' checked' : '') + '>' +
+              '<span class="cb-box' + (r[col] ? ' checked' : '') + '">' + (r[col] ? CHECK_SVG : '') + '</span>' +
+              '</label><div class="v-div"></div>';
           });
 
           // Column 5: Note + Delete
@@ -1626,14 +1663,24 @@
         });
       }
 
-      function toggleCheckbox(rowId, col) {
+      function handleCheckboxChange(inputEl) {
         if (editingTarget) dismissEditing();
+        const rowId = inputEl.dataset.cbId;
+        const col = inputEl.dataset.cbCol;
         const row = rows.find((r) => r.id === rowId);
         if (!row) return;
-        haptic(10);
-        row[col] = !row[col];
+        const checked = !!inputEl.checked;
+        row[col] = checked;
+        if (navigator.vibrate) {
+          try { navigator.vibrate(10); } catch (e) {}
+        }
+        const cbBox = inputEl.nextElementSibling;
+        if (cbBox) {
+          cbBox.classList.toggle('checked', checked);
+          cbBox.innerHTML = checked ? CHECK_SVG : '';
+        }
+        updateHeaderClearLabels();
         scheduleSave();
-        renderTable();
       }
 
       function handleClearColumn(col) {
@@ -1835,6 +1882,12 @@
       }
 
       // Event Listeners
+      tableRowsEl.addEventListener('change', (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains('ios-haptic-switch')) {
+          handleCheckboxChange(e.target);
+        }
+      });
+
       tableRowsEl.addEventListener('click', (e) => {
         const moveBtn = e.target.closest('[data-move]');
         if (moveBtn) {
@@ -1844,11 +1897,6 @@
         const delBtn = e.target.closest('[data-del-id]');
         if (delBtn) {
           deleteRow(delBtn.dataset.delId);
-          return;
-        }
-        const cbBtn = e.target.closest('[data-cb-id]');
-        if (cbBtn) {
-          toggleCheckbox(cbBtn.dataset.cbId, cbBtn.dataset.cbCol);
           return;
         }
         const editBtn = e.target.closest('[data-edit-id]');
@@ -1956,7 +2004,7 @@
           title: '🍁 楓 — 永久離線版',
           message:
             modeText +
-            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 所有資料自動儲存在手機本機（可於設定匯出 JSON 備份）\n• 版本：Web PWA v1.0.0',
+            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 支援 iOS Safari 原生 Taptic Engine 觸覺震動回饋\n• 所有資料自動儲存在手機本機（可於設定匯出 JSON 備份）\n• 版本：Web PWA v1.1.0',
           buttons: [{ label: '知道了', bold: true }]
         });
       });
