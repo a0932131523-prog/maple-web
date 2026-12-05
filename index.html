@@ -405,17 +405,22 @@
       flex-shrink: 0;
     }
     .ios-switch input {
-      opacity: 0.001;
-      width: 1px;
-      height: 1px;
       position: absolute;
-      pointer-events: none;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.001;
+      margin: 0;
+      padding: 0;
+      z-index: 2;
+      cursor: pointer;
     }
     .ios-switch .track {
       position: absolute;
       inset: 0;
       background: #39393D;
       border-radius: 999px;
+      pointer-events: none;
       transition: background 0.2s;
     }
     .ios-switch .thumb {
@@ -524,12 +529,18 @@
     }
     .th-check {
       width: var(--col-1);
+      position: relative;
+      overflow: hidden;
       flex-direction: column;
       justify-content: center;
       gap: 2px;
       transition: background 0.12s;
     }
     .th-check:active { background: #222222; }
+    .th-check .top-lbl,
+    .th-check .sub-lbl {
+      pointer-events: none;
+    }
     .th-check .top-lbl {
       display: inline-flex;
       align-items: center;
@@ -649,21 +660,28 @@
       width: var(--col-1);
       flex-shrink: 0;
       position: relative;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       transition: background 0.12s;
     }
+    /* Direct-tap transparent native iOS switch overlay (required by iOS 18/26/27 WebKit for real Taptic Engine haptics!) */
     .ios-haptic-switch {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 1px;
-      height: 1px;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       opacity: 0.001;
       margin: 0;
       padding: 0;
+      border: 0;
+      z-index: 2;
+      cursor: pointer;
+      touch-action: pan-x pan-y;
+    }
+    .td-check .cb-box {
       pointer-events: none;
     }
     #iosGlobalHapticWrap {
@@ -1145,20 +1163,23 @@
               <span>任務名稱</span>
             </div>
             <div class="v-div"></div>
-            <button class="th-cell th-check" data-clear-col="col1">
+            <div class="th-cell th-check">
+              <input type="checkbox" switch tabindex="-1" class="ios-haptic-switch" data-clear-col="col1" aria-label="清空或還原掛機">
               <span class="top-lbl"><span style="font-size:10px;opacity:0.75;">☑</span><span>掛機</span></span>
               <span id="clearLbl-col1" class="sub-lbl">清空</span>
-            </button>
+            </div>
             <div class="v-div"></div>
-            <button class="th-cell th-check" data-clear-col="col2">
+            <div class="th-cell th-check">
+              <input type="checkbox" switch tabindex="-1" class="ios-haptic-switch" data-clear-col="col2" aria-label="清空或還原副本">
               <span class="top-lbl"><span style="font-size:10px;opacity:0.75;">☑</span><span>副本</span></span>
               <span id="clearLbl-col2" class="sub-lbl">清空</span>
-            </button>
+            </div>
             <div class="v-div"></div>
-            <button class="th-cell th-check" data-clear-col="col3">
+            <div class="th-cell th-check">
+              <input type="checkbox" switch tabindex="-1" class="ios-haptic-switch" data-clear-col="col3" aria-label="清空或還原活動">
               <span class="top-lbl"><span style="font-size:10px;opacity:0.75;">☑</span><span>活動</span></span>
               <span id="clearLbl-col3" class="sub-lbl">清空</span>
-            </button>
+            </div>
             <div class="v-div"></div>
             <div class="th-cell th-note">
               <span style="opacity:0.75;font-size:13px;">≡</span>
@@ -1477,13 +1498,13 @@
 
           html += '<div class="v-div"></div>';
 
-          // Columns 2, 3, 4: Real <label> + <input type="checkbox" switch> for 100% native iOS Taptic Engine haptics!
+          // Columns 2, 3, 4: Direct-tap transparent <input type="checkbox" switch> overlay for real iOS 18/26/27 Taptic Engine haptics!
           ['col1', 'col2', 'col3'].forEach((col) => {
             html +=
-              '<label class="td-check" aria-label="' + col + '">' +
-              '<input type="checkbox" switch tabindex="-1" class="ios-haptic-switch" data-cb-id="' + r.id + '" data-cb-col="' + col + '"' + (r[col] ? ' checked' : '') + '>' +
+              '<div class="td-check">' +
+              '<input type="checkbox" switch tabindex="-1" class="ios-haptic-switch" data-cb-id="' + r.id + '" data-cb-col="' + col + '" aria-label="' + col + '"' + (r[col] ? ' checked' : '') + '>' +
               '<span class="cb-box' + (r[col] ? ' checked' : '') + '">' + (r[col] ? CHECK_SVG : '') + '</span>' +
-              '</label><div class="v-div"></div>';
+              '</div><div class="v-div"></div>';
           });
 
           // Column 5: Note + Delete
@@ -1710,7 +1731,9 @@
 
       function handleClearColumn(col) {
         if (editingTarget) dismissEditing();
-        haptic(15);
+        if (navigator.vibrate) {
+          try { navigator.vibrate(15); } catch (e) {}
+        }
         const allUnchecked = rows.length > 0 && rows.every((r) => !r[col]);
         if (allUnchecked && lastColumnBackup[col]) {
           const backup = lastColumnBackup[col];
@@ -1935,8 +1958,8 @@
         if (editingTarget) dismissEditing();
       });
 
-      document.querySelectorAll('[data-clear-col]').forEach((btn) => {
-        btn.addEventListener('click', () => handleClearColumn(btn.dataset.clearCol));
+      document.querySelectorAll('[data-clear-col]').forEach((el) => {
+        el.addEventListener('change', () => handleClearColumn(el.dataset.clearCol));
       });
 
       // Notion Editor Bar events
@@ -2044,7 +2067,7 @@
           title: '🍁 楓 — 永久離線版',
           message:
             modeText +
-            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 支援 iOS Safari 原生 Taptic Engine 觸覺震動回饋\n• 所有資料自動儲存在手機本機（可於設定匯出 JSON 備份）\n• 版本：Web PWA v1.2.1',
+            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 支援 iOS 18+ 直觸原生 Taptic Engine 觸覺震動\n• 所有資料自動儲存在手機本機（已啟用持久儲存保護）\n• 版本：Web PWA v1.3.0',
           buttons: [
             { label: '檢查更新', onClick: forceCheckUpdate },
             { label: '知道了', bold: true }
@@ -2272,6 +2295,11 @@
             })
             .catch(() => {});
         });
+      }
+
+      // Request persistent storage so iOS won't evict local data under storage pressure
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
       }
 
       // Initial render
