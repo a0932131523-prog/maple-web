@@ -174,6 +174,11 @@
       transform: scale(0.92);
     }
 
+    /* Auto-compact title row while editing so editor bar & table stay high above keyboard */
+    #app.is-editing .title-row {
+      display: none;
+    }
+
     /* Title Row */
     .title-row {
       display: flex;
@@ -468,7 +473,7 @@
     .settings-feedback.ok { color: var(--emerald); }
     .settings-feedback.err { color: var(--rose); }
 
-    /* Table Viewport & Permanently Pinned Header Architecture */
+    /* Table Viewport — Single 2D Scroll Container with Sticky Top Header + Sticky Left Column! */
     #tableViewport {
       flex: 1;
       min-height: 0;
@@ -477,30 +482,35 @@
       display: flex;
     }
 
-    #tableHScroll {
+    #tableScroll {
+      position: relative;
       width: 100%;
       height: 100%;
       overflow-x: auto;
-      overflow-y: hidden;
+      overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       touch-action: pan-x pan-y;
       scrollbar-width: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
     }
-    #tableHScroll::-webkit-scrollbar { display: none; }
+    #tableScroll::-webkit-scrollbar { display: none; }
 
     #tableCard {
       display: flex;
       flex-direction: column;
-      height: 100%;
       width: var(--table-total-w);
+      min-height: 100%;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
     }
 
-    /* Permanently Pinned Table Header */
+    /* Permanently Pinned Table Header (Sticky Top) */
     #tableHeader {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       align-items: stretch;
       flex-shrink: 0;
@@ -517,9 +527,18 @@
       flex-shrink: 0;
     }
     .th-title {
+      position: sticky;
+      left: 0;
+      z-index: 25;
+      background: var(--header-surface);
+      border-right: 1px solid var(--border);
       width: var(--col-title);
       padding: 0 12px;
       gap: 5px;
+    }
+    #tableScroll.scrolled-x .th-title,
+    #tableScroll.scrolled-x .td-title-wrap {
+      box-shadow: 4px 0 10px rgba(0, 0, 0, 0.45);
     }
     .th-note {
       width: var(--col-4-eff);
@@ -565,20 +584,6 @@
       flex-shrink: 0;
     }
 
-    /* Vertically Scrollable Table Body (strictly below Header) */
-    #tableBodyScroll {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      touch-action: pan-x pan-y;
-      scrollbar-width: none;
-    }
-    #tableBodyScroll::-webkit-scrollbar { display: none; }
-
     .task-row {
       display: flex;
       align-items: stretch;
@@ -591,11 +596,21 @@
       background: var(--row-editing);
     }
 
+    /* Frozen First Column (Sticky Left) — Character name stays visible while panning right! */
     .td-title-wrap {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
       width: var(--col-title);
       flex-shrink: 0;
       display: flex;
       align-items: stretch;
+      transition: background 0.12s;
+    }
+    .task-row.row-editing .td-title-wrap {
+      background: #131E2B;
     }
     .reorder-controls {
       display: flex;
@@ -753,32 +768,16 @@
       width: 100%;
     }
 
-    /* Notion-Style Cell Editor Bar (flush above iOS keyboard via visualViewport) */
+    /* Top-Docked Notion Cell Editor Bar — sits near top of screen so iOS keyboard can NEVER cover it! */
     #notionEditorBar {
-      position: fixed;
-      left: 0;
-      width: 100%;
-      bottom: 0;
-      z-index: 60;
       background: #1E1E1E;
-      border-top: 1px solid var(--border);
-      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.65);
-      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      border: 1px solid rgba(35, 131, 226, 0.45);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
       gap: 7px;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(16px);
-      transition: opacity 0.14s ease-out, transform 0.14s ease-out;
-    }
-    #notionEditorBar.open {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0);
-    }
-    #notionEditorBar.kb-active {
-      padding-bottom: 8px;
     }
 
     .editor-top {
@@ -1150,11 +1149,44 @@
           <div id="settingsFeedback" class="settings-feedback hidden"></div>
         </div>
       </div>
+
+      <!-- Top-Docked Notion Cell Editor Bar (100% immune to iOS Standalone PWA keyboard overlap!) -->
+      <div id="notionEditorBar" class="hidden">
+        <div class="editor-top">
+          <div class="col-pills">
+            <button id="pillTitle" class="col-pill" onpointerdown="event.preventDefault()">任務名稱</button>
+            <button id="pillNote" class="col-pill" onpointerdown="event.preventDefault()">備註可掛</button>
+          </div>
+          <span id="editorRowName" class="editor-row-name"></span>
+          <div class="editor-nav">
+            <button id="navUpBtn" class="nav-arrow-btn" onpointerdown="event.preventDefault()" aria-label="上一列">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+            </button>
+            <button id="navDownBtn" class="nav-arrow-btn" onpointerdown="event.preventDefault()" aria-label="下一列">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+          <button id="editorDoneBtn" class="done-btn" onpointerdown="event.preventDefault()">完成</button>
+        </div>
+
+        <div class="editor-input-box">
+          <input id="editorInput" type="text" placeholder="輸入備註可掛..." enterkeyhint="next" autocomplete="off" autocorrect="off">
+          <button id="clearEditorInputBtn" class="clear-input-btn hidden" onpointerdown="event.preventDefault()" aria-label="清除內容">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.54 12.12-1.42 1.42L12 13.41l-2.12 2.13-1.42-1.42L10.59 12 8.46 9.88l1.42-1.42L12 10.59l2.12-2.13 1.42 1.42L13.41 12l2.13 2.12z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
     </div>
 
-    <!-- Main Pinned-Header Interactive Table -->
+    <!-- Main Pinned-Header + Pinned-Left-Column Interactive Table -->
     <div id="tableViewport">
-      <div id="tableHScroll">
+      <div id="tableScroll">
         <div id="tableCard">
           <!-- Permanently Pinned Header -->
           <div id="tableHeader">
@@ -1162,7 +1194,6 @@
               <span style="opacity:0.75;font-size:13px;">≡</span>
               <span>任務名稱</span>
             </div>
-            <div class="v-div"></div>
             <div class="th-cell th-check">
               <input type="checkbox" switch tabindex="-1" class="ios-haptic-switch" data-clear-col="col1" aria-label="清空或還原掛機">
               <span class="top-lbl"><span style="font-size:10px;opacity:0.75;">☑</span><span>掛機</span></span>
@@ -1187,46 +1218,11 @@
             </div>
           </div>
 
-          <!-- Vertically Scrollable Rows -->
-          <div id="tableBodyScroll">
-            <div id="tableRows"></div>
-            <div id="bottomSpacer"></div>
-          </div>
+          <!-- Task Rows -->
+          <div id="tableRows"></div>
+          <div id="bottomSpacer"></div>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- Floating Notion-Style Cell Editor Bar (flush on top of iOS keyboard) -->
-  <div id="notionEditorBar" aria-hidden="true">
-    <div class="editor-top">
-      <div class="col-pills">
-        <button id="pillTitle" class="col-pill" onpointerdown="event.preventDefault()">任務名稱</button>
-        <button id="pillNote" class="col-pill" onpointerdown="event.preventDefault()">備註可掛</button>
-      </div>
-      <span id="editorRowName" class="editor-row-name"></span>
-      <div class="editor-nav">
-        <button id="navUpBtn" class="nav-arrow-btn" onpointerdown="event.preventDefault()" aria-label="上一列">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="18 15 12 9 6 15"></polyline>
-          </svg>
-        </button>
-        <button id="navDownBtn" class="nav-arrow-btn" onpointerdown="event.preventDefault()" aria-label="下一列">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </button>
-      </div>
-      <button id="editorDoneBtn" class="done-btn" onpointerdown="event.preventDefault()">完成</button>
-    </div>
-
-    <div class="editor-input-box">
-      <input id="editorInput" type="text" placeholder="輸入備註可掛..." enterkeyhint="next" autocomplete="off" autocorrect="off">
-      <button id="clearEditorInputBtn" class="clear-input-btn hidden" onpointerdown="event.preventDefault()" aria-label="清除內容">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.54 12.12-1.42 1.42L12 13.41l-2.12 2.13-1.42-1.42L10.59 12 8.46 9.88l1.42-1.42L12 10.59l2.12-2.13 1.42 1.42L13.41 12l2.13 2.12z"/>
-        </svg>
-      </button>
     </div>
   </div>
 
@@ -1315,12 +1311,12 @@
 
       // DOM refs
       const rootEl = document.documentElement;
+      const appEl = document.getElementById('app');
       const syncDot = document.getElementById('syncDot');
       const rowCountText = document.getElementById('rowCountText');
       const statusDot = document.getElementById('statusDot');
       const statusLabel = document.getElementById('statusLabel');
-      const tableHScroll = document.getElementById('tableHScroll');
-      const tableBodyScroll = document.getElementById('tableBodyScroll');
+      const tableScroll = document.getElementById('tableScroll');
       const tableRowsEl = document.getElementById('tableRows');
       const bottomSpacer = document.getElementById('bottomSpacer');
 
@@ -1409,13 +1405,13 @@
       }
 
       function applyLayoutVars() {
-        const viewportW = Math.max((tableHScroll && tableHScroll.clientWidth) || (window.innerWidth - 32), 280);
+        const viewportW = Math.max((tableScroll && tableScroll.clientWidth) || (window.innerWidth - 34), 280);
         const c1 = colWidths.col1 || 60;
         const c2 = colWidths.col2 || 60;
         const c3 = colWidths.col3 || 60;
-        const fixedPrefix = colWidths.title + c1 + c2 + c3 + 4;
-        const effectiveCol4 = Math.max(colWidths.col4, viewportW - fixedPrefix - 2);
-        const totalTableW = fixedPrefix + effectiveCol4 + 2;
+        const fixedPrefix = colWidths.title + c1 + c2 + c3 + 3;
+        const effectiveCol4 = Math.max(colWidths.col4, viewportW - fixedPrefix);
+        const totalTableW = fixedPrefix + effectiveCol4;
 
         rootEl.style.setProperty('--col-title', colWidths.title + 'px');
         rootEl.style.setProperty('--col-1', c1 + 'px');
@@ -1496,8 +1492,6 @@
             escapeHtml(hasTitle ? r.title : '未命名任務') +
             '</span></button></div>';
 
-          html += '<div class="v-div"></div>';
-
           // Columns 2, 3, 4: Direct-tap transparent <input type="checkbox" switch> overlay for real iOS 18/26/27 Taptic Engine haptics!
           ['col1', 'col2', 'col3'].forEach((col) => {
             html +=
@@ -1571,24 +1565,7 @@
       }
 
       function syncEditorBarPosition() {
-        if (!editingTarget) return;
         window.scrollTo(0, 0);
-        const vv = window.visualViewport;
-        if (vv) {
-          const barH = editorBar.offsetHeight || 92;
-          const kbOpen = vv.height < window.innerHeight - 80;
-          editorBar.classList.toggle('kb-active', kbOpen);
-          const topY = Math.max(0, Math.round(vv.offsetTop + vv.height - barH));
-          editorBar.style.left = Math.round(vv.offsetLeft) + 'px';
-          editorBar.style.width = Math.round(vv.width) + 'px';
-          editorBar.style.top = topY + 'px';
-          editorBar.style.bottom = 'auto';
-        } else {
-          editorBar.style.left = '0px';
-          editorBar.style.width = '100%';
-          editorBar.style.top = 'auto';
-          editorBar.style.bottom = '0px';
-        }
       }
 
       function ensureEditingRowVisible() {
@@ -1596,37 +1573,41 @@
         const rowEl = document.getElementById('row-' + editingTarget.id);
         if (!rowEl) return;
 
+        window.scrollTo(0, 0);
         const vv = window.visualViewport;
-        const barH = editorBar.offsetHeight || 92;
-        const editorTop = vv ? (vv.offsetTop + vv.height - barH) : (window.innerHeight - barH);
-        const scrollRect = tableBodyScroll.getBoundingClientRect();
+        const headerH = 46;
+        const scrollRect = tableScroll.getBoundingClientRect();
         const rowRect = rowEl.getBoundingClientRect();
 
-        // Exact offset inside #tableBodyScroll regardless of offsetParent!
-        const rowTopInScroll = (rowRect.top - scrollRect.top) + tableBodyScroll.scrollTop;
-        const visibleHeight = Math.max(60, Math.min(scrollRect.bottom, editorTop - 10) - scrollRect.top);
-        const visibleTop = scrollRect.top + 2;
-        const visibleBottom = Math.min(scrollRect.bottom, editorTop - 10);
+        // Safe keyboard top even when iOS Standalone PWA does not shrink visualViewport.height!
+        let kbTop = Math.round(window.innerHeight * 0.50);
+        if (vv && vv.height < window.innerHeight - 100) {
+          kbTop = Math.min(kbTop, Math.round(vv.offsetTop + vv.height - 10));
+        }
 
-        if (rowRect.top < visibleTop || rowRect.bottom > visibleBottom) {
-          // Center the active row nicely inside the visible area above the Notion Editor Bar
-          const desiredY = Math.max(0, Math.round((visibleHeight - rowRect.height) * 0.45));
-          const targetScrollTop = Math.max(0, Math.round(rowTopInScroll - desiredY));
-          tableBodyScroll.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
+        const visibleTop = scrollRect.top + headerH + 2;
+        const visibleBottom = Math.max(visibleTop + rowRect.height + 8, Math.min(scrollRect.bottom, kbTop));
+        const rowOffsetAfterHeader = (rowRect.top - (scrollRect.top + headerH)) + tableScroll.scrollTop;
+
+        if (rowRect.top < visibleTop - 2 || rowRect.bottom > visibleBottom) {
+          const availH = Math.max(rowRect.height, visibleBottom - visibleTop);
+          const desiredY = Math.max(0, Math.round((availH - rowRect.height) * 0.35));
+          const targetScrollTop = Math.max(0, Math.round(rowOffsetAfterHeader - desiredY));
+          tableScroll.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
         }
       }
 
       function syncHorizontalForEditingField() {
         if (!editingTarget) return;
         if (editingTarget.field === 'title') {
-          if (tableHScroll.scrollLeft > 0) {
-            tableHScroll.scrollTo({ left: 0, behavior: 'smooth' });
+          if (tableScroll.scrollLeft > 0) {
+            tableScroll.scrollTo({ left: 0, behavior: 'smooth' });
           }
         } else {
-          // Pan right smoothly so the active 備註可掛 cell is clearly visible while typing
-          const maxLeft = Math.max(0, tableHScroll.scrollWidth - tableHScroll.clientWidth);
-          if (maxLeft > 0 && tableHScroll.scrollLeft < maxLeft) {
-            tableHScroll.scrollTo({ left: maxLeft, behavior: 'smooth' });
+          // Pan right smoothly so 備註可掛 sits right next to the sticky 任務名稱 column!
+          const maxLeft = Math.max(0, tableScroll.scrollWidth - tableScroll.clientWidth);
+          if (maxLeft > 0 && tableScroll.scrollLeft < maxLeft) {
+            tableScroll.scrollTo({ left: maxLeft, behavior: 'smooth' });
           }
         }
       }
@@ -1641,30 +1622,26 @@
         }
 
         editingTarget = { id: rowId, field: field };
-        // Expand bottom spacer synchronously so lower rows (11主, 12蘋) can immediately scroll above keyboard
         const spacerH = Math.max(Math.round(window.innerHeight * 0.72), 520);
         bottomSpacer.style.height = spacerH + 'px';
 
-        updateEditorUI();
-        editorBar.classList.add('open');
-        editorBar.setAttribute('aria-hidden', 'false');
+        // Show top-docked editor bar synchronously BEFORE focusing so iOS sees input near top of screen!
+        appEl.classList.add('is-editing');
+        editorBar.classList.remove('hidden');
         undoToast.classList.add('hidden');
+        updateEditorUI();
 
-        // CRITICAL iOS rule: focus synchronously inside user gesture so keyboard pops up immediately!
         editorInput.focus({ preventScroll: true });
-        syncEditorBarPosition();
+        window.scrollTo(0, 0);
         syncHorizontalForEditingField();
 
         requestAnimationFrame(() => {
-          syncEditorBarPosition();
           ensureEditingRowVisible();
         });
         setTimeout(() => {
-          syncEditorBarPosition();
           ensureEditingRowVisible();
-        }, 120);
+        }, 140);
         setTimeout(() => {
-          syncEditorBarPosition();
           ensureEditingRowVisible();
         }, 320);
       }
@@ -1673,22 +1650,18 @@
         if (!editingTarget) return;
         editingTarget = null;
         editorInput.blur();
-        editorBar.classList.remove('open', 'kb-active');
-        editorBar.setAttribute('aria-hidden', 'true');
-        editorBar.style.top = '';
-        editorBar.style.bottom = '';
-        editorBar.style.left = '';
-        editorBar.style.width = '';
+        editorBar.classList.add('hidden');
+        appEl.classList.remove('is-editing');
         bottomSpacer.style.height = '24px';
         syncCellHighlight();
 
         setTimeout(() => {
           window.scrollTo(0, 0);
-          if (tableHScroll.scrollLeft > 0) {
-            tableHScroll.scrollTo({ left: 0, behavior: 'smooth' });
-          }
-          if (getFilteredRows().length <= 10 && tableBodyScroll.scrollTop > 0) {
-            tableBodyScroll.scrollTo({ top: 0, behavior: 'smooth' });
+          const nextOpts = { behavior: 'smooth' };
+          if (tableScroll.scrollLeft > 0) nextOpts.left = 0;
+          if (getFilteredRows().length <= 10 && tableScroll.scrollTop > 0) nextOpts.top = 0;
+          if (nextOpts.left !== undefined || nextOpts.top !== undefined) {
+            tableScroll.scrollTo(nextOpts);
           }
         }, 80);
       }
@@ -1929,6 +1902,11 @@
         }
       }
 
+      // Add subtle sticky shadow on frozen left column when scrolled horizontally
+      tableScroll.addEventListener('scroll', () => {
+        tableScroll.classList.toggle('scrolled-x', tableScroll.scrollLeft > 2);
+      }, { passive: true });
+
       // Event Listeners
       tableRowsEl.addEventListener('change', (e) => {
         if (e.target && e.target.classList && e.target.classList.contains('ios-haptic-switch')) {
@@ -2067,7 +2045,7 @@
           title: '🍁 楓 — 永久離線版',
           message:
             modeText +
-            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 支援 iOS 18+ 直觸原生 Taptic Engine 觸覺震動\n• 所有資料自動儲存在手機本機（已啟用持久儲存保護）\n• 版本：Web PWA v1.3.0',
+            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 頂部固定編輯列 ＋ 左欄角色名凍結不消失\n• 支援 iOS 18+ 直觸原生 Taptic Engine 觸覺震動\n• 版本：Web PWA v1.4.0',
           buttons: [
             { label: '檢查更新', onClick: forceCheckUpdate },
             { label: '知道了', bold: true }
