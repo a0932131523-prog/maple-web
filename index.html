@@ -1589,27 +1589,24 @@
         const visibleBottom = Math.max(visibleTop + rowRect.height + 8, Math.min(scrollRect.bottom, kbTop));
         const rowOffsetAfterHeader = (rowRect.top - (scrollRect.top + headerH)) + tableScroll.scrollTop;
 
+        const targetLeft = editingTarget.field === 'title'
+          ? 0
+          : Math.max(0, tableScroll.scrollWidth - tableScroll.clientWidth);
+
+        let targetTop = tableScroll.scrollTop;
         if (rowRect.top < visibleTop - 2 || rowRect.bottom > visibleBottom) {
           const availH = Math.max(rowRect.height, visibleBottom - visibleTop);
           const desiredY = Math.max(0, Math.round((availH - rowRect.height) * 0.35));
-          const targetScrollTop = Math.max(0, Math.round(rowOffsetAfterHeader - desiredY));
-          tableScroll.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
+          targetTop = Math.max(0, Math.round(rowOffsetAfterHeader - desiredY));
+        }
+
+        if (Math.abs(tableScroll.scrollTop - targetTop) > 2 || Math.abs(tableScroll.scrollLeft - targetLeft) > 2) {
+          tableScroll.scrollTo({ top: targetTop, left: targetLeft, behavior: 'smooth' });
         }
       }
 
       function syncHorizontalForEditingField() {
-        if (!editingTarget) return;
-        if (editingTarget.field === 'title') {
-          if (tableScroll.scrollLeft > 0) {
-            tableScroll.scrollTo({ left: 0, behavior: 'smooth' });
-          }
-        } else {
-          // Pan right smoothly so 備註可掛 sits right next to the sticky 任務名稱 column!
-          const maxLeft = Math.max(0, tableScroll.scrollWidth - tableScroll.clientWidth);
-          if (maxLeft > 0 && tableScroll.scrollLeft < maxLeft) {
-            tableScroll.scrollTo({ left: maxLeft, behavior: 'smooth' });
-          }
-        }
+        ensureEditingRowVisible();
       }
 
       function selectCellForEditing(rowId, field) {
@@ -2045,7 +2042,7 @@
           title: '🍁 楓 — 永久離線版',
           message:
             modeText +
-            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 頂部固定編輯列 ＋ 左欄角色名凍結不消失\n• 支援 iOS 18+ 直觸原生 Taptic Engine 觸覺震動\n• 版本：Web PWA v1.4.0',
+            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 頂部固定編輯列 ＋ 左欄角色名凍結不消失\n• 支援 iOS 18+ 直觸原生 Taptic Engine 觸覺震動\n• 版本：Web PWA v1.4.1',
           buttons: [
             { label: '檢查更新', onClick: forceCheckUpdate },
             { label: '知道了', bold: true }
