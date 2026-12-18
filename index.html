@@ -14,9 +14,9 @@
   <meta name="format-detection" content="telephone=no">
 
   <!-- Local Self-Contained Icons (100% Offline Ready) -->
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=180">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=180">
-  <link rel="manifest" href="./manifest.json?v=180">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=190">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=190">
+  <link rel="manifest" href="./manifest.json?v=190">
 
   <style>
     :root {
@@ -49,6 +49,8 @@
       --col-4-eff: 160px;
       --table-total-w: 504px;
       --row-height: 48px;
+      --title-color: #E8E8E8;
+      --title-shadow: none;
     }
 
     * {
@@ -325,21 +327,17 @@
     .add-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
       background: var(--accent-blue);
       color: #FFFFFF;
-      padding: 6px 9px;
-      border-radius: 5px;
-      font-size: 12px;
+      width: 32px;
+      height: 28px;
+      border-radius: 6px;
+      font-size: 13px;
       font-weight: 700;
       transition: opacity 0.15s, transform 0.1s;
     }
-    .add-btn:active { opacity: 0.85; transform: scale(0.94); }
-    .add-btn .sep {
-      width: 1px;
-      height: 11px;
-      background: rgba(255, 255, 255, 0.35);
-    }
+    .add-btn:active { opacity: 0.85; transform: scale(0.92); }
 
     /* Search Bar */
     .search-bar {
@@ -424,6 +422,41 @@
       background: var(--seg-active);
       color: #FFFFFF;
       font-weight: 600;
+    }
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: var(--seg-bg);
+      border: 1.5px solid transparent;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.1s;
+    }
+    .color-chip:active {
+      transform: scale(0.96);
+    }
+    .color-chip.active {
+      background: #2F2F33;
+      border-color: var(--chip-color, #F5C542);
+      color: #FFFFFF;
+    }
+    .color-chip .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--chip-color, #E8E8E8);
+      box-shadow: 0 0 6px var(--chip-glow, rgba(255, 255, 255, 0.25));
+      flex-shrink: 0;
     }
     .sliders-grid {
       display: grid;
@@ -745,10 +778,12 @@
     .cell-title-text {
       font-size: 16px;
       font-weight: 600;
-      color: var(--text-primary);
+      color: var(--title-color);
+      text-shadow: var(--title-shadow);
     }
     .cell-title-text.placeholder {
       color: var(--text-muted);
+      text-shadow: none;
       font-weight: 500;
     }
     .cell-note-text {
@@ -1079,68 +1114,62 @@
     .modal-btn.danger { color: var(--rose); font-weight: 600; }
     .modal-btn:active { background: rgba(255, 255, 255, 0.06); }
 
-    /* Orientation Mode 1: Folded Narrow Portrait (< 420px) — keeps Row 1 & Row 2 roomy and all mascots big */
+    /* Orientation Mode 1: Folded Narrow Portrait (< 420px) — ultra-roomy without top-left char & extra buttons */
     @media (max-width: 420px) {
       .title-row {
         padding: 4px 12px 4px;
         gap: 6px;
       }
-      .title-left {
-        gap: 6px;
-      }
-      .title-row h1 {
-        font-size: 26px;
-      }
       .status-pill {
-        padding: 3px 8px;
-        gap: 4px;
+        padding: 4px 9px;
+        gap: 5px;
       }
       .status-pill .label {
-        font-size: 10.5px;
+        font-size: 11px;
       }
       .mascot-dock {
-        gap: 3px;
+        gap: 7px;
       }
       .mascot-btn {
-        width: 41px;
-        height: 40px;
+        width: 45px;
+        height: 43px;
       }
       .mascot-btn svg {
-        width: 37px;
-        height: 37px;
+        width: 41px;
+        height: 41px;
       }
       .controls-wrap {
         padding: 2px 12px 8px;
       }
       .controls-left {
-        gap: 4px;
+        gap: 5px;
       }
       .controls-left .star {
-        font-size: 13px;
+        font-size: 14px;
       }
       .controls-left .list-title {
-        font-size: 13.5px;
+        font-size: 14.5px;
       }
       .controls-left .count {
-        font-size: 11px;
+        font-size: 11.5px;
       }
       .controls-right {
-        gap: 2px;
+        gap: 6px;
       }
       .ctrl-btn {
-        width: 24px;
-        height: 26px;
+        width: 28px;
+        height: 28px;
       }
       .add-btn {
-        padding: 5px 7px;
-        gap: 4px;
+        width: 32px;
+        height: 28px;
       }
       #tableViewport {
         padding: 0 12px 12px;
       }
     }
-    /* Ultra-narrow fallback (< 335px): keep 2 extra-roomy mascots so nothing collides */
-    @media (max-width: 335px) {
+    /* Ultra-narrow fallback (< 310px): keep 2 extra-roomy mascots so nothing collides */
+    @media (max-width: 310px) {
       .mascot-btn.m-yeti {
         display: none;
       }
@@ -1152,15 +1181,15 @@
         padding: 7px 16px 6px;
       }
       .mascot-dock {
-        gap: 16px;
+        gap: 18px;
       }
       .mascot-btn {
-        width: 52px;
-        height: 48px;
+        width: 54px;
+        height: 50px;
       }
       .mascot-btn svg {
-        width: 46px;
-        height: 46px;
+        width: 48px;
+        height: 48px;
       }
     }
 
@@ -1169,11 +1198,8 @@
       .title-row {
         padding: 3px 16px 2px;
       }
-      .title-row h1 {
-        font-size: 24px;
-      }
       .mascot-dock {
-        gap: 18px;
+        gap: 20px;
       }
       .mascot-btn {
         width: 48px;
@@ -1222,10 +1248,9 @@
 </head>
 <body>
   <div id="app">
-    <!-- Row 1: Title + Status Pill + MapleStory Trio Mascot Launcher -->
+    <!-- Row 1: Status Pill + MapleStory Trio Mascot Launcher -->
     <div class="title-row">
       <div class="title-left">
-        <h1>楓</h1>
         <button id="statusPillBtn" class="status-pill" aria-label="永久離線狀態">
           <span class="leaf">🍁</span>
           <span id="statusDot" class="dot"></span>
@@ -1360,22 +1385,6 @@
         </div>
 
         <div class="controls-right">
-          <button id="shareBtn" class="ctrl-btn primary-icon" aria-label="分享清單">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
-              <polyline points="16 6 12 2 8 6"></polyline>
-              <line x1="12" y1="2" x2="12" y2="15"></line>
-            </svg>
-          </button>
-
-          <button id="moreBtn" class="ctrl-btn primary-icon" aria-label="版面設定">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="5" cy="12" r="1"></circle>
-              <circle cx="12" cy="12" r="1"></circle>
-              <circle cx="19" cy="12" r="1"></circle>
-            </svg>
-          </button>
-
           <button id="searchToggleBtn" class="ctrl-btn" aria-label="搜尋">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
@@ -1402,13 +1411,9 @@
           </button>
 
           <button id="addRowBtn" class="add-btn" aria-label="新增任務">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            <span class="sep"></span>
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </button>
         </div>
@@ -1448,6 +1453,34 @@
             <button class="seg-btn" data-spacing="compact">緊湊</button>
             <button class="seg-btn active" data-spacing="cozy">適中</button>
             <button class="seg-btn" data-spacing="loose">寬鬆</button>
+          </div>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="settings-row">
+            <span class="settings-label" style="color: var(--text-primary);">🎨 任務名稱字體顏色（高對比清晰）：</span>
+          </div>
+          <div class="color-grid">
+            <button type="button" class="color-chip" data-title-color="white" style="--chip-color:#E8E8E8;--chip-glow:rgba(232,232,232,0.3);">
+              <span class="swatch"></span><span>經典白</span>
+            </button>
+            <button type="button" class="color-chip" data-title-color="gold" style="--chip-color:#F5C542;--chip-glow:rgba(245,197,66,0.45);">
+              <span class="swatch"></span><span>質感亮金</span>
+            </button>
+            <button type="button" class="color-chip" data-title-color="champagne" style="--chip-color:#FFE184;--chip-glow:rgba(255,225,132,0.4);">
+              <span class="swatch"></span><span>香檳淺金</span>
+            </button>
+            <button type="button" class="color-chip" data-title-color="mint" style="--chip-color:#5EEAD4;--chip-glow:rgba(94,234,212,0.38);">
+              <span class="swatch"></span><span>翡翠青綠</span>
+            </button>
+            <button type="button" class="color-chip" data-title-color="sky" style="--chip-color:#7DD3FC;--chip-glow:rgba(125,211,252,0.38);">
+              <span class="swatch"></span><span>冰河天藍</span>
+            </button>
+            <button type="button" class="color-chip" data-title-color="rose" style="--chip-color:#FDA4AF;--chip-glow:rgba(253,164,175,0.38);">
+              <span class="swatch"></span><span>櫻花粉橘</span>
+            </button>
           </div>
         </div>
 
@@ -1620,11 +1653,27 @@
     (function () {
       'use strict';
 
+      // Immediately clean any ?u= or ?v= query string so iOS Standalone PWA never persists cache-bypass URLs
+      const hadFreshUpdateParam = window.location.search.indexOf('u=') !== -1;
+      if (window.location.search && window.history && window.history.replaceState) {
+        try { window.history.replaceState(null, '', window.location.pathname); } catch (e) {}
+      }
+
       const STORAGE_KEYS = {
         rows: 'maple_web_rows_v1',
         spacing: 'maple_web_spacing_v1',
         colWidths: 'maple_web_colWidths_v1',
+        titleColor: 'maple_web_titleColor_v1',
         mushLink: 'maple_web_mush_link_v1'
+      };
+
+      const TITLE_COLORS = {
+        white:     { hex: '#E8E8E8', shadow: 'none' },
+        gold:      { hex: '#F5C542', shadow: '0 0 10px rgba(245, 197, 66, 0.16)' },
+        champagne: { hex: '#FFE184', shadow: '0 0 10px rgba(255, 225, 132, 0.14)' },
+        mint:      { hex: '#5EEAD4', shadow: 'none' },
+        sky:       { hex: '#7DD3FC', shadow: 'none' },
+        rose:      { hex: '#FDA4AF', shadow: 'none' }
       };
 
       const SPACING_HEIGHT = {
@@ -1666,6 +1715,9 @@
         colWidths = { title: 160, col1: 60, col2: 60, col3: 60, col4: 160 };
       }
 
+      let titleColorKey = localStorage.getItem(STORAGE_KEYS.titleColor) || 'white';
+      if (!TITLE_COLORS[titleColorKey]) titleColorKey = 'white';
+
       let mushConfig = loadJSON(STORAGE_KEYS.mushLink, null);
       if (!mushConfig || typeof mushConfig !== 'object') {
         mushConfig = {
@@ -1706,7 +1758,6 @@
       const clearSearchBtn = document.getElementById('clearSearchBtn');
 
       const settingsToggleBtn = document.getElementById('settingsToggleBtn');
-      const moreBtn = document.getElementById('moreBtn');
       const closeSettingsBtn = document.getElementById('closeSettingsBtn');
       const settingsPanel = document.getElementById('settingsPanel');
       const rangeTitleWidth = document.getElementById('rangeTitleWidth');
@@ -1927,8 +1978,18 @@
           localStorage.setItem(STORAGE_KEYS.rows, JSON.stringify(rows));
           localStorage.setItem(STORAGE_KEYS.spacing, rowSpacing);
           localStorage.setItem(STORAGE_KEYS.colWidths, JSON.stringify(colWidths));
+          localStorage.setItem(STORAGE_KEYS.titleColor, titleColorKey);
         } catch (e) {}
         syncDot.classList.remove('saving');
+      }
+
+      function applyTitleColor() {
+        const preset = TITLE_COLORS[titleColorKey] || TITLE_COLORS.white;
+        rootEl.style.setProperty('--title-color', preset.hex);
+        rootEl.style.setProperty('--title-shadow', preset.shadow);
+        document.querySelectorAll('.color-chip[data-title-color]').forEach((chip) => {
+          chip.classList.toggle('active', chip.dataset.titleColor === titleColorKey);
+        });
       }
 
       function getFilteredRows() {
@@ -2318,25 +2379,13 @@
         renderTable();
       }
 
-      function buildShareSummary() {
-        const lines = ['🍁 楓 - 任務列表'];
-        rows.forEach((r) => {
-          const name = (r.title || '').trim() || '未命名任務';
-          const c1 = r.col1 ? '✅' : '⬜';
-          const c2 = r.col2 ? '✅' : '⬜';
-          const c3 = r.col3 ? '✅' : '⬜';
-          const note = (r.col4 || '').trim();
-          lines.push(name + '  掛' + c1 + ' 副' + c2 + ' 活' + c3 + (note ? '｜' + note : ''));
-        });
-        return lines.join('\n');
-      }
-
       function exportBackupJSON() {
         return JSON.stringify({
           version: 1,
           rows: rows,
           spacing: rowSpacing,
-          colWidths: colWidths
+          colWidths: colWidths,
+          titleColor: titleColorKey
         }, null, 2);
       }
 
@@ -2355,6 +2404,9 @@
           if (payload.spacing && SPACING_HEIGHT[payload.spacing]) {
             rowSpacing = payload.spacing;
           }
+          if (payload.titleColor && TITLE_COLORS[payload.titleColor]) {
+            titleColorKey = payload.titleColor;
+          }
           if (payload.colWidths && typeof payload.colWidths === 'object') {
             colWidths = {
               title: Number(payload.colWidths.title) || 160,
@@ -2370,6 +2422,7 @@
           clearSearchBtn.classList.add('hidden');
           persistNow();
           applyLayoutVars();
+          applyTitleColor();
           renderTable();
           return true;
         } catch (e) {
@@ -2560,18 +2613,31 @@
       });
 
       function forceCheckUpdate() {
-        const reloadFresh = () => {
-          window.location.replace(window.location.origin + window.location.pathname + '?u=' + Date.now());
-        };
-        const clearCaches = ('caches' in window)
-          ? caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {})
-          : Promise.resolve();
-        const unregSw = ('serviceWorker' in navigator)
-          ? navigator.serviceWorker.getRegistrations()
-              .then((regs) => Promise.all(regs.map((r) => r.unregister())))
-              .catch(() => {})
-          : Promise.resolve();
-        Promise.all([clearCaches, unregSw]).then(reloadFresh);
+        const now = Date.now();
+        // Verify online connectivity first so offline clicks never wipe the instant-start cache
+        fetch(window.location.pathname + '?u=' + now, { cache: 'reload' })
+          .then((res) => {
+            if (!res || !res.ok) throw new Error('offline');
+            const clearCaches = ('caches' in window)
+              ? caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {})
+              : Promise.resolve();
+            const unregSw = ('serviceWorker' in navigator)
+              ? navigator.serviceWorker.getRegistrations()
+                  .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+                  .catch(() => {})
+              : Promise.resolve();
+            return Promise.all([clearCaches, unregSw]).then(() => {
+              window.location.replace(window.location.origin + window.location.pathname + '?u=' + Date.now());
+            });
+          })
+          .catch(() => {
+            showModal({
+              title: '目前無法連線檢查更新',
+              message: '已保留你本機的秒開離線快取，等網路恢復後再按一次「檢查更新」即可！',
+              center: true,
+              buttons: [{ label: '好', bold: true }]
+            });
+          });
       }
 
       // Top & Controls bar actions
@@ -2585,29 +2651,12 @@
           title: '🍁 楓 — 永久離線版',
           message:
             modeText +
-            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 本機快取秒開（0 秒等待網路）＋ 背景靜默更新\n• 精簡雙列頂部版面，8 列完整顯示不裁切\n• 頂部菇菇寶貝・綠水靈・雪吉拉大按鈕，點擊直連《楓之谷M》\n• 完整適配折疊直向、展開直向與橫向三種畫面\n• 版本：Web PWA v1.8.0',
+            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 極速零等待快取引擎（修正冷啟動誤繞快取，穩定秒開）\n• 極簡頂部工具列＋任務名稱支援高對比金色字體\n• 頂部菇菇寶貝・綠水靈・雪吉拉大按鈕，點擊直連《楓之谷M》\n• 版本：Web PWA v1.9.0',
           buttons: [
             { label: '檢查更新', onClick: forceCheckUpdate },
             { label: '知道了', bold: true }
           ]
         });
-      });
-
-      document.getElementById('shareBtn').addEventListener('click', () => {
-        haptic(10);
-        const summary = buildShareSummary();
-        if (navigator.share) {
-          navigator.share({ title: '楓 - 任務列表', text: summary }).catch(() => {});
-        } else {
-          copyToClipboard(summary).then(() => {
-            showModal({
-              title: '已複製任務清單',
-              message: '已將目前所有任務狀態複製到剪貼簿，可直接貼上分享！',
-              center: true,
-              buttons: [{ label: '好', bold: true }]
-            });
-          });
-        }
       });
 
       function toggleSettings() {
@@ -2617,7 +2666,6 @@
         settingsPanel.classList.toggle('hidden', !willShow);
         settingsToggleBtn.classList.toggle('active', willShow);
       }
-      moreBtn.addEventListener('click', toggleSettings);
       settingsToggleBtn.addEventListener('click', toggleSettings);
       closeSettingsBtn.addEventListener('click', () => {
         settingsPanel.classList.add('hidden');
@@ -2693,6 +2741,15 @@
           haptic(10);
           rowSpacing = btn.dataset.spacing;
           applyLayoutVars();
+          scheduleSave();
+        });
+      });
+
+      document.querySelectorAll('.color-chip[data-title-color]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          haptic(10);
+          titleColorKey = chip.dataset.titleColor;
+          applyTitleColor();
           scheduleSave();
         });
       });
@@ -2844,26 +2901,26 @@
       window.addEventListener('online', updateOnlineStatus);
       window.addEventListener('offline', updateOnlineStatus);
 
-      // Register Service Worker after first paint so startup is 100% instant (zero blocking)
+      // Fast, zero-contention Service Worker registration:
+      // Lock fresh cache immediately after manual update (150ms); defer checks on normal cold launch (3000ms)
       if ('serviceWorker' in navigator) {
+        const registerSW = () => {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+        };
         window.addEventListener('load', () => {
-          setTimeout(() => {
-            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-              .then((reg) => {
-                reg.update().catch(() => {});
-              })
-              .catch(() => {});
-          }, 800);
+          const delay = (hadFreshUpdateParam || !navigator.serviceWorker.controller) ? 150 : 3000;
+          setTimeout(registerSW, delay);
         });
       }
 
-      // Request persistent storage so iOS won't evict local data under storage pressure
+      // Request persistent storage silently after initial paint
       if (navigator.storage && navigator.storage.persist) {
-        navigator.storage.persist().catch(() => {});
+        setTimeout(() => { navigator.storage.persist().catch(() => {}); }, 2500);
       }
 
       // Initial render
       applyLayoutVars();
+      applyTitleColor();
       syncMushSettingsUI();
       renderTable();
       updateOnlineStatus();
