@@ -111,11 +111,11 @@
       padding-right: env(safe-area-inset-right, 0px);
     }
 
-    /* Unified Compact Row 1: Title + Status Pill + Subtitle Badge */
+    /* Unified Compact Row 1: Title + Status Pill + Wandering Orange Mushroom */
     .title-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 8px;
       padding: 6px 16px 6px;
       flex-shrink: 0;
@@ -125,6 +125,7 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      flex-shrink: 0;
     }
     .title-row h1 {
       margin: 0;
@@ -177,16 +178,136 @@
       display: none;
     }
 
-    .subtitle-pill {
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      background: var(--control-bg);
-      border: 1px solid var(--subtle-border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-      flex-shrink: 0;
+    /* Wandering MapleStory Orange Mushroom (菇菇寶貝) Runway */
+    .mushroom-runway {
+      flex: 1;
+      min-width: 38px;
+      height: 34px;
+      position: relative;
+      overflow: visible;
+      pointer-events: none;
+      --mush-size: 30px;
+      --mush-dist: 120px;
+      --mush-dur: 16s;
+    }
+    .mushroom-mover {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: var(--mush-size);
+      height: var(--mush-size);
+      pointer-events: auto;
+      cursor: pointer;
+      will-change: transform;
+      animation: mushPatrol var(--mush-dur) linear infinite;
+    }
+    .mushroom-mover::after {
+      content: '';
+      position: absolute;
+      inset: -6px -8px;
+    }
+    .mushroom-mover.is-stationary {
+      animation: none;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+    }
+    .mushroom-flipper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+      animation: mushFace var(--mush-dur) linear infinite;
+    }
+    .mushroom-mover.is-stationary .mushroom-flipper {
+      animation: none;
+    }
+    .mushroom-shadow {
+      position: absolute;
+      left: 20%;
+      bottom: 1px;
+      width: 60%;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.55);
+      transform-origin: center center;
+      animation: mushShadow 0.96s ease-in-out infinite;
+    }
+    .mushroom-hopper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: center bottom;
+      will-change: transform;
+      animation: mushHop 0.96s ease-in-out infinite;
+      filter: drop-shadow(0 1px 3px rgba(255, 132, 24, 0.24));
+    }
+    .mushroom-hopper svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .mushroom-hopper .mush-eyes {
+      transform-box: fill-box;
+      transform-origin: center center;
+      animation: mushBlink 4.6s ease-in-out infinite;
+    }
+    .mushroom-heart {
+      position: absolute;
+      left: 50%;
+      top: -6px;
+      font-size: 11px;
+      line-height: 1;
+      color: #FFD24C;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 2px) scale(0.7);
+    }
+    .mushroom-mover.happy .mushroom-heart {
+      animation: mushHeartPop 0.72s ease-out forwards;
+    }
+    #app.is-editing .mushroom-mover,
+    #app.is-editing .mushroom-flipper,
+    #app.is-editing .mushroom-hopper,
+    #app.is-editing .mushroom-shadow {
+      animation-play-state: paused;
+    }
+    @keyframes mushPatrol {
+      0%   { transform: translate3d(0px, 0, 0); }
+      48%  { transform: translate3d(var(--mush-dist), 0, 0); }
+      50%  { transform: translate3d(var(--mush-dist), 0, 0); }
+      98%  { transform: translate3d(0px, 0, 0); }
+      100% { transform: translate3d(0px, 0, 0); }
+    }
+    @keyframes mushFace {
+      0%, 48.9%  { transform: scaleX(1); }
+      49%, 98.9% { transform: scaleX(-1); }
+      99%, 100%  { transform: scaleX(1); }
+    }
+    @keyframes mushHop {
+      0%, 100% { transform: translate3d(0, 0px, 0) scale(1, 1); }
+      16%      { transform: translate3d(0, 1px, 0) scale(1.09, 0.89); }
+      42%      { transform: translate3d(0, -5px, 0) scale(0.94, 1.07); }
+      68%      { transform: translate3d(0, 0.5px, 0) scale(1.06, 0.93); }
+      82%      { transform: translate3d(0, 0px, 0) scale(1, 1); }
+    }
+    @keyframes mushShadow {
+      0%, 100% { transform: scaleX(1); opacity: 0.45; }
+      16%      { transform: scaleX(1.12); opacity: 0.52; }
+      42%      { transform: scaleX(0.66); opacity: 0.22; }
+      68%      { transform: scaleX(1.06); opacity: 0.48; }
+      82%      { transform: scaleX(1); opacity: 0.45; }
+    }
+    @keyframes mushBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95.5%         { transform: scaleY(0.12); }
+    }
+    @keyframes mushHeartPop {
+      0%   { opacity: 0; transform: translate(-50%, 2px) scale(0.6); }
+      25%  { opacity: 1; transform: translate(-50%, -6px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -15px) scale(0.9); }
     }
 
     /* Controls Section (Unified Row 2: List title + Share/More/Search/Reset/Settings/Add) */
@@ -445,6 +566,40 @@
       transform: translateX(18px);
     }
 
+    .settings-inline-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .settings-text-input {
+      flex: 1;
+      min-width: 0;
+      background: #141416;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      color: #FFFFFF;
+      font-size: 13px;
+      outline: none;
+    }
+    .settings-text-input:focus {
+      border-color: var(--accent-blue);
+    }
+    .settings-mini-btn {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: var(--seg-bg);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .settings-mini-btn:active {
+      background: var(--seg-active);
+      transform: scale(0.96);
+    }
     .backup-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -970,6 +1125,9 @@
       display: flex;
       border-top: 1px solid #353538;
     }
+    .modal-actions.vertical {
+      flex-direction: column;
+    }
     .modal-btn {
       flex: 1;
       padding: 12px 10px;
@@ -981,6 +1139,11 @@
     .modal-btn + .modal-btn {
       border-left: 1px solid #353538;
     }
+    .modal-actions.vertical .modal-btn + .modal-btn {
+      border-left: none;
+      border-top: 1px solid #353538;
+    }
+    .modal-btn.subtle { color: var(--text-secondary); font-size: 14px; }
     .modal-btn.bold { font-weight: 700; }
     .modal-btn.danger { color: var(--rose); font-weight: 600; }
     .modal-btn:active { background: rgba(255, 255, 255, 0.06); }
@@ -992,6 +1155,10 @@
       }
       .title-row h1 {
         font-size: 24px;
+      }
+      .mushroom-runway {
+        height: 29px;
+        --mush-size: 26px;
       }
       .controls-wrap {
         padding: 0 16px 6px;
@@ -1032,7 +1199,7 @@
 </head>
 <body>
   <div id="app">
-    <!-- Row 1: Title + Status Pill + Subtitle Badge -->
+    <!-- Row 1: Title + Status Pill + Wandering MapleStory Orange Mushroom -->
     <div class="title-row">
       <div class="title-left">
         <h1>楓</h1>
@@ -1042,7 +1209,56 @@
           <span id="statusLabel" class="label">永久版・離線可用</span>
         </button>
       </div>
-      <span class="subtitle-pill">楓之谷 M 行動小助手</span>
+      <div id="mushroomRunway" class="mushroom-runway" aria-hidden="true">
+        <div id="mushroomMover" class="mushroom-mover" title="菇菇寶貝">
+          <div class="mushroom-flipper">
+            <div class="mushroom-shadow"></div>
+            <div class="mushroom-hopper">
+              <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="mushCapGrad" cx="38%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#FFB845"/>
+                    <stop offset="52%" stop-color="#FF7F11"/>
+                    <stop offset="100%" stop-color="#DC5300"/>
+                  </radialGradient>
+                  <linearGradient id="mushBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFDF5"/>
+                    <stop offset="68%" stop-color="#FFF2D6"/>
+                    <stop offset="100%" stop-color="#EBD3A7"/>
+                  </linearGradient>
+                </defs>
+                <!-- Chubby Cream Body (Stem) -->
+                <path d="M 11.8 21.8 C 10.6 26.8 10.6 32.8 13.0 35.4 C 15.2 37.3 25.0 37.3 27.4 35.4 C 29.8 32.8 29.8 26.8 28.4 21.8 Z" fill="url(#mushBodyGrad)" stroke="#3E1D08" stroke-width="1.9" stroke-linejoin="round"/>
+                <!-- Subtle under-cap neck shadow -->
+                <path d="M 12.2 22.8 Q 20.0 26.2 28.0 22.8 L 28.2 24.4 Q 20.0 27.6 12.0 24.4 Z" fill="#E3C391" opacity="0.65"/>
+                <!-- Cute Face (Facing Right) -->
+                <g class="mush-eyes">
+                  <ellipse cx="19.3" cy="29.0" rx="1.55" ry="2.25" fill="#2A1407"/>
+                  <circle cx="19.8" cy="28.1" r="0.58" fill="#FFFFFF"/>
+                  <ellipse cx="25.9" cy="29.0" rx="1.55" ry="2.25" fill="#2A1407"/>
+                  <circle cx="26.4" cy="28.1" r="0.58" fill="#FFFFFF"/>
+                </g>
+                <!-- Rosy Cheeks -->
+                <ellipse cx="16.4" cy="31.3" rx="1.65" ry="0.95" fill="#FF8DA3" opacity="0.72"/>
+                <ellipse cx="26.8" cy="31.3" rx="1.35" ry="0.9" fill="#FF8DA3" opacity="0.72"/>
+                <!-- Happy Little Smile -->
+                <path d="M 21.4 31.1 Q 22.7 32.5 24.0 31.1" fill="none" stroke="#4A2410" stroke-width="1.35" stroke-linecap="round"/>
+                <!-- Iconic MapleStory Orange Mushroom Cap -->
+                <path d="M 4.0 21.6 C 3.4 13.4 10.4 4.4 20.0 4.4 C 29.6 4.4 36.6 13.4 36.0 21.6 C 35.6 24.5 31.8 25.0 28.4 24.0 C 23.4 22.6 16.6 22.6 11.6 24.0 C 8.2 25.0 4.4 24.5 4.0 21.6 Z" fill="url(#mushCapGrad)" stroke="#3E1D08" stroke-width="2.0" stroke-linejoin="round"/>
+                <!-- Warm Soft Cap Rim Highlight -->
+                <path d="M 6.0 22.2 Q 20.0 20.2 34.0 22.2" fill="none" stroke="#FFC46B" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+                <!-- Iconic Golden-Yellow MapleStory Spots -->
+                <ellipse cx="11.6" cy="14.6" rx="3.3" ry="2.5" transform="rotate(-24 11.6 14.6)" fill="#FFE36E" stroke="#E08B1A" stroke-width="0.6"/>
+                <ellipse cx="24.8" cy="10.4" rx="3.9" ry="2.7" transform="rotate(14 24.8 10.4)" fill="#FFE36E" stroke="#E08B1A" stroke-width="0.6"/>
+                <ellipse cx="31.3" cy="17.8" rx="2.6" ry="2.0" transform="rotate(26 31.3 17.8)" fill="#FFE36E" stroke="#E08B1A" stroke-width="0.6"/>
+                <!-- Glossy Top Highlight -->
+                <ellipse cx="16.2" cy="8.4" rx="2.7" ry="1.15" transform="rotate(-14 16.2 8.4)" fill="#FFF5C8" opacity="0.8"/>
+              </svg>
+            </div>
+            <span id="mushroomHeart" class="mushroom-heart">♪</span>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Row 2: Controls Bar (with Share & More unified cleanly) + Collapsible Search / Settings / Editor -->
@@ -1182,6 +1398,27 @@
         <div class="settings-divider"></div>
 
         <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="settings-row">
+            <span class="settings-label" style="color: var(--text-primary);">🍄 點菇菇寶貝開啟《楓之谷M》</span>
+          </div>
+          <div class="segmented" style="width:100%; display:grid; grid-template-columns:repeat(4,1fr);">
+            <button class="seg-btn mush-mode-btn" data-mush-mode="shortcut">捷徑直開</button>
+            <button class="seg-btn mush-mode-btn" data-mush-mode="scheme">直接開啟</button>
+            <button class="seg-btn mush-mode-btn" data-mush-mode="appstore">商店頁</button>
+            <button class="seg-btn mush-mode-btn" data-mush-mode="cute">僅賣萌</button>
+          </div>
+          <div id="mushShortcutRow" class="settings-inline-row hidden">
+            <input id="mushShortcutInput" class="settings-text-input" type="text" placeholder="捷徑名稱（例：楓之谷M）" autocomplete="off">
+            <button id="openShortcutsCreateBtn" class="settings-mini-btn">去建捷徑</button>
+          </div>
+          <div id="mushSchemeRow" class="settings-inline-row hidden">
+            <input id="mushSchemeInput" class="settings-text-input" type="text" placeholder="com.nexon.maplem.global://" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
           <span class="settings-label">資料備份與還原（與原生 iOS App 備份格式互通）：</span>
           <div class="backup-actions">
             <button id="copyBackupBtn" class="backup-btn">📋 複製備份</button>
@@ -1298,7 +1535,8 @@
       const STORAGE_KEYS = {
         rows: 'maple_web_rows_v1',
         spacing: 'maple_web_spacing_v1',
-        colWidths: 'maple_web_colWidths_v1'
+        colWidths: 'maple_web_colWidths_v1',
+        mushLink: 'maple_web_mush_link_v1'
       };
 
       const SPACING_HEIGHT = {
@@ -1339,6 +1577,17 @@
       if (!colWidths || typeof colWidths !== 'object') {
         colWidths = { title: 160, col1: 60, col2: 60, col3: 60, col4: 160 };
       }
+
+      let mushConfig = loadJSON(STORAGE_KEYS.mushLink, null);
+      if (!mushConfig || typeof mushConfig !== 'object') {
+        mushConfig = {
+          mode: 'unset',
+          shortcutName: '楓之谷M',
+          customScheme: 'com.nexon.maplem.global://'
+        };
+      }
+      if (!mushConfig.shortcutName) mushConfig.shortcutName = '楓之谷M';
+      if (!mushConfig.customScheme) mushConfig.customScheme = 'com.nexon.maplem.global://';
 
       let searchText = '';
       let isReorderMode = false;
@@ -1399,6 +1648,185 @@
       const modalTextarea = document.getElementById('modalTextarea');
       const modalActions = document.getElementById('modalActions');
       const iosHapticLabel = document.getElementById('iosHapticLabel');
+      const mushroomRunway = document.getElementById('mushroomRunway');
+      const mushroomMover = document.getElementById('mushroomMover');
+      const mushroomHeart = document.getElementById('mushroomHeart');
+      const mushShortcutRow = document.getElementById('mushShortcutRow');
+      const mushShortcutInput = document.getElementById('mushShortcutInput');
+      const mushSchemeRow = document.getElementById('mushSchemeRow');
+      const mushSchemeInput = document.getElementById('mushSchemeInput');
+      const openShortcutsCreateBtn = document.getElementById('openShortcutsCreateBtn');
+      let mushroomHeartTimer = null;
+
+      function saveMushConfig() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.mushLink, JSON.stringify(mushConfig));
+        } catch (e) {}
+      }
+
+      function syncMushSettingsUI() {
+        const activeMode = mushConfig.mode === 'unset' ? 'shortcut' : mushConfig.mode;
+        document.querySelectorAll('.mush-mode-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.mushMode === mushConfig.mode);
+        });
+        if (mushShortcutRow) mushShortcutRow.classList.toggle('hidden', mushConfig.mode !== 'shortcut');
+        if (mushSchemeRow) mushSchemeRow.classList.toggle('hidden', mushConfig.mode !== 'scheme');
+        if (mushShortcutInput && mushShortcutInput.value !== mushConfig.shortcutName) {
+          mushShortcutInput.value = mushConfig.shortcutName;
+        }
+        if (mushSchemeInput && mushSchemeInput.value !== mushConfig.customScheme) {
+          mushSchemeInput.value = mushConfig.customScheme;
+        }
+        return activeMode;
+      }
+
+      function openExternalUrl(url) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function launchMapleStoryM(modeOverride) {
+        const mode = modeOverride || mushConfig.mode;
+        if (mode === 'shortcut') {
+          const name = (mushConfig.shortcutName || '楓之谷M').trim() || '楓之谷M';
+          openExternalUrl('shortcuts://run-shortcut?name=' + encodeURIComponent(name));
+          return;
+        }
+        if (mode === 'scheme') {
+          const scheme = (mushConfig.customScheme || 'com.nexon.maplem.global://').trim() || 'com.nexon.maplem.global://';
+          openExternalUrl(scheme);
+          return;
+        }
+        if (mode === 'appstore') {
+          openExternalUrl('itms-apps://apps.apple.com/tw/app/id1290086677');
+        }
+      }
+
+      function openShortcutSetupModal() {
+        const name = (mushConfig.shortcutName || '楓之谷M').trim() || '楓之谷M';
+        showModal({
+          title: '⚡ 10 秒設定「一鍵開楓之谷M」',
+          message:
+            '因為 iOS 限制網頁直接讀取遊戲 App，用 Apple 內建「捷徑」是最穩、100% 秒開的方法（只要設一次）：\n\n' +
+            '1. 點下方「打開捷徑 App 新增」\n' +
+            '2. 加入動作「打開 App」→ 選「楓之谷M」\n' +
+            '3. 將捷徑命名為「' + name + '」並按完成\n\n' +
+            '設好後回來點「我建好了」，以後點菇菇寶貝直接 1 秒進遊戲！',
+          verticalButtons: true,
+          buttons: [
+            {
+              label: '打開「捷徑」App 新增',
+              bold: true,
+              onClick: () => {
+                mushConfig.mode = 'shortcut';
+                saveMushConfig();
+                syncMushSettingsUI();
+                openExternalUrl('shortcuts://create-shortcut');
+              }
+            },
+            {
+              label: '我建好了，設為預設並試開',
+              onClick: () => {
+                mushConfig.mode = 'shortcut';
+                saveMushConfig();
+                syncMushSettingsUI();
+                launchMapleStoryM('shortcut');
+              }
+            },
+            { label: '返回', subtle: true }
+          ]
+        });
+      }
+
+      function openMushroomLinkSetupModal() {
+        showModal({
+          title: '🍄 菇菇寶貝 × 楓之谷 M 連動',
+          message: '設定好之後，每次點正在跑的菇菇寶貝就會直接幫你開啟《楓之谷M》！（之後隨時可在 ⚙️ 設定更改）',
+          verticalButtons: true,
+          buttons: [
+            {
+              label: '⚡ iPhone 捷徑一鍵直開（最推薦）',
+              bold: true,
+              onClick: () => {
+                setTimeout(openShortcutSetupModal, 60);
+              }
+            },
+            {
+              label: '🚀 嘗試直接開啟《楓之谷M》',
+              onClick: () => {
+                mushConfig.mode = 'scheme';
+                saveMushConfig();
+                syncMushSettingsUI();
+                launchMapleStoryM('scheme');
+              }
+            },
+            {
+              label: '📱 開啟 App Store 頁面（免設定）',
+              onClick: () => {
+                mushConfig.mode = 'appstore';
+                saveMushConfig();
+                syncMushSettingsUI();
+                launchMapleStoryM('appstore');
+              }
+            },
+            {
+              label: '先不用（點它賣萌就好）',
+              subtle: true,
+              onClick: () => {
+                mushConfig.mode = 'cute';
+                saveMushConfig();
+                syncMushSettingsUI();
+              }
+            }
+          ]
+        });
+      }
+
+      function syncMushroomRunway() {
+        if (!mushroomRunway || !mushroomMover) return;
+        const runwayW = mushroomRunway.clientWidth;
+        const mushW = mushroomMover.offsetWidth || 30;
+        const dist = Math.max(0, Math.floor(runwayW - mushW - 2));
+        if (dist < 10) {
+          mushroomMover.classList.add('is-stationary');
+          return;
+        }
+        mushroomMover.classList.remove('is-stationary');
+        // Relaxed, unhurried patrol speed (~18 px/sec) consistent across Portrait & Landscape
+        const speedPxPerSec = 18;
+        const roundTripSec = Math.max(9, ((dist / speedPxPerSec) * 2) / 0.96);
+        mushroomRunway.style.setProperty('--mush-dist', dist + 'px');
+        mushroomRunway.style.setProperty('--mush-dur', roundTripSec.toFixed(2) + 's');
+      }
+
+      if (mushroomMover) {
+        const NOTES = ['♪', '♥', '✦', '🍁'];
+        let noteIdx = 0;
+        mushroomMover.addEventListener('click', () => {
+          haptic(12);
+          if (mushroomHeart) {
+            mushroomHeart.textContent = NOTES[noteIdx % NOTES.length];
+            noteIdx++;
+          }
+          mushroomMover.classList.remove('happy');
+          void mushroomMover.offsetWidth;
+          mushroomMover.classList.add('happy');
+          clearTimeout(mushroomHeartTimer);
+          mushroomHeartTimer = setTimeout(() => {
+            mushroomMover.classList.remove('happy');
+          }, 760);
+
+          if (mushConfig.mode === 'unset') {
+            openMushroomLinkSetupModal();
+          } else if (mushConfig.mode !== 'cute') {
+            launchMapleStoryM();
+          }
+        });
+      }
 
       const CHECK_SVG =
         '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
@@ -1470,7 +1898,7 @@
         valTitleWidth.textContent = colWidths.title + 'px';
         valNoteWidth.textContent = colWidths.col4 + 'px';
 
-        document.querySelectorAll('.seg-btn').forEach((btn) => {
+        document.querySelectorAll('.seg-btn[data-spacing]').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.spacing === rowSpacing);
         });
 
@@ -1893,17 +2321,18 @@
         }, 2800);
       }
 
-      function showModal({ title, message, center = false, showTextarea = false, buttons = [] }) {
+      function showModal({ title, message, center = false, showTextarea = false, verticalButtons = false, buttons = [] }) {
         modalTitle.textContent = title;
         modalMsg.textContent = message;
         modalMsg.classList.toggle('center', center);
         modalTextarea.value = '';
         modalTextarea.classList.toggle('hidden', !showTextarea);
         modalActions.innerHTML = '';
+        modalActions.classList.toggle('vertical', verticalButtons);
 
         buttons.forEach((b) => {
           const btn = document.createElement('button');
-          btn.className = 'modal-btn' + (b.bold ? ' bold' : '') + (b.danger ? ' danger' : '');
+          btn.className = 'modal-btn' + (b.bold ? ' bold' : '') + (b.danger ? ' danger' : '') + (b.subtle ? ' subtle' : '');
           btn.textContent = b.label;
           btn.addEventListener('click', () => {
             const val = modalTextarea.value;
@@ -2091,7 +2520,7 @@
           title: '🍁 楓 — 永久離線版',
           message:
             modeText +
-            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 本機快取秒開（0 秒等待網路）＋ 背景靜默更新\n• 精簡雙列頂部版面，8 列完整顯示不裁切\n• 完整適配直向、橫向與 iPhone DUO 展開畫面\n• 版本：Web PWA v1.6.0',
+            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 本機快取秒開（0 秒等待網路）＋ 背景靜默更新\n• 精簡雙列頂部版面，8 列完整顯示不裁切\n• 頂部菇菇寶貝悠閒散步，點擊可連動開啟《楓之谷M》\n• 完整適配直向、橫向與 iPhone DUO 展開畫面\n• 版本：Web PWA v1.7.0',
           buttons: [
             { label: '檢查更新', onClick: forceCheckUpdate },
             { label: '知道了', bold: true }
@@ -2194,7 +2623,7 @@
         });
       });
 
-      document.querySelectorAll('.seg-btn').forEach((btn) => {
+      document.querySelectorAll('.seg-btn[data-spacing]').forEach((btn) => {
         btn.addEventListener('click', () => {
           haptic(10);
           rowSpacing = btn.dataset.spacing;
@@ -2202,6 +2631,38 @@
           scheduleSave();
         });
       });
+
+      document.querySelectorAll('.mush-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          haptic(10);
+          mushConfig.mode = btn.dataset.mushMode;
+          saveMushConfig();
+          syncMushSettingsUI();
+          const modeLabel = btn.textContent;
+          showSettingsFeedback('✅ 菇菇寶貝連動已設為「' + modeLabel + '」', false);
+        });
+      });
+
+      if (mushShortcutInput) {
+        mushShortcutInput.addEventListener('input', () => {
+          mushConfig.shortcutName = mushShortcutInput.value;
+          saveMushConfig();
+        });
+      }
+
+      if (mushSchemeInput) {
+        mushSchemeInput.addEventListener('input', () => {
+          mushConfig.customScheme = mushSchemeInput.value;
+          saveMushConfig();
+        });
+      }
+
+      if (openShortcutsCreateBtn) {
+        openShortcutsCreateBtn.addEventListener('click', () => {
+          haptic(10);
+          openShortcutSetupModal();
+        });
+      }
 
       rangeTitleWidth.addEventListener('input', () => {
         colWidths.title = parseInt(rangeTitleWidth.value, 10);
@@ -2284,6 +2745,7 @@
         if (resizeRaf) cancelAnimationFrame(resizeRaf);
         resizeRaf = requestAnimationFrame(() => {
           applyLayoutVars();
+          syncMushroomRunway();
           if (editingTarget) {
             syncEditorBarPosition();
             ensureEditingRowVisible();
@@ -2297,8 +2759,10 @@
         setTimeout(handleViewportResize, 260);
       });
 
-      if (window.ResizeObserver && tableViewport) {
-        new ResizeObserver(handleViewportResize).observe(tableViewport);
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(handleViewportResize);
+        if (tableViewport) ro.observe(tableViewport);
+        if (mushroomRunway) ro.observe(mushroomRunway);
       }
 
       // VisualViewport sync for iOS Safari / Standalone PWA keyboard positioning
@@ -2338,6 +2802,8 @@
 
       // Initial render
       applyLayoutVars();
+      syncMushroomRunway();
+      syncMushSettingsUI();
       renderTable();
       updateOnlineStatus();
     })();
