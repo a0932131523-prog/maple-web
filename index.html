@@ -241,91 +241,6 @@
       100% { opacity: 0; transform: translate(-50%, -16px) scale(0.9); }
     }
 
-    /* Orientation Mode 1: Folded Narrow Portrait (< 420px) — keeps Row 1 & Row 2 roomy and all mascots big */
-    @media (max-width: 420px) {
-      .title-row {
-        padding: 4px 12px 4px;
-        gap: 6px;
-      }
-      .title-left {
-        gap: 6px;
-      }
-      .title-row h1 {
-        font-size: 26px;
-      }
-      .status-pill {
-        padding: 3px 8px;
-        gap: 4px;
-      }
-      .status-pill .label {
-        font-size: 10.5px;
-      }
-      .mascot-dock {
-        gap: 3px;
-      }
-      .mascot-btn {
-        width: 41px;
-        height: 40px;
-      }
-      .mascot-btn svg {
-        width: 37px;
-        height: 37px;
-      }
-      .controls-wrap {
-        padding: 2px 12px 8px;
-      }
-      .controls-left {
-        gap: 4px;
-      }
-      .controls-left .star {
-        font-size: 13px;
-      }
-      .controls-left .list-title {
-        font-size: 13.5px;
-      }
-      .controls-left .count {
-        font-size: 11px;
-      }
-      .controls-right {
-        gap: 2px;
-      }
-      .ctrl-btn {
-        width: 24px;
-        height: 26px;
-      }
-      .add-btn {
-        padding: 5px 7px;
-        gap: 4px;
-      }
-      #tableViewport {
-        padding: 0 12px 12px;
-      }
-    }
-    /* Ultra-narrow fallback (< 335px): keep 2 extra-roomy mascots so nothing collides */
-    @media (max-width: 335px) {
-      .mascot-btn.m-yeti {
-        display: none;
-      }
-    }
-
-    /* Orientation Mode 3: Unfolded Wide Portrait / Square Screen (iPhone DUO unfolded vertical) */
-    @media (min-width: 520px) and (min-height: 581px) {
-      .title-row {
-        padding: 7px 16px 6px;
-      }
-      .mascot-dock {
-        gap: 16px;
-      }
-      .mascot-btn {
-        width: 52px;
-        height: 48px;
-      }
-      .mascot-btn svg {
-        width: 46px;
-        height: 46px;
-      }
-    }
-
     /* Controls Section (Unified Row 2: List title + Share/More/Search/Reset/Settings/Add) */
     .controls-wrap {
       padding: 2px 16px 8px;
@@ -1163,6 +1078,91 @@
     .modal-btn.bold { font-weight: 700; }
     .modal-btn.danger { color: var(--rose); font-weight: 600; }
     .modal-btn:active { background: rgba(255, 255, 255, 0.06); }
+
+    /* Orientation Mode 1: Folded Narrow Portrait (< 420px) — keeps Row 1 & Row 2 roomy and all mascots big */
+    @media (max-width: 420px) {
+      .title-row {
+        padding: 4px 12px 4px;
+        gap: 6px;
+      }
+      .title-left {
+        gap: 6px;
+      }
+      .title-row h1 {
+        font-size: 26px;
+      }
+      .status-pill {
+        padding: 3px 8px;
+        gap: 4px;
+      }
+      .status-pill .label {
+        font-size: 10.5px;
+      }
+      .mascot-dock {
+        gap: 3px;
+      }
+      .mascot-btn {
+        width: 41px;
+        height: 40px;
+      }
+      .mascot-btn svg {
+        width: 37px;
+        height: 37px;
+      }
+      .controls-wrap {
+        padding: 2px 12px 8px;
+      }
+      .controls-left {
+        gap: 4px;
+      }
+      .controls-left .star {
+        font-size: 13px;
+      }
+      .controls-left .list-title {
+        font-size: 13.5px;
+      }
+      .controls-left .count {
+        font-size: 11px;
+      }
+      .controls-right {
+        gap: 2px;
+      }
+      .ctrl-btn {
+        width: 24px;
+        height: 26px;
+      }
+      .add-btn {
+        padding: 5px 7px;
+        gap: 4px;
+      }
+      #tableViewport {
+        padding: 0 12px 12px;
+      }
+    }
+    /* Ultra-narrow fallback (< 335px): keep 2 extra-roomy mascots so nothing collides */
+    @media (max-width: 335px) {
+      .mascot-btn.m-yeti {
+        display: none;
+      }
+    }
+
+    /* Orientation Mode 3: Unfolded Wide Portrait / Square Screen (iPhone DUO unfolded vertical) */
+    @media (min-width: 520px) and (min-height: 581px) {
+      .title-row {
+        padding: 7px 16px 6px;
+      }
+      .mascot-dock {
+        gap: 16px;
+      }
+      .mascot-btn {
+        width: 52px;
+        height: 48px;
+      }
+      .mascot-btn svg {
+        width: 46px;
+        height: 46px;
+      }
+    }
 
     /* Orientation Mode 2: Landscape & Foldable (iPhone DUO horizontal) — big spacious trio & all 8 rows fit! */
     @media (orientation: landscape) and (max-height: 580px) {
