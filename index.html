@@ -14,9 +14,9 @@
   <meta name="format-detection" content="telephone=no">
 
   <!-- Local Self-Contained Icons (100% Offline Ready) -->
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=190">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=190">
-  <link rel="manifest" href="./manifest.json?v=190">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=220">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=220">
+  <link rel="manifest" href="./manifest.json?v=220">
 
   <style>
     :root {
@@ -175,19 +175,31 @@
       text-overflow: ellipsis;
     }
 
-    /* Auto-compact title row while editing so editor bar & table stay high above keyboard */
-    #app.is-editing .title-row {
+    /* Auto-hide top bar while editing so editor bar & table stay high above keyboard */
+    #app.is-editing .controls-bar {
       display: none;
     }
 
-    /* Stationary MapleStory Trio Mascot Dock (Mushroom / Slime / Yeti) — Big, Rock-Solid Tap Targets */
+    /* Stationary Official MapleStory Trio Mascot Dock (Mushroom / Slime / Yeti) */
     .mascot-dock {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 6px;
-      flex: 1;
-      min-width: 0;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .top-bar-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      flex-shrink: 0;
+      opacity: 0.75;
     }
     .mascot-btn {
       position: relative;
@@ -206,21 +218,23 @@
       transform: scale(0.88);
       background: rgba(255, 255, 255, 0.08);
     }
-    .mascot-btn svg {
+    .mascot-btn img {
       display: block;
-      width: 39px;
-      height: 39px;
-      overflow: visible;
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: pixelated;
       pointer-events: none;
     }
-    .mascot-btn.m-mushroom svg {
-      filter: drop-shadow(0 1px 4px rgba(255, 132, 24, 0.28));
+    .mascot-btn.m-mushroom img {
+      filter: drop-shadow(0 1px 4px rgba(255, 140, 24, 0.25));
     }
-    .mascot-btn.m-slime svg {
-      filter: drop-shadow(0 1px 4px rgba(82, 217, 59, 0.26));
+    .mascot-btn.m-slime img {
+      filter: drop-shadow(0 1px 4px rgba(100, 235, 70, 0.25));
     }
-    .mascot-btn.m-yeti svg {
-      filter: drop-shadow(0 1px 4px rgba(135, 206, 255, 0.26));
+    .mascot-btn.m-yeti img {
+      filter: drop-shadow(0 1px 4px rgba(210, 235, 255, 0.25));
     }
     .mascot-pop {
       position: absolute;
@@ -243,9 +257,9 @@
       100% { opacity: 0; transform: translate(-50%, -16px) scale(0.9); }
     }
 
-    /* Controls Section (Unified Row 2: List title + Share/More/Search/Reset/Settings/Add) */
+    /* Controls Section (Unified Single Top Bar: 更新版本 + MapleStory Trio + Settings) */
     .controls-wrap {
-      padding: 2px 16px 8px;
+      padding: 6px 16px 8px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
@@ -255,7 +269,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
     }
     .controls-left {
       display: flex;
@@ -324,20 +338,21 @@
     .ctrl-btn.active { color: #FFFFFF; }
     .ctrl-btn:active { background: var(--control-bg); transform: scale(0.9); }
 
-    .add-btn {
+    .add-row-settings-btn {
+      width: 100%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
       background: var(--accent-blue);
       color: #FFFFFF;
-      width: 32px;
-      height: 28px;
-      border-radius: 6px;
+      padding: 9px 12px;
+      border-radius: 8px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       transition: opacity 0.15s, transform 0.1s;
     }
-    .add-btn:active { opacity: 0.85; transform: scale(0.92); }
+    .add-row-settings-btn:active { opacity: 0.85; transform: scale(0.98); }
 
     /* Search Bar */
     .search-bar {
@@ -778,8 +793,8 @@
     .cell-title-text {
       font-size: 16px;
       font-weight: 600;
-      color: var(--title-color);
-      text-shadow: var(--title-shadow);
+      color: var(--row-title-color, var(--title-color));
+      text-shadow: var(--row-title-shadow, var(--title-shadow));
     }
     .cell-title-text.placeholder {
       color: var(--text-muted);
@@ -999,6 +1014,48 @@
       color: var(--text-tertiary);
       flex-shrink: 0;
     }
+    .editor-color-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 2px 2px 0;
+    }
+    .editor-color-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .editor-color-dots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 2px;
+    }
+    .editor-color-dots::-webkit-scrollbar { display: none; }
+    .row-color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--dot-c, #E8E8E8);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 0 8px var(--dot-glow, rgba(255, 255, 255, 0.18));
+      flex-shrink: 0;
+      position: relative;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .row-color-dot:active {
+      transform: scale(0.88);
+    }
+    .row-color-dot.active {
+      border-color: #FFFFFF;
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 0 10px var(--dot-glow, rgba(255, 255, 255, 0.35));
+    }
 
     /* Undo Delete Toast */
     #undoToast {
@@ -1114,62 +1171,42 @@
     .modal-btn.danger { color: var(--rose); font-weight: 600; }
     .modal-btn:active { background: rgba(255, 255, 255, 0.06); }
 
-    /* Orientation Mode 1: Folded Narrow Portrait (< 420px) — ultra-roomy without top-left char & extra buttons */
+    /* Orientation Mode 1: Folded Narrow Portrait (< 420px) — single sleek row, big mascots & zero crowding */
     @media (max-width: 420px) {
-      .title-row {
-        padding: 4px 12px 4px;
-        gap: 6px;
+      .controls-wrap {
+        padding: 5px 12px 7px;
       }
       .status-pill {
-        padding: 4px 9px;
+        padding: 5px 10px;
         gap: 5px;
       }
       .status-pill .label {
-        font-size: 11px;
-      }
-      .mascot-dock {
-        gap: 7px;
-      }
-      .mascot-btn {
-        width: 45px;
-        height: 43px;
-      }
-      .mascot-btn svg {
-        width: 41px;
-        height: 41px;
-      }
-      .controls-wrap {
-        padding: 2px 12px 8px;
-      }
-      .controls-left {
-        gap: 5px;
-      }
-      .controls-left .star {
-        font-size: 14px;
-      }
-      .controls-left .list-title {
-        font-size: 14.5px;
-      }
-      .controls-left .count {
         font-size: 11.5px;
       }
-      .controls-right {
-        gap: 6px;
+      .mascot-dock {
+        gap: 4px;
+      }
+      .mascot-btn {
+        width: 44px;
+        height: 42px;
+      }
+      .mascot-btn img {
+        width: 40px;
+        height: 40px;
+      }
+      .top-bar-right {
+        gap: 7px;
       }
       .ctrl-btn {
-        width: 28px;
-        height: 28px;
-      }
-      .add-btn {
         width: 32px;
-        height: 28px;
+        height: 32px;
       }
       #tableViewport {
         padding: 0 12px 12px;
       }
     }
-    /* Ultra-narrow fallback (< 310px): keep 2 extra-roomy mascots so nothing collides */
-    @media (max-width: 310px) {
+    /* Ultra-narrow fallback (< 315px): keep 2 extra-roomy mascots so nothing collides */
+    @media (max-width: 315px) {
       .mascot-btn.m-yeti {
         display: none;
       }
@@ -1177,41 +1214,52 @@
 
     /* Orientation Mode 3: Unfolded Wide Portrait / Square Screen (iPhone DUO unfolded vertical) */
     @media (min-width: 520px) and (min-height: 581px) {
-      .title-row {
-        padding: 7px 16px 6px;
+      .controls-wrap {
+        padding: 8px 16px 8px;
       }
       .mascot-dock {
-        gap: 18px;
+        gap: 16px;
       }
       .mascot-btn {
         width: 54px;
         height: 50px;
       }
-      .mascot-btn svg {
+      .mascot-btn img {
         width: 48px;
         height: 48px;
       }
+      .top-bar-right {
+        gap: 14px;
+      }
+      .ctrl-btn {
+        width: 34px;
+        height: 34px;
+      }
     }
 
-    /* Orientation Mode 2: Landscape & Foldable (iPhone DUO horizontal) — big spacious trio & all 8 rows fit! */
+    /* Orientation Mode 2: Landscape & Foldable (iPhone DUO horizontal) — big spacious trio & all 8+ rows fit! */
     @media (orientation: landscape) and (max-height: 580px) {
-      .title-row {
-        padding: 3px 16px 2px;
+      .controls-wrap {
+        padding: 4px 16px 6px;
+        gap: 6px;
       }
       .mascot-dock {
-        gap: 20px;
+        gap: 18px;
       }
       .mascot-btn {
-        width: 48px;
+        width: 50px;
+        height: 42px;
+      }
+      .mascot-btn img {
+        width: 40px;
         height: 40px;
       }
-      .mascot-btn svg {
-        width: 38px;
-        height: 38px;
+      .top-bar-right {
+        gap: 14px;
       }
-      .controls-wrap {
-        padding: 0 16px 6px;
-        gap: 6px;
+      .ctrl-btn {
+        width: 34px;
+        height: 34px;
       }
       #tableViewport {
         padding: 0 16px 8px;
@@ -1240,153 +1288,66 @@
       }
       #notionEditorBar .editor-input-box {
         flex: 1;
-        min-width: 180px;
+        min-width: 150px;
         padding: 6px 10px;
+      }
+      #notionEditorBar .editor-color-strip {
+        flex: 0 0 auto;
+        padding: 0;
+        gap: 6px;
+      }
+      #notionEditorBar .editor-color-lbl {
+        display: none;
+      }
+      #notionEditorBar .editor-color-dots {
+        gap: 7px;
+      }
+      #notionEditorBar .row-color-dot {
+        width: 21px;
+        height: 21px;
       }
     }
   </style>
 </head>
 <body>
   <div id="app">
-    <!-- Row 1: Status Pill + MapleStory Trio Mascot Launcher -->
-    <div class="title-row">
-      <div class="title-left">
-        <button id="statusPillBtn" class="status-pill" aria-label="永久離線狀態">
-          <span class="leaf">🍁</span>
-          <span id="statusDot" class="dot"></span>
-          <span id="statusLabel" class="label">永久版・離線可用</span>
-        </button>
-      </div>
-      <div id="mascotDock" class="mascot-dock" aria-label="開啟楓之谷M">
-        <!-- 1. MapleStory Orange Mushroom (菇菇寶貝) -->
-        <button type="button" class="mascot-btn m-mushroom" data-mascot="mushroom" data-pop="🍁" aria-label="菇菇寶貝・開啟楓之谷M">
-          <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="mushCapGrad" cx="38%" cy="28%" r="72%">
-                <stop offset="0%" stop-color="#FFB845"/>
-                <stop offset="52%" stop-color="#FF7F11"/>
-                <stop offset="100%" stop-color="#DC5300"/>
-              </radialGradient>
-              <linearGradient id="mushBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#FFFDF5"/>
-                <stop offset="68%" stop-color="#FFF2D6"/>
-                <stop offset="100%" stop-color="#EBD3A7"/>
-              </linearGradient>
-            </defs>
-            <path d="M 11.8 21.8 C 10.6 26.8 10.6 32.8 13.0 35.4 C 15.2 37.3 25.0 37.3 27.4 35.4 C 29.8 32.8 29.8 26.8 28.4 21.8 Z" fill="url(#mushBodyGrad)" stroke="#3E1D08" stroke-width="1.9" stroke-linejoin="round"/>
-            <path d="M 12.2 22.8 Q 20.0 26.2 28.0 22.8 L 28.2 24.4 Q 20.0 27.6 12.0 24.4 Z" fill="#E3C391" opacity="0.65"/>
-            <g>
-              <ellipse cx="17.2" cy="29.0" rx="1.55" ry="2.25" fill="#2A1407"/>
-              <circle cx="17.7" cy="28.1" r="0.58" fill="#FFFFFF"/>
-              <ellipse cx="23.4" cy="29.0" rx="1.55" ry="2.25" fill="#2A1407"/>
-              <circle cx="23.9" cy="28.1" r="0.58" fill="#FFFFFF"/>
-            </g>
-            <ellipse cx="14.2" cy="31.3" rx="1.55" ry="0.95" fill="#FF8DA3" opacity="0.72"/>
-            <ellipse cx="26.2" cy="31.3" rx="1.55" ry="0.95" fill="#FF8DA3" opacity="0.72"/>
-            <path d="M 19.0 31.1 Q 20.3 32.5 21.6 31.1" fill="none" stroke="#4A2410" stroke-width="1.35" stroke-linecap="round"/>
-            <path d="M 4.0 21.6 C 3.4 13.4 10.4 4.4 20.0 4.4 C 29.6 4.4 36.6 13.4 36.0 21.6 C 35.6 24.5 31.8 25.0 28.4 24.0 C 23.4 22.6 16.6 22.6 11.6 24.0 C 8.2 25.0 4.4 24.5 4.0 21.6 Z" fill="url(#mushCapGrad)" stroke="#3E1D08" stroke-width="2.0" stroke-linejoin="round"/>
-            <path d="M 6.0 22.2 Q 20.0 20.2 34.0 22.2" fill="none" stroke="#FFC46B" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
-            <ellipse cx="11.6" cy="14.6" rx="3.3" ry="2.5" transform="rotate(-24 11.6 14.6)" fill="#FFE36E" stroke="#E08B1A" stroke-width="0.6"/>
-            <ellipse cx="24.8" cy="10.4" rx="3.9" ry="2.7" transform="rotate(14 24.8 10.4)" fill="#FFE36E" stroke="#E08B1A" stroke-width="0.6"/>
-            <ellipse cx="31.3" cy="17.8" rx="2.6" ry="2.0" transform="rotate(26 31.3 17.8)" fill="#FFE36E" stroke="#E08B1A" stroke-width="0.6"/>
-            <ellipse cx="16.2" cy="8.4" rx="2.7" ry="1.15" transform="rotate(-14 16.2 8.4)" fill="#FFF5C8" opacity="0.8"/>
-          </svg>
-          <span class="mascot-pop">🍁</span>
-        </button>
-
-        <!-- 2. MapleStory Slime (綠水靈) -->
-        <button type="button" class="mascot-btn m-slime" data-mascot="slime" data-pop="✦" aria-label="綠水靈・開啟楓之谷M">
-          <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="slimeGrad" cx="36%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#C8FF7A"/>
-                <stop offset="48%" stop-color="#57D93D"/>
-                <stop offset="100%" stop-color="#1E9B2B"/>
-              </radialGradient>
-            </defs>
-            <!-- Signature MapleStory Slime Top Swirl Curl -->
-            <path d="M 19.6 12.2 C 18.0 6.2 24.6 3.6 26.8 6.8 C 28.0 8.6 26.2 11.4 23.8 10.7 C 22.4 10.3 22.3 8.8 23.4 8.3" fill="none" stroke="#164E18" stroke-width="3.6" stroke-linecap="round"/>
-            <path d="M 19.6 12.2 C 18.0 6.2 24.6 3.6 26.8 6.8 C 28.0 8.6 26.2 11.4 23.8 10.7 C 22.4 10.3 22.3 8.8 23.4 8.3" fill="none" stroke="#7AE852" stroke-width="1.8" stroke-linecap="round"/>
-            <!-- Plump Bouncy Jelly Slime Body -->
-            <path d="M 5.4 27.6 C 4.8 19.2 11.0 11.4 20.0 11.4 C 29.0 11.4 35.2 19.2 34.6 27.6 C 34.2 33.4 28.6 36.2 20.0 36.2 C 11.4 36.2 5.8 33.4 5.4 27.6 Z" fill="url(#slimeGrad)" stroke="#164E18" stroke-width="2.0" stroke-linejoin="round"/>
-            <!-- Translucent Bottom Jelly Glow -->
-            <path d="M 9.6 32.0 Q 20.0 35.2 30.4 32.0" fill="none" stroke="#B6FF85" stroke-width="1.6" stroke-linecap="round" opacity="0.52"/>
-            <!-- Glossy Specular Jelly Highlights -->
-            <ellipse cx="13.4" cy="17.8" rx="3.9" ry="2.0" transform="rotate(-26 13.4 17.8)" fill="#F0FFD9" opacity="0.82"/>
-            <circle cx="9.8" cy="21.9" r="1.2" fill="#F0FFD9" opacity="0.72"/>
-            <!-- Cute Sparkling Eyes -->
-            <ellipse cx="15.2" cy="25.2" rx="1.65" ry="2.35" fill="#173818"/>
-            <circle cx="15.8" cy="24.2" r="0.62" fill="#FFFFFF"/>
-            <ellipse cx="24.8" cy="25.2" rx="1.65" ry="2.35" fill="#173818"/>
-            <circle cx="25.4" cy="24.2" r="0.62" fill="#FFFFFF"/>
-            <!-- Rosy Cheeks & Happy Smile -->
-            <ellipse cx="11.4" cy="27.8" rx="1.8" ry="1.05" fill="#FF8FA3" opacity="0.72"/>
-            <ellipse cx="28.6" cy="27.8" rx="1.8" ry="1.05" fill="#FF8FA3" opacity="0.72"/>
-            <path d="M 18.2 27.7 Q 20.0 29.4 21.8 27.7" fill="none" stroke="#173818" stroke-width="1.45" stroke-linecap="round"/>
-          </svg>
-          <span class="mascot-pop">✦</span>
-        </button>
-
-        <!-- 3. MapleStory Yeti (雪吉拉) -->
-        <button type="button" class="mascot-btn m-yeti" data-mascot="yeti" data-pop="❄️" aria-label="雪吉拉・開啟楓之谷M">
-          <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="yetiFurGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#FFFFFF"/>
-                <stop offset="72%" stop-color="#EEF5FC"/>
-                <stop offset="100%" stop-color="#D2E3F4"/>
-              </linearGradient>
-              <linearGradient id="yetiHornGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#FFE37A"/>
-                <stop offset="100%" stop-color="#E59819"/>
-              </linearGradient>
-              <linearGradient id="yetiFaceGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#C8EBFF"/>
-                <stop offset="100%" stop-color="#9AD5FA"/>
-              </linearGradient>
-            </defs>
-            <!-- Iconic MapleStory Yeti Golden Horns -->
-            <path d="M 13.6 12.2 C 9.2 10.6 7.8 6.4 10.2 4.8 C 12.0 5.6 13.8 7.8 15.8 10.6 Z" fill="url(#yetiHornGrad)" stroke="#2C3E50" stroke-width="1.7" stroke-linejoin="round"/>
-            <path d="M 26.4 12.2 C 30.8 10.6 32.2 6.4 29.8 4.8 C 28.0 5.6 26.2 7.8 24.2 10.6 Z" fill="url(#yetiHornGrad)" stroke="#2C3E50" stroke-width="1.7" stroke-linejoin="round"/>
-            <!-- Chubby Fluffy White Yeti Body & Little Arms -->
-            <path d="M 20.0 9.0 C 26.8 9.0 31.8 13.8 32.8 20.4 C 34.4 21.8 35.4 24.4 34.2 26.8 C 33.4 28.4 32.2 28.6 31.6 28.4 C 30.8 33.6 26.8 36.6 20.0 36.6 C 13.2 36.6 9.2 33.6 8.4 28.4 C 7.8 28.6 6.6 28.4 5.8 26.8 C 4.6 24.4 5.6 21.8 7.2 20.4 C 8.2 13.8 13.2 9.0 20.0 9.0 Z" fill="url(#yetiFurGrad)" stroke="#2C3E50" stroke-width="1.9" stroke-linejoin="round"/>
-            <!-- Fluffy Forehead Tuft Accent -->
-            <path d="M 17.5 9.8 L 19.8 7.2 L 21.4 9.5 L 23.2 8.0 L 23.6 10.2" fill="#FFFFFF" stroke="#2C3E50" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Iconic Soft Ice-Blue Yeti Face Area -->
-            <ellipse cx="20.0" cy="21.0" rx="9.0" ry="6.7" fill="url(#yetiFaceGrad)" stroke="#6AA9D6" stroke-width="0.9"/>
-            <!-- Cute Fluffy Belly Highlight -->
-            <ellipse cx="20.0" cy="31.5" rx="6.6" ry="3.2" fill="#E6F2FC" opacity="0.9"/>
-            <!-- Cute Eyes & Button Nose -->
-            <ellipse cx="16.2" cy="19.8" rx="1.5" ry="2.1" fill="#1F2D3D"/>
-            <circle cx="16.7" cy="18.9" r="0.56" fill="#FFFFFF"/>
-            <ellipse cx="23.8" cy="19.8" rx="1.5" ry="2.1" fill="#1F2D3D"/>
-            <circle cx="24.3" cy="18.9" r="0.56" fill="#FFFFFF"/>
-            <ellipse cx="20.0" cy="21.6" rx="1.25" ry="0.85" fill="#35516B"/>
-            <!-- Rosy Cheeks -->
-            <ellipse cx="13.2" cy="22.4" rx="1.6" ry="0.95" fill="#FF96AC" opacity="0.68"/>
-            <ellipse cx="26.8" cy="22.4" rx="1.6" ry="0.95" fill="#FF96AC" opacity="0.68"/>
-            <!-- Happy Goofy Yeti Grin with Cute Tiny Fang -->
-            <path d="M 16.8 24.0 Q 20.0 26.3 23.2 24.0" fill="none" stroke="#243748" stroke-width="1.35" stroke-linecap="round"/>
-            <polygon points="21.1,24.8 22.3,24.4 21.8,26.1" fill="#FFFFFF" stroke="#243748" stroke-width="0.65" stroke-linejoin="round"/>
-          </svg>
-          <span class="mascot-pop">❄️</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Row 2: Ultra-Minimal Controls Bar (List title + Settings & Add) -->
+    <!-- Unified Single Ultra-Clean Top Bar: 更新版本 + Official MapleStory Trio + Settings -->
     <div class="controls-wrap">
       <div class="controls-bar">
         <div class="controls-left">
-          <span class="star">★</span>
-          <span class="list-title">任務列表</span>
-          <span id="rowCountText" class="count">(8)</span>
-          <span id="syncDot" class="sync-dot" title="本機已存檔"></span>
+          <button id="statusPillBtn" class="status-pill" aria-label="更新版本">
+            <span class="leaf">🍁</span>
+            <span id="statusDot" class="dot"></span>
+            <span id="statusLabel" class="label">更新版本</span>
+          </button>
+          <span id="syncDot" class="sync-dot hidden" title="本機已存檔"></span>
         </div>
 
-        <div class="controls-right">
-          <button id="settingsToggleBtn" class="ctrl-btn" aria-label="版面微調">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <div class="top-bar-right">
+          <div id="mascotDock" class="mascot-dock" aria-label="開啟楓之谷M">
+            <!-- 1. Official MapleStory Orange Mushroom (正版菇菇寶貝) -->
+            <button type="button" class="mascot-btn m-mushroom" data-mascot="mushroom" data-pop="🍁" aria-label="菇菇寶貝・開啟楓之谷M">
+              <img src="./mascot-mushroom.png?v=220" alt="菇菇寶貝" decoding="sync">
+              <span class="mascot-pop">🍁</span>
+            </button>
+
+            <!-- 2. Official MapleStory Slime (正版綠水靈) -->
+            <button type="button" class="mascot-btn m-slime" data-mascot="slime" data-pop="✦" aria-label="綠水靈・開啟楓之谷M">
+              <img src="./mascot-slime.png?v=220" alt="綠水靈" decoding="sync">
+              <span class="mascot-pop">✦</span>
+            </button>
+
+            <!-- 3. Official MapleStory Yeti (正版雪吉拉) -->
+            <button type="button" class="mascot-btn m-yeti" data-mascot="yeti" data-pop="❄️" aria-label="雪吉拉・開啟楓之谷M">
+              <img src="./mascot-yeti.png?v=220" alt="雪吉拉" decoding="sync">
+              <span class="mascot-pop">❄️</span>
+            </button>
+          </div>
+
+          <span class="top-bar-sep" aria-hidden="true"></span>
+
+          <button id="settingsToggleBtn" class="ctrl-btn" aria-label="版面與功能設定">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <line x1="4" y1="6" x2="20" y2="6"></line>
               <circle cx="9" cy="6" r="2" fill="var(--bg)"></circle>
               <line x1="4" y1="12" x2="20" y2="12"></line>
@@ -1395,20 +1356,13 @@
               <circle cx="10" cy="18" r="2" fill="var(--bg)"></circle>
             </svg>
           </button>
-
-          <button id="addRowBtn" class="add-btn" aria-label="新增任務">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-          </button>
         </div>
       </div>
 
       <!-- Collapsible Settings Panel -->
       <div id="settingsPanel" class="settings-panel hidden">
         <div class="settings-header">
-          <span class="settings-title">⚙️ 版面微調中心</span>
+          <span class="settings-title">⚙️ 版面微調與任務管理</span>
           <button id="closeSettingsBtn" class="ctrl-btn" aria-label="關閉設定">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1416,6 +1370,14 @@
             </svg>
           </button>
         </div>
+
+        <button id="addRowBtn" class="add-row-settings-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>新增一列任務</span>
+        </button>
 
         <div class="settings-divider"></div>
 
@@ -1432,7 +1394,7 @@
 
         <div style="display:flex; flex-direction:column; gap:8px;">
           <div class="settings-row">
-            <span class="settings-label" style="color: var(--text-primary);">🎨 任務名稱字體顏色（高對比清晰）：</span>
+            <span class="settings-label" style="color: var(--text-primary);">🎨 全部統一套用字體顏色：</span>
           </div>
           <div class="color-grid">
             <button type="button" class="color-chip" data-title-color="white" style="--chip-color:#E8E8E8;--chip-glow:rgba(232,232,232,0.3);">
@@ -1454,6 +1416,7 @@
               <span class="swatch"></span><span>櫻花粉橘</span>
             </button>
           </div>
+          <span class="settings-label" style="font-size:11px; color: var(--text-tertiary);">💡 想每列不同顏色？直接點表格裡的「任務名稱」即可單獨選色！</span>
         </div>
 
         <div class="settings-divider"></div>
@@ -1551,6 +1514,18 @@
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.54 12.12-1.42 1.42L12 13.41l-2.12 2.13-1.42-1.42L10.59 12 8.46 9.88l1.42-1.42L12 10.59l2.12-2.13 1.42 1.42L13.41 12l2.13 2.12z"/>
             </svg>
           </button>
+        </div>
+
+        <div id="editorColorStrip" class="editor-color-strip hidden">
+          <span class="editor-color-lbl">本列色</span>
+          <div class="editor-color-dots">
+            <button type="button" class="row-color-dot" data-row-color="white" onpointerdown="event.preventDefault()" style="--dot-c:#E8E8E8;--dot-glow:rgba(232,232,232,0.35);" aria-label="經典白"></button>
+            <button type="button" class="row-color-dot" data-row-color="gold" onpointerdown="event.preventDefault()" style="--dot-c:#F5C542;--dot-glow:rgba(245,197,66,0.55);" aria-label="質感亮金"></button>
+            <button type="button" class="row-color-dot" data-row-color="champagne" onpointerdown="event.preventDefault()" style="--dot-c:#FFE184;--dot-glow:rgba(255,225,132,0.45);" aria-label="香檳淺金"></button>
+            <button type="button" class="row-color-dot" data-row-color="mint" onpointerdown="event.preventDefault()" style="--dot-c:#5EEAD4;--dot-glow:rgba(94,234,212,0.45);" aria-label="翡翠青綠"></button>
+            <button type="button" class="row-color-dot" data-row-color="sky" onpointerdown="event.preventDefault()" style="--dot-c:#7DD3FC;--dot-glow:rgba(125,211,252,0.45);" aria-label="冰河天藍"></button>
+            <button type="button" class="row-color-dot" data-row-color="rose" onpointerdown="event.preventDefault()" style="--dot-c:#FDA4AF;--dot-glow:rgba(253,164,175,0.45);" aria-label="櫻花粉橘"></button>
+          </div>
         </div>
       </div>
     </div>
@@ -1742,6 +1717,7 @@
       const editorDoneBtn = document.getElementById('editorDoneBtn');
       const editorInput = document.getElementById('editorInput');
       const clearEditorInputBtn = document.getElementById('clearEditorInputBtn');
+      const editorColorStrip = document.getElementById('editorColorStrip');
 
       const undoToast = document.getElementById('undoToast');
       const undoToastText = document.getElementById('undoToastText');
@@ -1949,6 +1925,21 @@
         syncDot.classList.remove('saving');
       }
 
+      function getRowColorKey(row) {
+        if (row && row.titleColor && TITLE_COLORS[row.titleColor]) return row.titleColor;
+        return titleColorKey;
+      }
+
+      function applyRowColorToDom(row) {
+        if (!row) return;
+        const span = document.getElementById('cell-title-' + row.id);
+        if (!span) return;
+        const key = getRowColorKey(row);
+        const preset = TITLE_COLORS[key] || TITLE_COLORS.white;
+        span.style.setProperty('--row-title-color', preset.hex);
+        span.style.setProperty('--row-title-shadow', preset.shadow);
+      }
+
       function applyTitleColor() {
         const preset = TITLE_COLORS[titleColorKey] || TITLE_COLORS.white;
         rootEl.style.setProperty('--title-color', preset.hex);
@@ -1956,6 +1947,7 @@
         document.querySelectorAll('.color-chip[data-title-color]').forEach((chip) => {
           chip.classList.toggle('active', chip.dataset.titleColor === titleColorKey);
         });
+        rows.forEach(applyRowColorToDom);
       }
 
       function getFilteredRows() {
@@ -2017,7 +2009,7 @@
 
       function renderTable() {
         const list = getFilteredRows();
-        rowCountText.textContent = '(' + rows.length + ')';
+        if (rowCountText) rowCountText.textContent = '(' + rows.length + ')';
 
         if (list.length === 0) {
           tableRowsEl.innerHTML =
@@ -2049,9 +2041,10 @@
               '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></button>' +
               '</div>';
           }
+          const rowColorPreset = TITLE_COLORS[getRowColorKey(r)] || TITLE_COLORS.white;
           html +=
             '<button class="cell-tap-btn' + (isEditingTitle ? ' cell-active' : '') + '" data-edit-id="' + r.id + '" data-edit-field="title">' +
-            '<span id="cell-title-' + r.id + '" class="cell-text cell-title-text' + (hasTitle ? '' : ' placeholder') + '">' +
+            '<span id="cell-title-' + r.id + '" class="cell-text cell-title-text' + (hasTitle ? '' : ' placeholder') + '" style="--row-title-color:' + rowColorPreset.hex + ';--row-title-shadow:' + rowColorPreset.shadow + ';">' +
             escapeHtml(hasTitle ? r.title : '未命名任務') +
             '</span></button></div>';
 
@@ -2110,14 +2103,25 @@
         pillNote.classList.toggle('active', !isTitle);
 
         const cleanName = (row.title || '').trim();
+        const rowColorKey = getRowColorKey(row);
+        const rowColorPreset = TITLE_COLORS[rowColorKey] || TITLE_COLORS.white;
         editorRowName.textContent = cleanName || (idx >= 0 ? '第 ' + (idx + 1) + ' 列' : '');
+        editorRowName.style.color = rowColorPreset.hex;
 
         navUpBtn.disabled = idx <= 0;
         navDownBtn.disabled = idx < 0 || idx >= list.length - 1;
 
         editorInput.placeholder = isTitle ? '輸入任務名稱...' : '輸入備註可掛...';
         editorInput.classList.toggle('title-mode', isTitle);
+        editorInput.style.color = isTitle ? rowColorPreset.hex : '#FFFFFF';
         editorInput.setAttribute('enterkeyhint', (idx >= 0 && idx < list.length - 1) ? 'next' : 'done');
+
+        if (editorColorStrip) {
+          editorColorStrip.classList.toggle('hidden', !isTitle);
+          editorColorStrip.querySelectorAll('.row-color-dot').forEach((dot) => {
+            dot.classList.toggle('active', dot.dataset.rowColor === rowColorKey);
+          });
+        }
 
         const val = isTitle ? (row.title || '') : (row.col4 || '');
         if (editorInput.value !== val) {
@@ -2351,7 +2355,8 @@
             col1: !!r.col1,
             col2: !!r.col2,
             col3: !!r.col3,
-            col4: typeof r.col4 === 'string' ? r.col4 : ''
+            col4: typeof r.col4 === 'string' ? r.col4 : '',
+            titleColor: (typeof r.titleColor === 'string' && TITLE_COLORS[r.titleColor]) ? r.titleColor : undefined
           }));
           if (payload.spacing && SPACING_HEIGHT[payload.spacing]) {
             rowSpacing = payload.spacing;
@@ -2434,13 +2439,12 @@
       }
 
       function updateOnlineStatus() {
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         if (navigator.onLine) {
           statusDot.classList.remove('offline');
-          statusLabel.textContent = isStandalone ? '永久版・離線就緒' : '永久版・可加主畫面';
+          statusLabel.textContent = '更新版本';
         } else {
           statusDot.classList.add('offline');
-          statusLabel.textContent = '永久版・離線運作中';
+          statusLabel.textContent = '離線模式';
         }
       }
 
@@ -2592,18 +2596,17 @@
       // Top & Controls bar actions
       document.getElementById('statusPillBtn').addEventListener('click', () => {
         haptic(10);
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-        const modeText = isStandalone
-          ? '目前模式：iPhone 主畫面獨立 App（永久不過期）'
-          : '目前模式：Safari 瀏覽器\n建議點下方「分享 → 加入主畫面」變成全螢幕桌面 App！';
         showModal({
-          title: '🍁 楓 — 永久離線版',
+          title: '🍁 更新版本（目前 v2.2.0）',
           message:
-            modeText +
-            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 極速零等待快取引擎（穩定秒開，離線完整可用）\n• 超極簡工具列（僅保留設定與新增）＋高對比金色字體\n• 頂部菇菇寶貝・綠水靈・雪吉拉大按鈕，點擊直連《楓之谷M》\n• 版本：Web PWA v2.0.0',
+            '按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的任務與顏色都會完整保留！\n\n' +
+            '• 極速零等待快取引擎（穩定秒開・永久免續簽）\n' +
+            '• 原版楓之谷菇菇寶貝・綠水靈・雪吉拉，點擊直開《楓之谷M》\n' +
+            '• 任務名稱支援每列個別換色（點名稱即可選質感亮金／白等多色）\n' +
+            '• 極簡單列頂部設計，新增任務整合進 ⚙️ 設定內零誤觸',
           buttons: [
-            { label: '檢查更新', onClick: forceCheckUpdate },
-            { label: '知道了', bold: true }
+            { label: '關閉' },
+            { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
           ]
         });
       });
@@ -2636,10 +2639,29 @@
         chip.addEventListener('click', () => {
           haptic(10);
           titleColorKey = chip.dataset.titleColor;
+          // Apply cleanly to all rows when picked from global Settings
+          rows.forEach((r) => { delete r.titleColor; });
           applyTitleColor();
           scheduleSave();
+          showSettingsFeedback('✅ 已將全部列套用為「' + chip.textContent.trim() + '」（點單一任務名稱可個別改色）', false);
         });
       });
+
+      if (editorColorStrip) {
+        editorColorStrip.querySelectorAll('.row-color-dot').forEach((dot) => {
+          dot.addEventListener('click', () => {
+            if (!editingTarget) return;
+            const row = rows.find((r) => r.id === editingTarget.id);
+            if (!row) return;
+            haptic(10);
+            row.titleColor = dot.dataset.rowColor;
+            applyRowColorToDom(row);
+            updateEditorUI();
+            scheduleSave();
+            editorInput.focus({ preventScroll: true });
+          });
+        });
+      }
 
       document.querySelectorAll('.mush-mode-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
