@@ -1374,7 +1374,7 @@
       </div>
     </div>
 
-    <!-- Row 2: Controls Bar (with Share & More unified cleanly) + Collapsible Search / Settings / Editor -->
+    <!-- Row 2: Ultra-Minimal Controls Bar (List title + Settings & Add) -->
     <div class="controls-wrap">
       <div class="controls-bar">
         <div class="controls-left">
@@ -1385,20 +1385,6 @@
         </div>
 
         <div class="controls-right">
-          <button id="searchToggleBtn" class="ctrl-btn" aria-label="搜尋">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-          </button>
-
-          <button id="resetBtn" class="ctrl-btn" aria-label="重設預設值">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
-              <path d="M3 3v5h5"></path>
-            </svg>
-          </button>
-
           <button id="settingsToggleBtn" class="ctrl-btn" aria-label="版面微調">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <line x1="4" y1="6" x2="20" y2="6"></line>
@@ -1417,20 +1403,6 @@
             </svg>
           </button>
         </div>
-      </div>
-
-      <!-- Collapsible Search Bar -->
-      <div id="searchBar" class="search-bar hidden">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#808080" stroke-width="2" stroke-linecap="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input id="searchInput" type="search" placeholder="搜尋任務或備註..." enterkeyhint="search" autocomplete="off">
-        <button id="clearSearchBtn" class="clear-input-btn hidden" aria-label="清除搜尋">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.54 12.12-1.42 1.42L12 13.41l-2.12 2.13-1.42-1.42L10.59 12 8.46 9.88l1.42-1.42L12 10.59l2.12-2.13 1.42 1.42L13.41 12l2.13 2.12z"/>
-          </svg>
-        </button>
       </div>
 
       <!-- Collapsible Settings Panel -->
@@ -1729,7 +1701,6 @@
       if (!mushConfig.shortcutName) mushConfig.shortcutName = '楓之谷M';
       if (!mushConfig.customScheme) mushConfig.customScheme = 'com.nexon.maplem.global://';
 
-      let searchText = '';
       let isReorderMode = false;
       let editingTarget = null; // { id: string, field: 'title' | 'col4' }
       let lastColumnBackup = { col1: null, col2: null, col3: null };
@@ -1751,11 +1722,6 @@
       const tableHeaderEl = document.getElementById('tableHeader');
       const tableRowsEl = document.getElementById('tableRows');
       const bottomSpacer = document.getElementById('bottomSpacer');
-
-      const searchToggleBtn = document.getElementById('searchToggleBtn');
-      const searchBar = document.getElementById('searchBar');
-      const searchInput = document.getElementById('searchInput');
-      const clearSearchBtn = document.getElementById('clearSearchBtn');
 
       const settingsToggleBtn = document.getElementById('settingsToggleBtn');
       const closeSettingsBtn = document.getElementById('closeSettingsBtn');
@@ -1993,12 +1959,7 @@
       }
 
       function getFilteredRows() {
-        const q = searchText.trim().toLowerCase();
-        if (!q) return rows;
-        return rows.filter((r) =>
-          (r.title || '').toLowerCase().includes(q) ||
-          (r.col4 || '').toLowerCase().includes(q)
-        );
+        return rows;
       }
 
       function applyLayoutVars() {
@@ -2061,8 +2022,7 @@
         if (list.length === 0) {
           tableRowsEl.innerHTML =
             '<div class="empty-search">' +
-            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A5A5A" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
-            '<span>找不到符合「' + escapeHtml(searchText) + '」的任務</span>' +
+            '<span>尚未建立任何任務，點右上角 + 新增</span>' +
             '</div>';
           updateHeaderClearLabels();
           return;
@@ -2217,9 +2177,6 @@
           settingsPanel.classList.add('hidden');
           settingsToggleBtn.classList.remove('active');
         }
-        if (document.activeElement === searchInput) {
-          searchInput.blur();
-        }
 
         editingTarget = { id: rowId, field: field };
         const spacerH = Math.max(Math.round(window.innerHeight * 0.72), 520);
@@ -2323,11 +2280,6 @@
 
       function addNewRow() {
         haptic(10);
-        if (searchText) {
-          searchText = '';
-          searchInput.value = '';
-          clearSearchBtn.classList.add('hidden');
-        }
         const newRow = { id: makeUUID(), title: '', col1: false, col2: false, col3: false, col4: '' };
         rows.push(newRow);
         scheduleSave();
@@ -2417,9 +2369,6 @@
             };
           }
           lastColumnBackup = { col1: null, col2: null, col3: null };
-          searchText = '';
-          searchInput.value = '';
-          clearSearchBtn.classList.add('hidden');
           persistNow();
           applyLayoutVars();
           applyTitleColor();
@@ -2651,7 +2600,7 @@
           title: '🍁 楓 — 永久離線版',
           message:
             modeText +
-            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 極速零等待快取引擎（修正冷啟動誤繞快取，穩定秒開）\n• 極簡頂部工具列＋任務名稱支援高對比金色字體\n• 頂部菇菇寶貝・綠水靈・雪吉拉大按鈕，點擊直連《楓之谷M》\n• 版本：Web PWA v1.9.0',
+            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 極速零等待快取引擎（穩定秒開，離線完整可用）\n• 超極簡工具列（僅保留設定與新增）＋高對比金色字體\n• 頂部菇菇寶貝・綠水靈・雪吉拉大按鈕，點擊直連《楓之谷M》\n• 版本：Web PWA v2.0.0',
           buttons: [
             { label: '檢查更新', onClick: forceCheckUpdate },
             { label: '知道了', bold: true }
@@ -2672,69 +2621,7 @@
         settingsToggleBtn.classList.remove('active');
       });
 
-      searchToggleBtn.addEventListener('click', () => {
-        haptic(10);
-        if (editingTarget) dismissEditing();
-        const willShow = searchBar.classList.contains('hidden');
-        searchBar.classList.toggle('hidden', !willShow);
-        searchToggleBtn.classList.toggle('active', willShow);
-        if (willShow) {
-          searchInput.focus({ preventScroll: true });
-        } else {
-          searchText = '';
-          searchInput.value = '';
-          clearSearchBtn.classList.add('hidden');
-          searchInput.blur();
-          renderTable();
-        }
-      });
-
-      searchInput.addEventListener('input', () => {
-        searchText = searchInput.value;
-        clearSearchBtn.classList.toggle('hidden', !searchText);
-        renderTable();
-      });
-      searchInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') searchInput.blur();
-      });
-      clearSearchBtn.addEventListener('click', () => {
-        searchText = '';
-        searchInput.value = '';
-        clearSearchBtn.classList.add('hidden');
-        renderTable();
-        searchInput.focus({ preventScroll: true });
-      });
-
       document.getElementById('addRowBtn').addEventListener('click', addNewRow);
-
-      document.getElementById('resetBtn').addEventListener('click', () => {
-        haptic(10);
-        if (editingTarget) dismissEditing();
-        showModal({
-          title: '重設預設值',
-          message: '是否將任務列表重設為預設值？這將會清除您目前的所有修改！',
-          center: true,
-          buttons: [
-            { label: '取消' },
-            {
-              label: '確定重設',
-              danger: true,
-              onClick: () => {
-                haptic(18);
-                rows = makeDefaultRows();
-                lastColumnBackup = { col1: null, col2: null, col3: null };
-                searchText = '';
-                searchInput.value = '';
-                clearSearchBtn.classList.add('hidden');
-                undoToast.classList.add('hidden');
-                recentlyDeleted = null;
-                persistNow();
-                renderTable();
-              }
-            }
-          ]
-        });
-      });
 
       document.querySelectorAll('.seg-btn[data-spacing]').forEach((btn) => {
         btn.addEventListener('click', () => {
