@@ -1,15 +1,18 @@
-const CACHE_NAME = 'maple-web-v2.3.0';
+const CACHE_NAME = 'maple-web-v2.4.0';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json?v=230',
-  './icon-180.png?v=230',
-  './icon-192.png?v=230',
-  './icon-512.png?v=230',
+  './manifest.json?v=240',
+  './icon-180.png?v=240',
+  './icon-192.png?v=240',
+  './icon-512.png?v=240',
   './mascot-mushroom.png?v=220',
   './mascot-slime.png?v=220',
   './mascot-yeti.png?v=220',
-  './bg-maple-dark.jpg?v=230'
+  './bg-maple-dark.jpg?v=230',
+  './bg-maple-elnath.jpg?v=240',
+  './bg-maple-hill.jpg?v=240',
+  './bg-maple-temple.jpg?v=240'
 ];
 
 // Throttle background network revalidation to avoid fighting iOS cold-start radio wakeup
