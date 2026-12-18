@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maple-web-v1.4.1';
+const CACHE_NAME = 'maple-web-v1.5.0';
 const ASSETS = [
   './',
   './index.html',
@@ -32,8 +32,9 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Always revalidate HTML via network (cache: 'no-cache') so updates appear immediately,
-// while still falling back instantly to offline cache when there is no internet.
+// Cache-First (Stale-While-Revalidate) for INSTANT 0ms cold launch on iPhone!
+// Never blocks opening the app waiting for GitHub/4G/5G network round-trips.
+// Updates silently in the background for next launch, or immediately when `?u=` manual check is used.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
@@ -42,20 +43,47 @@ self.addEventListener('fetch', (event) => {
   const isDocument = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
 
   if (isDocument) {
+    // Explicit manual update check (`?u=...`) goes straight to network
+    if (url.searchParams.has('u')) {
+      event.respondWith(
+        fetch(new Request('./index.html', { cache: 'reload' }))
+          .then((response) => {
+            if (response && response.status === 200) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+            }
+            return response;
+          })
+          .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+      );
+      return;
+    }
+
+    // Normal launch: serve cached HTML INSTANTLY (<20ms), refresh cache quietly in background
     event.respondWith(
-      fetch(new Request(event.request.url, { cache: 'no-cache' }))
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match('./index.html').then((cached) => {
+          const bgUpdate = fetch(new Request('./index.html', { cache: 'no-cache' }))
+            .then((response) => {
+              if (response && response.status === 200) {
+                cache.put('./index.html', response.clone());
+              }
+              return response;
+            })
+            .catch(() => null);
+
+          if (cached) {
+            event.waitUntil(bgUpdate);
+            return cached;
           }
-          return response;
+          return bgUpdate.then((netRes) => netRes || cache.match('./'));
         })
-        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+      )
     );
     return;
   }
 
+  // Cache-first for icons & manifest
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

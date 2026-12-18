@@ -590,6 +590,7 @@
       height: var(--row-height);
       background: var(--surface);
       border-bottom: 1px solid var(--border);
+      contain: layout style;
       transition: background 0.12s;
     }
     .task-row.row-editing {
@@ -984,6 +985,50 @@
     .modal-btn.bold { font-weight: 700; }
     .modal-btn.danger { color: var(--rose); font-weight: 600; }
     .modal-btn:active { background: rgba(255, 255, 255, 0.06); }
+
+    /* Landscape & Foldable (iPhone DUO) Adaptive Optimization */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .title-row {
+        display: none;
+      }
+      .top-bar {
+        padding: 3px 16px 2px;
+      }
+      .controls-wrap {
+        padding: 0 16px 6px;
+        gap: 6px;
+      }
+      #tableViewport {
+        padding: 0 16px 6px;
+      }
+      #tableHeader {
+        height: 38px;
+      }
+      .settings-panel {
+        max-height: 62vh;
+        padding: 10px 12px;
+        gap: 9px;
+      }
+    }
+
+    @media (orientation: landscape) and (min-width: 600px) and (max-height: 540px) {
+      /* Ultra-slim single-row editor bar in landscape to maximize visible rows above keyboard */
+      #notionEditorBar {
+        flex-direction: row;
+        align-items: center;
+        padding: 5px 8px;
+        gap: 8px;
+      }
+      #notionEditorBar .editor-top {
+        flex: 0 0 auto;
+        max-width: 52%;
+      }
+      #notionEditorBar .editor-input-box {
+        flex: 1;
+        min-width: 180px;
+        padding: 6px 10px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1316,7 +1361,9 @@
       const rowCountText = document.getElementById('rowCountText');
       const statusDot = document.getElementById('statusDot');
       const statusLabel = document.getElementById('statusLabel');
+      const tableViewport = document.getElementById('tableViewport');
       const tableScroll = document.getElementById('tableScroll');
+      const tableHeaderEl = document.getElementById('tableHeader');
       const tableRowsEl = document.getElementById('tableRows');
       const bottomSpacer = document.getElementById('bottomSpacer');
 
@@ -1430,6 +1477,12 @@
         document.querySelectorAll('.seg-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.spacing === rowSpacing);
         });
+
+        // Clear stale horizontal scroll & shadow automatically when rotating to wide/landscape or unfolded screen
+        if (tableScroll && totalTableW <= viewportW + 2) {
+          if (tableScroll.scrollLeft > 0) tableScroll.scrollLeft = 0;
+          tableScroll.classList.remove('scrolled-x');
+        }
       }
 
       function escapeHtml(str) {
@@ -1575,23 +1628,23 @@
 
         window.scrollTo(0, 0);
         const vv = window.visualViewport;
-        const headerH = 46;
+        const headerH = (tableHeaderEl && tableHeaderEl.offsetHeight) || 46;
         const scrollRect = tableScroll.getBoundingClientRect();
         const rowRect = rowEl.getBoundingClientRect();
 
-        // Safe keyboard top even when iOS Standalone PWA does not shrink visualViewport.height!
-        let kbTop = Math.round(window.innerHeight * 0.50);
-        if (vv && vv.height < window.innerHeight - 100) {
-          kbTop = Math.min(kbTop, Math.round(vv.offsetTop + vv.height - 10));
+        // Safe keyboard top for BOTH portrait & short landscape (even when iOS PWA vv.height doesn't shrink)
+        const isShortLandscape = window.innerWidth > window.innerHeight && window.innerHeight <= 540;
+        let kbTop = Math.round(window.innerHeight * (isShortLandscape ? 0.45 : 0.50));
+        if (vv && vv.height < window.innerHeight - 90) {
+          kbTop = Math.min(kbTop, Math.round(vv.offsetTop + vv.height - 8));
         }
 
         const visibleTop = scrollRect.top + headerH + 2;
-        const visibleBottom = Math.max(visibleTop + rowRect.height + 8, Math.min(scrollRect.bottom, kbTop));
+        const visibleBottom = Math.max(visibleTop + rowRect.height + 6, Math.min(scrollRect.bottom, kbTop));
         const rowOffsetAfterHeader = (rowRect.top - (scrollRect.top + headerH)) + tableScroll.scrollTop;
 
-        const targetLeft = editingTarget.field === 'title'
-          ? 0
-          : Math.max(0, tableScroll.scrollWidth - tableScroll.clientWidth);
+        const maxLeft = Math.max(0, tableScroll.scrollWidth - tableScroll.clientWidth);
+        const targetLeft = editingTarget.field === 'title' ? 0 : maxLeft;
 
         let targetTop = tableScroll.scrollTop;
         if (rowRect.top < visibleTop - 2 || rowRect.bottom > visibleBottom) {
@@ -2042,7 +2095,7 @@
           title: '🍁 楓 — 永久離線版',
           message:
             modeText +
-            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 完整離線快取，搭飛機或無網路也能秒開\n• 頂部固定編輯列 ＋ 左欄角色名凍結不消失\n• 支援 iOS 18+ 直觸原生 Taptic Engine 觸覺震動\n• 版本：Web PWA v1.4.1',
+            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 本機快取秒開（0 秒等待網路）＋ 背景靜默更新\n• 完整適配直向、橫向與折疊雙螢幕自動切換\n• 頂部固定編輯列 ＋ 左欄角色名凍結 ＋ iOS 觸覺震動\n• 版本：Web PWA v1.5.0',
           buttons: [
             { label: '檢查更新', onClick: forceCheckUpdate },
             { label: '知道了', bold: true }
@@ -2230,13 +2283,27 @@
         }, 160);
       });
 
-      window.addEventListener('resize', () => {
-        applyLayoutVars();
-        if (editingTarget) {
-          syncEditorBarPosition();
-          ensureEditingRowVisible();
-        }
+      let resizeRaf = null;
+      function handleViewportResize() {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          applyLayoutVars();
+          if (editingTarget) {
+            syncEditorBarPosition();
+            ensureEditingRowVisible();
+          }
+        });
+      }
+
+      window.addEventListener('resize', handleViewportResize);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(handleViewportResize, 80);
+        setTimeout(handleViewportResize, 260);
       });
+
+      if (window.ResizeObserver && tableViewport) {
+        new ResizeObserver(handleViewportResize).observe(tableViewport);
+      }
 
       // VisualViewport sync for iOS Safari / Standalone PWA keyboard positioning
       if (window.visualViewport) {
@@ -2255,20 +2322,16 @@
       window.addEventListener('online', updateOnlineStatus);
       window.addEventListener('offline', updateOnlineStatus);
 
-      // Register Service Worker for 100% offline launch + automatic instant updates
+      // Register Service Worker after first paint so startup is 100% instant (zero blocking)
       if ('serviceWorker' in navigator) {
-        let refreshing = false;
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (refreshing) return;
-          refreshing = true;
-          window.location.reload();
-        });
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-            .then((reg) => {
-              reg.update().catch(() => {});
-            })
-            .catch(() => {});
+          setTimeout(() => {
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+              .then((reg) => {
+                reg.update().catch(() => {});
+              })
+              .catch(() => {});
+          }, 800);
         });
       }
 
