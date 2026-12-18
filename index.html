@@ -14,9 +14,9 @@
   <meta name="format-detection" content="telephone=no">
 
   <!-- Local Self-Contained Icons (100% Offline Ready) -->
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=180">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=180">
+  <link rel="manifest" href="./manifest.json?v=180">
 
   <style>
     :root {
@@ -111,19 +111,19 @@
       padding-right: env(safe-area-inset-right, 0px);
     }
 
-    /* Unified Compact Row 1: Title + Status Pill + Wandering Orange Mushroom */
+    /* Unified Compact Row 1: Title + Status Pill + MapleStory Trio Mascot Dock */
     .title-row {
       display: flex;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: space-between;
       gap: 8px;
-      padding: 6px 16px 6px;
+      padding: 5px 16px 5px;
       flex-shrink: 0;
     }
     .title-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
       flex-shrink: 0;
     }
@@ -178,136 +178,152 @@
       display: none;
     }
 
-    /* Wandering MapleStory Orange Mushroom (菇菇寶貝) Runway */
-    .mushroom-runway {
+    /* Stationary MapleStory Trio Mascot Dock (Mushroom / Slime / Yeti) — Big, Rock-Solid Tap Targets */
+    .mascot-dock {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
       flex: 1;
-      min-width: 38px;
-      height: 34px;
+      min-width: 0;
+    }
+    .mascot-btn {
       position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 42px;
+      padding: 2px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s;
+    }
+    .mascot-btn:active {
+      transform: scale(0.88);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .mascot-btn svg {
+      display: block;
+      width: 39px;
+      height: 39px;
       overflow: visible;
       pointer-events: none;
-      --mush-size: 30px;
-      --mush-dist: 120px;
-      --mush-dur: 16s;
     }
-    .mushroom-mover {
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      width: var(--mush-size);
-      height: var(--mush-size);
-      pointer-events: auto;
-      cursor: pointer;
-      will-change: transform;
-      animation: mushPatrol var(--mush-dur) linear infinite;
+    .mascot-btn.m-mushroom svg {
+      filter: drop-shadow(0 1px 4px rgba(255, 132, 24, 0.28));
     }
-    .mushroom-mover::after {
-      content: '';
-      position: absolute;
-      inset: -6px -8px;
+    .mascot-btn.m-slime svg {
+      filter: drop-shadow(0 1px 4px rgba(82, 217, 59, 0.26));
     }
-    .mushroom-mover.is-stationary {
-      animation: none;
-      left: 50%;
-      transform: translate3d(-50%, 0, 0);
+    .mascot-btn.m-yeti svg {
+      filter: drop-shadow(0 1px 4px rgba(135, 206, 255, 0.26));
     }
-    .mushroom-flipper {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      will-change: transform;
-      animation: mushFace var(--mush-dur) linear infinite;
-    }
-    .mushroom-mover.is-stationary .mushroom-flipper {
-      animation: none;
-    }
-    .mushroom-shadow {
-      position: absolute;
-      left: 20%;
-      bottom: 1px;
-      width: 60%;
-      height: 4px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.75);
-      box-shadow: 0 0 4px rgba(0, 0, 0, 0.55);
-      transform-origin: center center;
-      animation: mushShadow 0.96s ease-in-out infinite;
-    }
-    .mushroom-hopper {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-origin: center bottom;
-      will-change: transform;
-      animation: mushHop 0.96s ease-in-out infinite;
-      filter: drop-shadow(0 1px 3px rgba(255, 132, 24, 0.24));
-    }
-    .mushroom-hopper svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-    .mushroom-hopper .mush-eyes {
-      transform-box: fill-box;
-      transform-origin: center center;
-      animation: mushBlink 4.6s ease-in-out infinite;
-    }
-    .mushroom-heart {
+    .mascot-pop {
       position: absolute;
       left: 50%;
-      top: -6px;
-      font-size: 11px;
+      top: -4px;
+      font-size: 12px;
       line-height: 1;
       color: #FFD24C;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
       opacity: 0;
       pointer-events: none;
       transform: translate(-50%, 2px) scale(0.7);
     }
-    .mushroom-mover.happy .mushroom-heart {
-      animation: mushHeartPop 0.72s ease-out forwards;
+    .mascot-btn.happy .mascot-pop {
+      animation: mascotPopUp 0.7s ease-out forwards;
     }
-    #app.is-editing .mushroom-mover,
-    #app.is-editing .mushroom-flipper,
-    #app.is-editing .mushroom-hopper,
-    #app.is-editing .mushroom-shadow {
-      animation-play-state: paused;
-    }
-    @keyframes mushPatrol {
-      0%   { transform: translate3d(0px, 0, 0); }
-      48%  { transform: translate3d(var(--mush-dist), 0, 0); }
-      50%  { transform: translate3d(var(--mush-dist), 0, 0); }
-      98%  { transform: translate3d(0px, 0, 0); }
-      100% { transform: translate3d(0px, 0, 0); }
-    }
-    @keyframes mushFace {
-      0%, 48.9%  { transform: scaleX(1); }
-      49%, 98.9% { transform: scaleX(-1); }
-      99%, 100%  { transform: scaleX(1); }
-    }
-    @keyframes mushHop {
-      0%, 100% { transform: translate3d(0, 0px, 0) scale(1, 1); }
-      16%      { transform: translate3d(0, 1px, 0) scale(1.09, 0.89); }
-      42%      { transform: translate3d(0, -5px, 0) scale(0.94, 1.07); }
-      68%      { transform: translate3d(0, 0.5px, 0) scale(1.06, 0.93); }
-      82%      { transform: translate3d(0, 0px, 0) scale(1, 1); }
-    }
-    @keyframes mushShadow {
-      0%, 100% { transform: scaleX(1); opacity: 0.45; }
-      16%      { transform: scaleX(1.12); opacity: 0.52; }
-      42%      { transform: scaleX(0.66); opacity: 0.22; }
-      68%      { transform: scaleX(1.06); opacity: 0.48; }
-      82%      { transform: scaleX(1); opacity: 0.45; }
-    }
-    @keyframes mushBlink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      95.5%         { transform: scaleY(0.12); }
-    }
-    @keyframes mushHeartPop {
+    @keyframes mascotPopUp {
       0%   { opacity: 0; transform: translate(-50%, 2px) scale(0.6); }
-      25%  { opacity: 1; transform: translate(-50%, -6px) scale(1.1); }
-      100% { opacity: 0; transform: translate(-50%, -15px) scale(0.9); }
+      25%  { opacity: 1; transform: translate(-50%, -7px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -16px) scale(0.9); }
+    }
+
+    /* Orientation Mode 1: Folded Narrow Portrait (< 420px) — keeps Row 1 & Row 2 roomy and all mascots big */
+    @media (max-width: 420px) {
+      .title-row {
+        padding: 4px 12px 4px;
+        gap: 6px;
+      }
+      .title-left {
+        gap: 6px;
+      }
+      .title-row h1 {
+        font-size: 26px;
+      }
+      .status-pill {
+        padding: 3px 8px;
+        gap: 4px;
+      }
+      .status-pill .label {
+        font-size: 10.5px;
+      }
+      .mascot-dock {
+        gap: 3px;
+      }
+      .mascot-btn {
+        width: 41px;
+        height: 40px;
+      }
+      .mascot-btn svg {
+        width: 37px;
+        height: 37px;
+      }
+      .controls-wrap {
+        padding: 2px 12px 8px;
+      }
+      .controls-left {
+        gap: 4px;
+      }
+      .controls-left .star {
+        font-size: 13px;
+      }
+      .controls-left .list-title {
+        font-size: 13.5px;
+      }
+      .controls-left .count {
+        font-size: 11px;
+      }
+      .controls-right {
+        gap: 2px;
+      }
+      .ctrl-btn {
+        width: 24px;
+        height: 26px;
+      }
+      .add-btn {
+        padding: 5px 7px;
+        gap: 4px;
+      }
+      #tableViewport {
+        padding: 0 12px 12px;
+      }
+    }
+    /* Ultra-narrow fallback (< 335px): keep 2 extra-roomy mascots so nothing collides */
+    @media (max-width: 335px) {
+      .mascot-btn.m-yeti {
+        display: none;
+      }
+    }
+
+    /* Orientation Mode 3: Unfolded Wide Portrait / Square Screen (iPhone DUO unfolded vertical) */
+    @media (min-width: 520px) and (min-height: 581px) {
+      .title-row {
+        padding: 7px 16px 6px;
+      }
+      .mascot-dock {
+        gap: 16px;
+      }
+      .mascot-btn {
+        width: 52px;
+        height: 48px;
+      }
+      .mascot-btn svg {
+        width: 46px;
+        height: 46px;
+      }
     }
 
     /* Controls Section (Unified Row 2: List title + Share/More/Search/Reset/Settings/Add) */
@@ -1148,17 +1164,24 @@
     .modal-btn.danger { color: var(--rose); font-weight: 600; }
     .modal-btn:active { background: rgba(255, 255, 255, 0.06); }
 
-    /* Landscape & Foldable (iPhone DUO) Adaptive Optimization — keeps 2-row unified header visible & fits all 8 rows! */
+    /* Orientation Mode 2: Landscape & Foldable (iPhone DUO horizontal) — big spacious trio & all 8 rows fit! */
     @media (orientation: landscape) and (max-height: 580px) {
       .title-row {
-        padding: 4px 16px 3px;
+        padding: 3px 16px 2px;
       }
       .title-row h1 {
         font-size: 24px;
       }
-      .mushroom-runway {
-        height: 29px;
-        --mush-size: 26px;
+      .mascot-dock {
+        gap: 18px;
+      }
+      .mascot-btn {
+        width: 48px;
+        height: 40px;
+      }
+      .mascot-btn svg {
+        width: 38px;
+        height: 38px;
       }
       .controls-wrap {
         padding: 0 16px 6px;
@@ -1199,7 +1222,7 @@
 </head>
 <body>
   <div id="app">
-    <!-- Row 1: Title + Status Pill + Wandering MapleStory Orange Mushroom -->
+    <!-- Row 1: Title + Status Pill + MapleStory Trio Mascot Launcher -->
     <div class="title-row">
       <div class="title-left">
         <h1>楓</h1>
@@ -1209,55 +1232,120 @@
           <span id="statusLabel" class="label">永久版・離線可用</span>
         </button>
       </div>
-      <div id="mushroomRunway" class="mushroom-runway" aria-hidden="true">
-        <div id="mushroomMover" class="mushroom-mover" title="菇菇寶貝">
-          <div class="mushroom-flipper">
-            <div class="mushroom-shadow"></div>
-            <div class="mushroom-hopper">
-              <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <radialGradient id="mushCapGrad" cx="38%" cy="28%" r="72%">
-                    <stop offset="0%" stop-color="#FFB845"/>
-                    <stop offset="52%" stop-color="#FF7F11"/>
-                    <stop offset="100%" stop-color="#DC5300"/>
-                  </radialGradient>
-                  <linearGradient id="mushBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#FFFDF5"/>
-                    <stop offset="68%" stop-color="#FFF2D6"/>
-                    <stop offset="100%" stop-color="#EBD3A7"/>
-                  </linearGradient>
-                </defs>
-                <!-- Chubby Cream Body (Stem) -->
-                <path d="M 11.8 21.8 C 10.6 26.8 10.6 32.8 13.0 35.4 C 15.2 37.3 25.0 37.3 27.4 35.4 C 29.8 32.8 29.8 26.8 28.4 21.8 Z" fill="url(#mushBodyGrad)" stroke="#3E1D08" stroke-width="1.9" stroke-linejoin="round"/>
-                <!-- Subtle under-cap neck shadow -->
-                <path d="M 12.2 22.8 Q 20.0 26.2 28.0 22.8 L 28.2 24.4 Q 20.0 27.6 12.0 24.4 Z" fill="#E3C391" opacity="0.65"/>
-                <!-- Cute Face (Facing Right) -->
-                <g class="mush-eyes">
-                  <ellipse cx="19.3" cy="29.0" rx="1.55" ry="2.25" fill="#2A1407"/>
-                  <circle cx="19.8" cy="28.1" r="0.58" fill="#FFFFFF"/>
-                  <ellipse cx="25.9" cy="29.0" rx="1.55" ry="2.25" fill="#2A1407"/>
-                  <circle cx="26.4" cy="28.1" r="0.58" fill="#FFFFFF"/>
-                </g>
-                <!-- Rosy Cheeks -->
-                <ellipse cx="16.4" cy="31.3" rx="1.65" ry="0.95" fill="#FF8DA3" opacity="0.72"/>
-                <ellipse cx="26.8" cy="31.3" rx="1.35" ry="0.9" fill="#FF8DA3" opacity="0.72"/>
-                <!-- Happy Little Smile -->
-                <path d="M 21.4 31.1 Q 22.7 32.5 24.0 31.1" fill="none" stroke="#4A2410" stroke-width="1.35" stroke-linecap="round"/>
-                <!-- Iconic MapleStory Orange Mushroom Cap -->
-                <path d="M 4.0 21.6 C 3.4 13.4 10.4 4.4 20.0 4.4 C 29.6 4.4 36.6 13.4 36.0 21.6 C 35.6 24.5 31.8 25.0 28.4 24.0 C 23.4 22.6 16.6 22.6 11.6 24.0 C 8.2 25.0 4.4 24.5 4.0 21.6 Z" fill="url(#mushCapGrad)" stroke="#3E1D08" stroke-width="2.0" stroke-linejoin="round"/>
-                <!-- Warm Soft Cap Rim Highlight -->
-                <path d="M 6.0 22.2 Q 20.0 20.2 34.0 22.2" fill="none" stroke="#FFC46B" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
-                <!-- Iconic Golden-Yellow MapleStory Spots -->
-                <ellipse cx="11.6" cy="14.6" rx="3.3" ry="2.5" transform="rotate(-24 11.6 14.6)" fill="#FFE36E" stroke="#E08B1A" stroke-width="0.6"/>
-                <ellipse cx="24.8" cy="10.4" rx="3.9" ry="2.7" transform="rotate(14 24.8 10.4)" fill="#FFE36E" stroke="#E08B1A" stroke-width="0.6"/>
-                <ellipse cx="31.3" cy="17.8" rx="2.6" ry="2.0" transform="rotate(26 31.3 17.8)" fill="#FFE36E" stroke="#E08B1A" stroke-width="0.6"/>
-                <!-- Glossy Top Highlight -->
-                <ellipse cx="16.2" cy="8.4" rx="2.7" ry="1.15" transform="rotate(-14 16.2 8.4)" fill="#FFF5C8" opacity="0.8"/>
-              </svg>
-            </div>
-            <span id="mushroomHeart" class="mushroom-heart">♪</span>
-          </div>
-        </div>
+      <div id="mascotDock" class="mascot-dock" aria-label="開啟楓之谷M">
+        <!-- 1. MapleStory Orange Mushroom (菇菇寶貝) -->
+        <button type="button" class="mascot-btn m-mushroom" data-mascot="mushroom" data-pop="🍁" aria-label="菇菇寶貝・開啟楓之谷M">
+          <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="mushCapGrad" cx="38%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FFB845"/>
+                <stop offset="52%" stop-color="#FF7F11"/>
+                <stop offset="100%" stop-color="#DC5300"/>
+              </radialGradient>
+              <linearGradient id="mushBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFDF5"/>
+                <stop offset="68%" stop-color="#FFF2D6"/>
+                <stop offset="100%" stop-color="#EBD3A7"/>
+              </linearGradient>
+            </defs>
+            <path d="M 11.8 21.8 C 10.6 26.8 10.6 32.8 13.0 35.4 C 15.2 37.3 25.0 37.3 27.4 35.4 C 29.8 32.8 29.8 26.8 28.4 21.8 Z" fill="url(#mushBodyGrad)" stroke="#3E1D08" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M 12.2 22.8 Q 20.0 26.2 28.0 22.8 L 28.2 24.4 Q 20.0 27.6 12.0 24.4 Z" fill="#E3C391" opacity="0.65"/>
+            <g>
+              <ellipse cx="17.2" cy="29.0" rx="1.55" ry="2.25" fill="#2A1407"/>
+              <circle cx="17.7" cy="28.1" r="0.58" fill="#FFFFFF"/>
+              <ellipse cx="23.4" cy="29.0" rx="1.55" ry="2.25" fill="#2A1407"/>
+              <circle cx="23.9" cy="28.1" r="0.58" fill="#FFFFFF"/>
+            </g>
+            <ellipse cx="14.2" cy="31.3" rx="1.55" ry="0.95" fill="#FF8DA3" opacity="0.72"/>
+            <ellipse cx="26.2" cy="31.3" rx="1.55" ry="0.95" fill="#FF8DA3" opacity="0.72"/>
+            <path d="M 19.0 31.1 Q 20.3 32.5 21.6 31.1" fill="none" stroke="#4A2410" stroke-width="1.35" stroke-linecap="round"/>
+            <path d="M 4.0 21.6 C 3.4 13.4 10.4 4.4 20.0 4.4 C 29.6 4.4 36.6 13.4 36.0 21.6 C 35.6 24.5 31.8 25.0 28.4 24.0 C 23.4 22.6 16.6 22.6 11.6 24.0 C 8.2 25.0 4.4 24.5 4.0 21.6 Z" fill="url(#mushCapGrad)" stroke="#3E1D08" stroke-width="2.0" stroke-linejoin="round"/>
+            <path d="M 6.0 22.2 Q 20.0 20.2 34.0 22.2" fill="none" stroke="#FFC46B" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+            <ellipse cx="11.6" cy="14.6" rx="3.3" ry="2.5" transform="rotate(-24 11.6 14.6)" fill="#FFE36E" stroke="#E08B1A" stroke-width="0.6"/>
+            <ellipse cx="24.8" cy="10.4" rx="3.9" ry="2.7" transform="rotate(14 24.8 10.4)" fill="#FFE36E" stroke="#E08B1A" stroke-width="0.6"/>
+            <ellipse cx="31.3" cy="17.8" rx="2.6" ry="2.0" transform="rotate(26 31.3 17.8)" fill="#FFE36E" stroke="#E08B1A" stroke-width="0.6"/>
+            <ellipse cx="16.2" cy="8.4" rx="2.7" ry="1.15" transform="rotate(-14 16.2 8.4)" fill="#FFF5C8" opacity="0.8"/>
+          </svg>
+          <span class="mascot-pop">🍁</span>
+        </button>
+
+        <!-- 2. MapleStory Slime (綠水靈) -->
+        <button type="button" class="mascot-btn m-slime" data-mascot="slime" data-pop="✦" aria-label="綠水靈・開啟楓之谷M">
+          <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="slimeGrad" cx="36%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#C8FF7A"/>
+                <stop offset="48%" stop-color="#57D93D"/>
+                <stop offset="100%" stop-color="#1E9B2B"/>
+              </radialGradient>
+            </defs>
+            <!-- Signature MapleStory Slime Top Swirl Curl -->
+            <path d="M 19.6 12.2 C 18.0 6.2 24.6 3.6 26.8 6.8 C 28.0 8.6 26.2 11.4 23.8 10.7 C 22.4 10.3 22.3 8.8 23.4 8.3" fill="none" stroke="#164E18" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M 19.6 12.2 C 18.0 6.2 24.6 3.6 26.8 6.8 C 28.0 8.6 26.2 11.4 23.8 10.7 C 22.4 10.3 22.3 8.8 23.4 8.3" fill="none" stroke="#7AE852" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Plump Bouncy Jelly Slime Body -->
+            <path d="M 5.4 27.6 C 4.8 19.2 11.0 11.4 20.0 11.4 C 29.0 11.4 35.2 19.2 34.6 27.6 C 34.2 33.4 28.6 36.2 20.0 36.2 C 11.4 36.2 5.8 33.4 5.4 27.6 Z" fill="url(#slimeGrad)" stroke="#164E18" stroke-width="2.0" stroke-linejoin="round"/>
+            <!-- Translucent Bottom Jelly Glow -->
+            <path d="M 9.6 32.0 Q 20.0 35.2 30.4 32.0" fill="none" stroke="#B6FF85" stroke-width="1.6" stroke-linecap="round" opacity="0.52"/>
+            <!-- Glossy Specular Jelly Highlights -->
+            <ellipse cx="13.4" cy="17.8" rx="3.9" ry="2.0" transform="rotate(-26 13.4 17.8)" fill="#F0FFD9" opacity="0.82"/>
+            <circle cx="9.8" cy="21.9" r="1.2" fill="#F0FFD9" opacity="0.72"/>
+            <!-- Cute Sparkling Eyes -->
+            <ellipse cx="15.2" cy="25.2" rx="1.65" ry="2.35" fill="#173818"/>
+            <circle cx="15.8" cy="24.2" r="0.62" fill="#FFFFFF"/>
+            <ellipse cx="24.8" cy="25.2" rx="1.65" ry="2.35" fill="#173818"/>
+            <circle cx="25.4" cy="24.2" r="0.62" fill="#FFFFFF"/>
+            <!-- Rosy Cheeks & Happy Smile -->
+            <ellipse cx="11.4" cy="27.8" rx="1.8" ry="1.05" fill="#FF8FA3" opacity="0.72"/>
+            <ellipse cx="28.6" cy="27.8" rx="1.8" ry="1.05" fill="#FF8FA3" opacity="0.72"/>
+            <path d="M 18.2 27.7 Q 20.0 29.4 21.8 27.7" fill="none" stroke="#173818" stroke-width="1.45" stroke-linecap="round"/>
+          </svg>
+          <span class="mascot-pop">✦</span>
+        </button>
+
+        <!-- 3. MapleStory Yeti (雪吉拉) -->
+        <button type="button" class="mascot-btn m-yeti" data-mascot="yeti" data-pop="❄️" aria-label="雪吉拉・開啟楓之谷M">
+          <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="yetiFurGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="72%" stop-color="#EEF5FC"/>
+                <stop offset="100%" stop-color="#D2E3F4"/>
+              </linearGradient>
+              <linearGradient id="yetiHornGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFE37A"/>
+                <stop offset="100%" stop-color="#E59819"/>
+              </linearGradient>
+              <linearGradient id="yetiFaceGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#C8EBFF"/>
+                <stop offset="100%" stop-color="#9AD5FA"/>
+              </linearGradient>
+            </defs>
+            <!-- Iconic MapleStory Yeti Golden Horns -->
+            <path d="M 13.6 12.2 C 9.2 10.6 7.8 6.4 10.2 4.8 C 12.0 5.6 13.8 7.8 15.8 10.6 Z" fill="url(#yetiHornGrad)" stroke="#2C3E50" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M 26.4 12.2 C 30.8 10.6 32.2 6.4 29.8 4.8 C 28.0 5.6 26.2 7.8 24.2 10.6 Z" fill="url(#yetiHornGrad)" stroke="#2C3E50" stroke-width="1.7" stroke-linejoin="round"/>
+            <!-- Chubby Fluffy White Yeti Body & Little Arms -->
+            <path d="M 20.0 9.0 C 26.8 9.0 31.8 13.8 32.8 20.4 C 34.4 21.8 35.4 24.4 34.2 26.8 C 33.4 28.4 32.2 28.6 31.6 28.4 C 30.8 33.6 26.8 36.6 20.0 36.6 C 13.2 36.6 9.2 33.6 8.4 28.4 C 7.8 28.6 6.6 28.4 5.8 26.8 C 4.6 24.4 5.6 21.8 7.2 20.4 C 8.2 13.8 13.2 9.0 20.0 9.0 Z" fill="url(#yetiFurGrad)" stroke="#2C3E50" stroke-width="1.9" stroke-linejoin="round"/>
+            <!-- Fluffy Forehead Tuft Accent -->
+            <path d="M 17.5 9.8 L 19.8 7.2 L 21.4 9.5 L 23.2 8.0 L 23.6 10.2" fill="#FFFFFF" stroke="#2C3E50" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Iconic Soft Ice-Blue Yeti Face Area -->
+            <ellipse cx="20.0" cy="21.0" rx="9.0" ry="6.7" fill="url(#yetiFaceGrad)" stroke="#6AA9D6" stroke-width="0.9"/>
+            <!-- Cute Fluffy Belly Highlight -->
+            <ellipse cx="20.0" cy="31.5" rx="6.6" ry="3.2" fill="#E6F2FC" opacity="0.9"/>
+            <!-- Cute Eyes & Button Nose -->
+            <ellipse cx="16.2" cy="19.8" rx="1.5" ry="2.1" fill="#1F2D3D"/>
+            <circle cx="16.7" cy="18.9" r="0.56" fill="#FFFFFF"/>
+            <ellipse cx="23.8" cy="19.8" rx="1.5" ry="2.1" fill="#1F2D3D"/>
+            <circle cx="24.3" cy="18.9" r="0.56" fill="#FFFFFF"/>
+            <ellipse cx="20.0" cy="21.6" rx="1.25" ry="0.85" fill="#35516B"/>
+            <!-- Rosy Cheeks -->
+            <ellipse cx="13.2" cy="22.4" rx="1.6" ry="0.95" fill="#FF96AC" opacity="0.68"/>
+            <ellipse cx="26.8" cy="22.4" rx="1.6" ry="0.95" fill="#FF96AC" opacity="0.68"/>
+            <!-- Happy Goofy Yeti Grin with Cute Tiny Fang -->
+            <path d="M 16.8 24.0 Q 20.0 26.3 23.2 24.0" fill="none" stroke="#243748" stroke-width="1.35" stroke-linecap="round"/>
+            <polygon points="21.1,24.8 22.3,24.4 21.8,26.1" fill="#FFFFFF" stroke="#243748" stroke-width="0.65" stroke-linejoin="round"/>
+          </svg>
+          <span class="mascot-pop">❄️</span>
+        </button>
       </div>
     </div>
 
@@ -1399,7 +1487,7 @@
 
         <div style="display:flex; flex-direction:column; gap:8px;">
           <div class="settings-row">
-            <span class="settings-label" style="color: var(--text-primary);">🍄 點菇菇寶貝開啟《楓之谷M》</span>
+            <span class="settings-label" style="color: var(--text-primary);">🍄 點頂部吉祥物開啟《楓之谷M》</span>
           </div>
           <div class="segmented" style="width:100%; display:grid; grid-template-columns:repeat(4,1fr);">
             <button class="seg-btn mush-mode-btn" data-mush-mode="shortcut">捷徑直開</button>
@@ -1648,15 +1736,12 @@
       const modalTextarea = document.getElementById('modalTextarea');
       const modalActions = document.getElementById('modalActions');
       const iosHapticLabel = document.getElementById('iosHapticLabel');
-      const mushroomRunway = document.getElementById('mushroomRunway');
-      const mushroomMover = document.getElementById('mushroomMover');
-      const mushroomHeart = document.getElementById('mushroomHeart');
+      const mascotDock = document.getElementById('mascotDock');
       const mushShortcutRow = document.getElementById('mushShortcutRow');
       const mushShortcutInput = document.getElementById('mushShortcutInput');
       const mushSchemeRow = document.getElementById('mushSchemeRow');
       const mushSchemeInput = document.getElementById('mushSchemeInput');
       const openShortcutsCreateBtn = document.getElementById('openShortcutsCreateBtn');
-      let mushroomHeartTimer = null;
 
       function saveMushConfig() {
         try {
@@ -1744,8 +1829,8 @@
 
       function openMushroomLinkSetupModal() {
         showModal({
-          title: '🍄 菇菇寶貝 × 楓之谷 M 連動',
-          message: '設定好之後，每次點正在跑的菇菇寶貝就會直接幫你開啟《楓之谷M》！（之後隨時可在 ⚙️ 設定更改）',
+          title: '🍄 楓之谷吉祥物 × 楓之谷 M 連動',
+          message: '設定好之後，點擊頂部菇菇寶貝、綠水靈或雪吉拉任一隻，就會直接開啟《楓之谷M》！（之後隨時可在 ⚙️ 設定更改）',
           verticalButtons: true,
           buttons: [
             {
@@ -1774,7 +1859,7 @@
               }
             },
             {
-              label: '先不用（點它賣萌就好）',
+              label: '先不用（點它們賣萌就好）',
               subtle: true,
               onClick: () => {
                 mushConfig.mode = 'cute';
@@ -1786,45 +1871,25 @@
         });
       }
 
-      function syncMushroomRunway() {
-        if (!mushroomRunway || !mushroomMover) return;
-        const runwayW = mushroomRunway.clientWidth;
-        const mushW = mushroomMover.offsetWidth || 30;
-        const dist = Math.max(0, Math.floor(runwayW - mushW - 2));
-        if (dist < 10) {
-          mushroomMover.classList.add('is-stationary');
-          return;
-        }
-        mushroomMover.classList.remove('is-stationary');
-        // Relaxed, unhurried patrol speed (~18 px/sec) consistent across Portrait & Landscape
-        const speedPxPerSec = 18;
-        const roundTripSec = Math.max(9, ((dist / speedPxPerSec) * 2) / 0.96);
-        mushroomRunway.style.setProperty('--mush-dist', dist + 'px');
-        mushroomRunway.style.setProperty('--mush-dur', roundTripSec.toFixed(2) + 's');
-      }
+      if (mascotDock) {
+        mascotDock.querySelectorAll('.mascot-btn').forEach((btn) => {
+          let popTimer = null;
+          btn.addEventListener('click', () => {
+            haptic(12);
+            btn.classList.remove('happy');
+            void btn.offsetWidth;
+            btn.classList.add('happy');
+            clearTimeout(popTimer);
+            popTimer = setTimeout(() => {
+              btn.classList.remove('happy');
+            }, 740);
 
-      if (mushroomMover) {
-        const NOTES = ['♪', '♥', '✦', '🍁'];
-        let noteIdx = 0;
-        mushroomMover.addEventListener('click', () => {
-          haptic(12);
-          if (mushroomHeart) {
-            mushroomHeart.textContent = NOTES[noteIdx % NOTES.length];
-            noteIdx++;
-          }
-          mushroomMover.classList.remove('happy');
-          void mushroomMover.offsetWidth;
-          mushroomMover.classList.add('happy');
-          clearTimeout(mushroomHeartTimer);
-          mushroomHeartTimer = setTimeout(() => {
-            mushroomMover.classList.remove('happy');
-          }, 760);
-
-          if (mushConfig.mode === 'unset') {
-            openMushroomLinkSetupModal();
-          } else if (mushConfig.mode !== 'cute') {
-            launchMapleStoryM();
-          }
+            if (mushConfig.mode === 'unset') {
+              openMushroomLinkSetupModal();
+            } else if (mushConfig.mode !== 'cute') {
+              launchMapleStoryM();
+            }
+          });
         });
       }
 
@@ -2520,7 +2585,7 @@
           title: '🍁 楓 — 永久離線版',
           message:
             modeText +
-            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 本機快取秒開（0 秒等待網路）＋ 背景靜默更新\n• 精簡雙列頂部版面，8 列完整顯示不裁切\n• 頂部菇菇寶貝悠閒散步，點擊可連動開啟《楓之谷M》\n• 完整適配直向、橫向與 iPhone DUO 展開畫面\n• 版本：Web PWA v1.7.0',
+            '\n\n• 永久有效，永遠不需要 7 天續簽或連電腦\n• 本機快取秒開（0 秒等待網路）＋ 背景靜默更新\n• 精簡雙列頂部版面，8 列完整顯示不裁切\n• 頂部菇菇寶貝・綠水靈・雪吉拉大按鈕，點擊直連《楓之谷M》\n• 完整適配折疊直向、展開直向與橫向三種畫面\n• 版本：Web PWA v1.8.0',
           buttons: [
             { label: '檢查更新', onClick: forceCheckUpdate },
             { label: '知道了', bold: true }
@@ -2745,7 +2810,6 @@
         if (resizeRaf) cancelAnimationFrame(resizeRaf);
         resizeRaf = requestAnimationFrame(() => {
           applyLayoutVars();
-          syncMushroomRunway();
           if (editingTarget) {
             syncEditorBarPosition();
             ensureEditingRowVisible();
@@ -2759,10 +2823,8 @@
         setTimeout(handleViewportResize, 260);
       });
 
-      if (window.ResizeObserver) {
-        const ro = new ResizeObserver(handleViewportResize);
-        if (tableViewport) ro.observe(tableViewport);
-        if (mushroomRunway) ro.observe(mushroomRunway);
+      if (window.ResizeObserver && tableViewport) {
+        new ResizeObserver(handleViewportResize).observe(tableViewport);
       }
 
       // VisualViewport sync for iOS Safari / Standalone PWA keyboard positioning
@@ -2802,7 +2864,6 @@
 
       // Initial render
       applyLayoutVars();
-      syncMushroomRunway();
       syncMushSettingsUI();
       renderTable();
       updateOnlineStatus();

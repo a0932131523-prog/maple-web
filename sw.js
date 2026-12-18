@@ -1,11 +1,11 @@
-const CACHE_NAME = 'maple-web-v1.7.0';
+const CACHE_NAME = 'maple-web-v1.8.0';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  './icon-180.png',
-  './icon-192.png',
-  './icon-512.png'
+  './manifest.json?v=180',
+  './icon-180.png?v=180',
+  './icon-192.png?v=180',
+  './icon-512.png?v=180'
 ];
 
 self.addEventListener('install', (event) => {
