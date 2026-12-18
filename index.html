@@ -10,33 +10,33 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="楓">
-  <meta name="theme-color" content="#0F0F0F">
+  <meta name="theme-color" content="#0A0D16">
   <meta name="format-detection" content="telephone=no">
 
   <!-- Local Self-Contained Icons (100% Offline Ready) -->
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=220">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=220">
-  <link rel="manifest" href="./manifest.json?v=220">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=230">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=230">
+  <link rel="manifest" href="./manifest.json?v=230">
 
   <style>
     :root {
-      --bg: #0F0F0F;
-      --surface: #111111;
-      --header-surface: #161616;
-      --panel: #1F1F1F;
-      --control-bg: #222222;
-      --seg-bg: #2A2A2A;
-      --seg-active: #373737;
-      --border: #2F2F2F;
-      --subtle-border: #262626;
-      --text-primary: #E3E3E3;
-      --text-secondary: #9B9B9B;
-      --text-tertiary: #808080;
-      --text-muted: #5A5A5A;
-      --accent-blue: #2383E2;
-      --checkbox-border: #4C4C4C;
-      --row-editing: rgba(35, 131, 226, 0.11);
-      --cell-editing: rgba(35, 131, 226, 0.16);
+      --bg: #0A0D16;
+      --surface: rgba(13, 16, 24, 0.56);
+      --header-surface: rgba(16, 20, 32, 0.88);
+      --panel: rgba(20, 24, 36, 0.94);
+      --control-bg: rgba(28, 33, 48, 0.85);
+      --seg-bg: rgba(34, 40, 58, 0.88);
+      --seg-active: #3B445E;
+      --border: rgba(255, 255, 255, 0.09);
+      --subtle-border: rgba(255, 255, 255, 0.11);
+      --text-primary: #EDF0F7;
+      --text-secondary: #A6B0C3;
+      --text-tertiary: #8B95AA;
+      --text-muted: #5F697D;
+      --accent-blue: #2A8BF2;
+      --checkbox-border: rgba(170, 185, 212, 0.42);
+      --row-editing: rgba(42, 139, 242, 0.18);
+      --cell-editing: rgba(42, 139, 242, 0.22);
       --emerald: #10B981;
       --amber: #F59E0B;
       --rose: #F43F5E;
@@ -97,7 +97,7 @@
       display: none !important;
     }
 
-    /* Root App Shell — 100% locked to viewport, immune to keyboard shifting */
+    /* Root App Shell — 100% locked to viewport, layered with Dark MapleStory Night Wallpaper */
     #app {
       position: fixed;
       inset: 0;
@@ -105,12 +105,31 @@
       height: 100%;
       display: flex;
       flex-direction: column;
-      background-color: var(--bg);
+      background-color: #090C14;
+      background-image:
+        linear-gradient(180deg, rgba(8, 11, 20, 0.34) 0%, rgba(10, 14, 24, 0.42) 48%, rgba(8, 11, 19, 0.16) 100%),
+        url('./bg-maple-dark.jpg?v=230');
+      background-size: cover;
+      background-position: center bottom;
+      background-repeat: no-repeat;
       overflow: hidden;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
       padding-left: env(safe-area-inset-left, 0px);
       padding-right: env(safe-area-inset-right, 0px);
+    }
+    #ambientCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .controls-wrap,
+    #tableViewport {
+      position: relative;
+      z-index: 1;
     }
 
     /* Unified Compact Row 1: Title + Status Pill + MapleStory Trio Mascot Dock */
@@ -142,16 +161,19 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(34, 34, 34, 0.88);
-      border: 1px solid var(--subtle-border);
+      background: rgba(18, 22, 35, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(245, 197, 66, 0.22);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
       transition: transform 0.12s, background 0.15s;
       min-width: 0;
     }
     .status-pill:active {
       transform: scale(0.96);
-      background: #2c2c2c;
+      background: rgba(30, 36, 54, 0.9);
     }
     .status-pill .leaf { font-size: 13px; line-height: 1; flex-shrink: 0; }
     .status-pill .dot {
@@ -618,16 +640,27 @@
     #tableScroll {
       position: relative;
       width: 100%;
-      height: 100%;
+      height: auto;
+      max-height: 100%;
+      align-self: flex-start;
       overflow-x: auto;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
       touch-action: pan-x pan-y;
       scrollbar-width: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      background: rgba(11, 14, 23, 0.72);
+      backdrop-filter: blur(11px);
+      -webkit-backdrop-filter: blur(11px);
+      border: 1px solid rgba(245, 197, 66, 0.22);
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.58),
+        0 2px 10px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 238, 190, 0.14);
+      border-radius: 13px;
+    }
+    #app.is-editing #tableScroll {
+      height: 100%;
     }
     #tableScroll::-webkit-scrollbar { display: none; }
 
@@ -635,8 +668,7 @@
       display: flex;
       flex-direction: column;
       width: var(--table-total-w);
-      min-height: 100%;
-      background: var(--surface);
+      background: transparent;
     }
 
     /* Permanently Pinned Table Header (Sticky Top) */
@@ -669,9 +701,13 @@
       padding: 0 12px;
       gap: 5px;
     }
-    #tableScroll.scrolled-x .th-title,
+    #tableScroll.scrolled-x .th-title {
+      background: rgba(16, 20, 32, 0.96);
+      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.5);
+    }
     #tableScroll.scrolled-x .td-title-wrap {
-      box-shadow: 4px 0 10px rgba(0, 0, 0, 0.45);
+      background: rgba(12, 16, 26, 0.95);
+      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.5);
     }
     .th-note {
       width: var(--col-4-eff);
@@ -721,10 +757,13 @@
       display: flex;
       align-items: stretch;
       height: var(--row-height);
-      background: var(--surface);
+      background: transparent;
       border-bottom: 1px solid var(--border);
       contain: layout style;
       transition: background 0.12s;
+    }
+    .task-row:last-child {
+      border-bottom: none;
     }
     .task-row.row-editing {
       background: var(--row-editing);
@@ -735,7 +774,7 @@
       position: sticky;
       left: 0;
       z-index: 10;
-      background: var(--surface);
+      background: transparent;
       border-right: 1px solid var(--border);
       width: var(--col-title);
       flex-shrink: 0;
@@ -744,7 +783,7 @@
       transition: background 0.12s;
     }
     .task-row.row-editing .td-title-wrap {
-      background: #131E2B;
+      background: rgba(20, 36, 56, 0.92);
     }
     .reorder-controls {
       display: flex;
@@ -853,19 +892,81 @@
       transform: scale(0.88);
     }
     .cb-box {
-      width: 19px;
-      height: 19px;
-      border-radius: 4.5px;
-      border: 1.5px solid var(--checkbox-border);
+      width: 21px;
+      height: 21px;
+      border-radius: 5px;
+      border: 1.6px solid var(--checkbox-border);
+      background: rgba(15, 19, 30, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
       transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), background 0.15s, border-color 0.15s;
     }
+    .cb-box svg {
+      width: 12px;
+      height: 12px;
+    }
     .cb-box.checked {
-      background: var(--accent-blue);
-      border-color: var(--accent-blue);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      background: linear-gradient(180deg, #43A4FF 0%, #1D7AE2 100%);
+      border-color: #3D9EFF;
+      box-shadow: 0 2px 9px rgba(42, 139, 242, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    }
+
+    /* Feature #2: Auto-enlarge checkboxes & typography on unfolded wide screens (>= 480px) */
+    @media (min-width: 480px) {
+      .cb-box {
+        width: 26px;
+        height: 26px;
+        border-radius: 6.5px;
+        border-width: 1.8px;
+      }
+      .cb-box svg {
+        width: 15px;
+        height: 15px;
+      }
+      .cell-title-text {
+        font-size: 17px;
+      }
+      .cell-note-text {
+        font-size: 15.5px;
+      }
+      .th-cell {
+        font-size: 12.5px;
+      }
+      .th-check .top-lbl {
+        font-size: 12px;
+      }
+    }
+
+    /* Feature #1: Compact typography & spacing on folded narrow screens (< 480px) so all 5 cols fit with zero scroll! */
+    @media (max-width: 479px) {
+      .th-title {
+        padding: 0 8px;
+        font-size: 11px;
+      }
+      .th-note {
+        padding: 0 8px;
+        font-size: 11px;
+      }
+      .th-check .top-lbl {
+        font-size: 10.5px;
+        gap: 1px;
+      }
+      .th-check .sub-lbl {
+        font-size: 9px;
+      }
+      .cell-tap-btn {
+        padding: 0 7px;
+      }
+      .cell-title-text {
+        font-size: 14.5px;
+      }
+      .cell-note-text {
+        font-size: 13.5px;
+      }
+      .del-btn {
+        width: 24px;
+      }
     }
 
     .td-note-wrap {
@@ -900,16 +1001,18 @@
     }
 
     #bottomSpacer {
-      height: 24px;
+      height: 0px;
       width: 100%;
     }
 
     /* Top-Docked Notion Cell Editor Bar — sits near top of screen so iOS keyboard can NEVER cover it! */
     #notionEditorBar {
-      background: #1E1E1E;
-      border: 1px solid rgba(35, 131, 226, 0.45);
-      border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      background: rgba(18, 22, 35, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(58, 152, 255, 0.45);
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       padding: 8px 10px;
       display: flex;
       flex-direction: column;
@@ -1311,6 +1414,7 @@
 </head>
 <body>
   <div id="app">
+    <canvas id="ambientCanvas" aria-hidden="true"></canvas>
     <!-- Unified Single Ultra-Clean Top Bar: 更新版本 + Official MapleStory Trio + Settings -->
     <div class="controls-wrap">
       <div class="controls-bar">
@@ -1422,21 +1526,21 @@
         <div class="settings-divider"></div>
 
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <span class="settings-label">欄位寬度調整 (px)：</span>
+          <span id="widthModeLabel" class="settings-label">欄位寬度調整 (px)：</span>
           <div class="sliders-grid">
             <div class="slider-box">
               <div class="slider-top">
                 <span>任務名稱</span>
                 <span id="valTitleWidth" class="val">160px</span>
               </div>
-              <input id="rangeTitleWidth" type="range" min="90" max="280" step="5" value="160">
+              <input id="rangeTitleWidth" type="range" min="80" max="280" step="2" value="160">
             </div>
             <div class="slider-box">
               <div class="slider-top">
                 <span>備註可掛</span>
                 <span id="valNoteWidth" class="val">160px</span>
               </div>
-              <input id="rangeNoteWidth" type="range" min="90" max="280" step="5" value="160">
+              <input id="rangeNoteWidth" type="range" min="70" max="280" step="2" value="160">
             </div>
           </div>
         </div>
@@ -1610,6 +1714,7 @@
         rows: 'maple_web_rows_v1',
         spacing: 'maple_web_spacing_v1',
         colWidths: 'maple_web_colWidths_v1',
+        compactWidths: 'maple_web_colWidths_compact_v1',
         titleColor: 'maple_web_titleColor_v1',
         mushLink: 'maple_web_mush_link_v1'
       };
@@ -1659,7 +1764,21 @@
 
       let colWidths = loadJSON(STORAGE_KEYS.colWidths, null);
       if (!colWidths || typeof colWidths !== 'object') {
-        colWidths = { title: 160, col1: 60, col2: 60, col3: 60, col4: 160 };
+        colWidths = { title: 160, col1: 64, col2: 64, col3: 64, col4: 160 };
+      }
+
+      // Independent compact column widths for Folded Narrow Screen (< 480px) so all 5 cols fit with ZERO horizontal scrolling!
+      let compactColWidths = loadJSON(STORAGE_KEYS.compactWidths, null);
+      if (!compactColWidths || typeof compactColWidths !== 'object') {
+        compactColWidths = { title: 102, col1: 44, col2: 44, col3: 44, col4: 94 };
+      }
+
+      function isFoldedScreen() {
+        return window.innerWidth < 480;
+      }
+
+      function getActiveColWidths() {
+        return isFoldedScreen() ? compactColWidths : colWidths;
       }
 
       let titleColorKey = localStorage.getItem(STORAGE_KEYS.titleColor) || 'white';
@@ -1705,6 +1824,7 @@
       const rangeNoteWidth = document.getElementById('rangeNoteWidth');
       const valTitleWidth = document.getElementById('valTitleWidth');
       const valNoteWidth = document.getElementById('valNoteWidth');
+      const widthModeLabel = document.getElementById('widthModeLabel');
       const reorderToggle = document.getElementById('reorderToggle');
       const settingsFeedback = document.getElementById('settingsFeedback');
 
@@ -1920,6 +2040,7 @@
           localStorage.setItem(STORAGE_KEYS.rows, JSON.stringify(rows));
           localStorage.setItem(STORAGE_KEYS.spacing, rowSpacing);
           localStorage.setItem(STORAGE_KEYS.colWidths, JSON.stringify(colWidths));
+          localStorage.setItem(STORAGE_KEYS.compactWidths, JSON.stringify(compactColWidths));
           localStorage.setItem(STORAGE_KEYS.titleColor, titleColorKey);
         } catch (e) {}
         syncDot.classList.remove('saving');
@@ -1955,33 +2076,41 @@
       }
 
       function applyLayoutVars() {
-        const viewportW = Math.max((tableScroll && tableScroll.clientWidth) || (window.innerWidth - 34), 280);
-        const c1 = colWidths.col1 || 60;
-        const c2 = colWidths.col2 || 60;
-        const c3 = colWidths.col3 || 60;
-        const fixedPrefix = colWidths.title + c1 + c2 + c3 + 3;
-        const effectiveCol4 = Math.max(colWidths.col4, viewportW - fixedPrefix);
+        const folded = isFoldedScreen();
+        const activeW = getActiveColWidths();
+        const viewportW = Math.max((tableScroll && tableScroll.clientWidth) || (window.innerWidth - (folded ? 26 : 34)), 280);
+        const defaultCheckW = folded ? 44 : 64;
+        const c1 = activeW.col1 || defaultCheckW;
+        const c2 = activeW.col2 || defaultCheckW;
+        const c3 = activeW.col3 || defaultCheckW;
+        const fixedPrefix = activeW.title + c1 + c2 + c3 + 3;
+        const effectiveCol4 = Math.max(activeW.col4, viewportW - fixedPrefix);
         const totalTableW = fixedPrefix + effectiveCol4;
 
-        rootEl.style.setProperty('--col-title', colWidths.title + 'px');
+        rootEl.style.setProperty('--col-title', activeW.title + 'px');
         rootEl.style.setProperty('--col-1', c1 + 'px');
         rootEl.style.setProperty('--col-2', c2 + 'px');
         rootEl.style.setProperty('--col-3', c3 + 'px');
-        rootEl.style.setProperty('--col-4', colWidths.col4 + 'px');
+        rootEl.style.setProperty('--col-4', activeW.col4 + 'px');
         rootEl.style.setProperty('--col-4-eff', effectiveCol4 + 'px');
         rootEl.style.setProperty('--table-total-w', totalTableW + 'px');
         rootEl.style.setProperty('--row-height', SPACING_HEIGHT[rowSpacing] + 'px');
 
-        rangeTitleWidth.value = colWidths.title;
-        rangeNoteWidth.value = colWidths.col4;
-        valTitleWidth.textContent = colWidths.title + 'px';
-        valNoteWidth.textContent = colWidths.col4 + 'px';
+        rangeTitleWidth.value = activeW.title;
+        rangeNoteWidth.value = activeW.col4;
+        valTitleWidth.textContent = activeW.title + 'px';
+        valNoteWidth.textContent = activeW.col4 + 'px';
+        if (widthModeLabel) {
+          widthModeLabel.textContent = folded
+            ? '欄位寬度調整（折疊模式・與展開獨立記憶）：'
+            : '欄位寬度調整（展開大螢幕・與折疊獨立記憶）：';
+        }
 
         document.querySelectorAll('.seg-btn[data-spacing]').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.spacing === rowSpacing);
         });
 
-        // Clear stale horizontal scroll & shadow automatically when rotating to wide/landscape or unfolded screen
+        // Clear stale horizontal scroll & shadow automatically when all 5 columns fit cleanly
         if (tableScroll && totalTableW <= viewportW + 2) {
           if (tableScroll.scrollLeft > 0) tableScroll.scrollLeft = 0;
           tableScroll.classList.remove('scrolled-x');
@@ -2213,8 +2342,9 @@
         editorInput.blur();
         editorBar.classList.add('hidden');
         appEl.classList.remove('is-editing');
-        bottomSpacer.style.height = '24px';
+        bottomSpacer.style.height = '0px';
         syncCellHighlight();
+        window.dispatchEvent(new Event('maple-ambient-resume'));
 
         setTimeout(() => {
           window.scrollTo(0, 0);
@@ -2597,13 +2727,14 @@
       document.getElementById('statusPillBtn').addEventListener('click', () => {
         haptic(10);
         showModal({
-          title: '🍁 更新版本（目前 v2.2.0）',
+          title: '🍁 更新版本（目前 v2.3.0）',
           message:
             '按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的任務與顏色都會完整保留！\n\n' +
-            '• 極速零等待快取引擎（穩定秒開・永久免續簽）\n' +
+            '• 暗黑楓之谷夜景背景＋質感微透玻璃表格\n' +
+            '• 折疊／展開雙欄寬自動切換（折疊免左右滑全覽 5 欄！）\n' +
+            '• 展開大螢幕自動放大勾選框與字體，點勾更順手\n' +
             '• 原版楓之谷菇菇寶貝・綠水靈・雪吉拉，點擊直開《楓之谷M》\n' +
-            '• 任務名稱支援每列個別換色（點名稱即可選質感亮金／白等多色）\n' +
-            '• 極簡單列頂部設計，新增任務整合進 ⚙️ 設定內零誤觸',
+            '• 任務名稱支援每列個別換色（點名稱即可選亮金／白等多色）',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
@@ -2696,13 +2827,13 @@
       }
 
       rangeTitleWidth.addEventListener('input', () => {
-        colWidths.title = parseInt(rangeTitleWidth.value, 10);
+        getActiveColWidths().title = parseInt(rangeTitleWidth.value, 10);
         applyLayoutVars();
         scheduleSave();
       });
 
       rangeNoteWidth.addEventListener('input', () => {
-        colWidths.col4 = parseInt(rangeNoteWidth.value, 10);
+        getActiveColWidths().col4 = parseInt(rangeNoteWidth.value, 10);
         applyLayoutVars();
         scheduleSave();
       });
@@ -2833,6 +2964,130 @@
       syncMushSettingsUI();
       renderTable();
       updateOnlineStatus();
+
+      // Lightweight GPU-friendly volumetric fireflies & drifting autumn maple leaves layer
+      (function initMapleAmbient() {
+        const cvs = document.getElementById('ambientCanvas');
+        if (!cvs || !cvs.getContext) return;
+        const ctx = cvs.getContext('2d');
+        let w = 0, h = 0, rafId = null;
+
+        function resizeCvs() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = window.innerWidth;
+          h = window.innerHeight;
+          cvs.width = Math.round(w * dpr);
+          cvs.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resizeCvs();
+        window.addEventListener('resize', resizeCvs, { passive: true });
+
+        // Warm golden & emerald fireflies drifting gently around the mushroom village
+        const flies = Array.from({ length: 14 }, (_, i) => ({
+          x: Math.random() * (w || 400),
+          y: (h || 700) * (0.45 + Math.random() * 0.55),
+          r: 1.4 + Math.random() * 2.0,
+          vx: (Math.random() - 0.5) * 0.16,
+          vy: -(0.12 + Math.random() * 0.22),
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.02,
+          gold: i % 4 !== 0
+        }));
+
+        // 4 subtle slow-drifting autumn maple leaves with 3D tumble feel
+        const leaves = Array.from({ length: 4 }, () => ({
+          x: Math.random() * (w || 400),
+          y: Math.random() * (h || 700),
+          size: 5.5 + Math.random() * 3.5,
+          vx: -0.18 - Math.random() * 0.18,
+          vy: 0.20 + Math.random() * 0.18,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.018,
+          tumble: Math.random() * Math.PI * 2
+        }));
+
+        function drawLeaf(l) {
+          ctx.save();
+          ctx.translate(l.x, l.y);
+          ctx.rotate(l.rot);
+          ctx.scale(Math.cos(l.tumble) * 0.85 + 0.15, 1);
+          const s = l.size;
+          ctx.fillStyle = 'rgba(226, 98, 42, 0.42)';
+          ctx.beginPath();
+          ctx.moveTo(0, -s);
+          ctx.lineTo(s * 0.35, -s * 0.25);
+          ctx.lineTo(s * 0.95, -s * 0.35);
+          ctx.lineTo(s * 0.45, s * 0.18);
+          ctx.lineTo(s * 0.65, s * 0.75);
+          ctx.lineTo(0, s * 0.42);
+          ctx.lineTo(-s * 0.65, s * 0.75);
+          ctx.lineTo(-s * 0.45, s * 0.18);
+          ctx.lineTo(-s * 0.95, -s * 0.35);
+          ctx.lineTo(-s * 0.35, -s * 0.25);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function tick() {
+          if (document.hidden || appEl.classList.contains('is-editing')) {
+            rafId = null;
+            return;
+          }
+          ctx.clearRect(0, 0, w, h);
+
+          for (let i = 0; i < flies.length; i++) {
+            const f = flies[i];
+            f.phase += f.speed;
+            f.x += f.vx + Math.sin(f.phase * 0.7) * 0.14;
+            f.y += f.vy;
+            if (f.y < h * 0.08) { f.y = h + 10; f.x = Math.random() * w; }
+            if (f.x < -10) f.x = w + 10;
+            if (f.x > w + 10) f.x = -10;
+            const alpha = 0.22 + (Math.sin(f.phase) * 0.5 + 0.5) * 0.58;
+            const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 5.2);
+            if (f.gold) {
+              g.addColorStop(0, 'rgba(255, 224, 122, ' + alpha.toFixed(2) + ')');
+              g.addColorStop(0.45, 'rgba(245, 175, 55, ' + (alpha * 0.38).toFixed(2) + ')');
+              g.addColorStop(1, 'rgba(245, 175, 55, 0)');
+            } else {
+              g.addColorStop(0, 'rgba(130, 255, 185, ' + alpha.toFixed(2) + ')');
+              g.addColorStop(0.45, 'rgba(72, 210, 140, ' + (alpha * 0.35).toFixed(2) + ')');
+              g.addColorStop(1, 'rgba(72, 210, 140, 0)');
+            }
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r * 5.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          for (let i = 0; i < leaves.length; i++) {
+            const l = leaves[i];
+            l.x += l.vx + Math.sin(l.tumble) * 0.12;
+            l.y += l.vy;
+            l.rot += l.vrot;
+            l.tumble += 0.018;
+            if (l.y > h + 16 || l.x < -16) {
+              l.x = Math.random() * (w * 1.2);
+              l.y = -12;
+            }
+            drawLeaf(l);
+          }
+
+          rafId = requestAnimationFrame(tick);
+        }
+
+        function startAmbient() {
+          if (!rafId && !document.hidden) rafId = requestAnimationFrame(tick);
+        }
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) startAmbient();
+        });
+        window.addEventListener('maple-ambient-resume', startAmbient);
+        // Start gently right after first frame paint so startup stays 0ms instant!
+        setTimeout(startAmbient, 120);
+      })();
     })();
   </script>
 </body>
