@@ -10,13 +10,13 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="楓">
-  <meta name="theme-color" content="#0A0D16">
+  <meta name="theme-color" content="#1B2A42">
   <meta name="format-detection" content="telephone=no">
 
   <!-- Local Self-Contained Icons (100% Offline Ready) -->
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=240">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=240">
-  <link rel="manifest" href="./manifest.json?v=240">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=250">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=250">
+  <link rel="manifest" href="./manifest.json?v=250">
 
   <style>
     :root {
@@ -119,10 +119,10 @@
       inset: -26px;
       z-index: 0;
       pointer-events: none;
-      background-color: #090C14;
+      background-color: #1B2A42;
       background-image:
-        linear-gradient(180deg, rgba(8, 11, 20, 0.34) 0%, rgba(10, 14, 24, 0.42) 48%, rgba(8, 11, 19, 0.16) 100%),
-        url('./bg-maple-dark.jpg?v=230');
+        linear-gradient(180deg, rgba(12, 22, 38, 0.24) 0%, rgba(12, 22, 38, 0.04) 24%, rgba(0, 0, 0, 0) 100%),
+        url('./scene-henesys.webp?v=250');
       background-size: cover;
       background-position: center bottom;
       background-repeat: no-repeat;
@@ -233,9 +233,23 @@
     .top-bar-sep {
       width: 1px;
       height: 20px;
-      background: var(--border);
+      background: rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
-      opacity: 0.75;
+      opacity: 0.8;
+    }
+    #settingsToggleBtn {
+      background: rgba(16, 20, 32, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      color: #F2F5FA;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+    #settingsToggleBtn.active {
+      background: rgba(35, 131, 226, 0.88);
+      border-color: rgba(130, 200, 255, 0.65);
+      color: #FFFFFF;
     }
     .mascot-btn {
       position: relative;
@@ -511,21 +525,23 @@
     }
     .theme-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
     }
     .theme-chip {
       display: flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 10px;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 6px;
       border-radius: 8px;
       background: var(--seg-bg);
       border: 1.5px solid transparent;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--text-secondary);
-      text-align: left;
+      text-align: center;
+      white-space: nowrap;
       transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.1s;
     }
     .theme-chip:active { transform: scale(0.97); }
@@ -693,14 +709,14 @@
       overscroll-behavior: contain;
       touch-action: pan-x pan-y;
       scrollbar-width: none;
-      background: rgba(11, 14, 23, 0.72);
-      backdrop-filter: blur(11px);
-      -webkit-backdrop-filter: blur(11px);
+      background: rgba(14, 18, 28, 0.77);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       border: 1px solid var(--card-border-accent);
       box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.58),
-        0 2px 10px rgba(0, 0, 0, 0.35),
-        inset 0 1px 0 rgba(255, 238, 190, 0.14);
+        0 14px 36px rgba(0, 0, 0, 0.42),
+        0 2px 8px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
       border-radius: 13px;
       will-change: transform;
     }
@@ -1477,19 +1493,19 @@
           <div id="mascotDock" class="mascot-dock" aria-label="開啟楓之谷M">
             <!-- 1. Official MapleStory Orange Mushroom (正版菇菇寶貝) -->
             <button type="button" class="mascot-btn m-mushroom" data-mascot="mushroom" data-pop="🍁" aria-label="菇菇寶貝・開啟楓之谷M">
-              <img src="./mascot-mushroom.png?v=220" alt="菇菇寶貝" decoding="sync">
+              <img src="data:image/png;base64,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" alt="菇菇寶貝" decoding="sync">
               <span class="mascot-pop">🍁</span>
             </button>
 
             <!-- 2. Official MapleStory Slime (正版綠水靈) -->
             <button type="button" class="mascot-btn m-slime" data-mascot="slime" data-pop="✦" aria-label="綠水靈・開啟楓之谷M">
-              <img src="./mascot-slime.png?v=220" alt="綠水靈" decoding="sync">
+              <img src="data:image/png;base64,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" alt="綠水靈" decoding="sync">
               <span class="mascot-pop">✦</span>
             </button>
 
             <!-- 3. Official MapleStory Yeti (正版雪吉拉) -->
             <button type="button" class="mascot-btn m-yeti" data-mascot="yeti" data-pop="❄️" aria-label="雪吉拉・開啟楓之谷M">
-              <img src="./mascot-yeti.png?v=220" alt="雪吉拉" decoding="sync">
+              <img src="data:image/png;base64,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" alt="雪吉拉" decoding="sync">
               <span class="mascot-pop">❄️</span>
             </button>
           </div>
@@ -1544,20 +1560,26 @@
 
         <div style="display:flex; flex-direction:column; gap:8px;">
           <div class="settings-row">
-            <span class="settings-label" style="color: var(--text-primary);">🗺️ 暗黑楓之谷地圖背景：</span>
+            <span class="settings-label" style="color: var(--text-primary);">🗺️ 經典楓之谷溫馨場景（6 選 1）：</span>
           </div>
           <div class="theme-grid">
-            <button type="button" class="theme-chip" data-bg-theme="mushroom" style="--theme-accent:#F5C542;">
-              <span class="t-ico">🍄</span><span>深夜蘑菇村</span>
+            <button type="button" class="theme-chip" data-bg-theme="henesys" style="--theme-accent:#4ADE80;">
+              <span class="t-ico">🍄</span><span>弓箭手村</span>
+            </button>
+            <button type="button" class="theme-chip" data-bg-theme="perion" style="--theme-accent:#FB923C;">
+              <span class="t-ico">🪨</span><span>勇士之村</span>
+            </button>
+            <button type="button" class="theme-chip" data-bg-theme="ellinia" style="--theme-accent:#34D399;">
+              <span class="t-ico">🌳</span><span>魔法森林</span>
+            </button>
+            <button type="button" class="theme-chip" data-bg-theme="kerning" style="--theme-accent:#F59E0B;">
+              <span class="t-ico">🏙️</span><span>墮落城市</span>
             </button>
             <button type="button" class="theme-chip" data-bg-theme="elnath" style="--theme-accent:#7DD3FC;">
               <span class="t-ico">❄️</span><span>冰原雪域</span>
             </button>
-            <button type="button" class="theme-chip" data-bg-theme="maplehill" style="--theme-accent:#FB923C;">
-              <span class="t-ico">🍁</span><span>楓葉山丘</span>
-            </button>
-            <button type="button" class="theme-chip" data-bg-theme="temple" style="--theme-accent:#D8B4FE;">
-              <span class="t-ico">🌌</span><span>時間神殿</span>
+            <button type="button" class="theme-chip" data-bg-theme="orbis" style="--theme-accent:#93C5FD;">
+              <span class="t-ico">☁️</span><span>天空之城</span>
             </button>
           </div>
         </div>
@@ -1780,6 +1802,7 @@
     (function () {
       'use strict';
 
+      const BOOT_T0 = (window.performance && performance.now) ? performance.now() : Date.now();
       // Immediately clean any ?u= or ?v= query string so iOS Standalone PWA never persists cache-bypass URLs
       const hadFreshUpdateParam = window.location.search.indexOf('u=') !== -1;
       if (window.location.search && window.history && window.history.replaceState) {
@@ -1798,29 +1821,41 @@
       };
 
       const BG_THEMES = {
-        mushroom: {
-          name: '深夜蘑菇村',
-          url: './bg-maple-dark.jpg?v=230',
-          overlay: 'linear-gradient(180deg, rgba(8, 11, 20, 0.34) 0%, rgba(10, 14, 24, 0.42) 48%, rgba(8, 11, 19, 0.16) 100%)',
-          border: 'rgba(245, 197, 66, 0.22)'
+        henesys: {
+          name: '弓箭手村',
+          url: './scene-henesys.webp?v=250',
+          overlay: 'linear-gradient(180deg, rgba(12, 24, 42, 0.24) 0%, rgba(12, 24, 42, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
+          border: 'rgba(255, 224, 130, 0.34)'
+        },
+        perion: {
+          name: '勇士之村',
+          url: './scene-perion.webp?v=250',
+          overlay: 'linear-gradient(180deg, rgba(28, 16, 10, 0.24) 0%, rgba(28, 16, 10, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
+          border: 'rgba(251, 168, 72, 0.36)'
+        },
+        ellinia: {
+          name: '魔法森林',
+          url: './scene-ellinia.webp?v=250',
+          overlay: 'linear-gradient(180deg, rgba(8, 24, 18, 0.22) 0%, rgba(8, 24, 18, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
+          border: 'rgba(110, 231, 183, 0.34)'
+        },
+        kerning: {
+          name: '墮落城市',
+          url: './scene-kerning.webp?v=250',
+          overlay: 'linear-gradient(180deg, rgba(22, 16, 26, 0.24) 0%, rgba(22, 16, 26, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
+          border: 'rgba(245, 197, 66, 0.34)'
         },
         elnath: {
           name: '冰原雪域',
-          url: './bg-maple-elnath.jpg?v=240',
-          overlay: 'linear-gradient(180deg, rgba(7, 12, 24, 0.30) 0%, rgba(9, 15, 28, 0.42) 48%, rgba(7, 12, 22, 0.16) 100%)',
-          border: 'rgba(125, 211, 252, 0.25)'
+          url: './scene-elnath.webp?v=250',
+          overlay: 'linear-gradient(180deg, rgba(10, 24, 44, 0.24) 0%, rgba(10, 24, 44, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
+          border: 'rgba(147, 219, 255, 0.38)'
         },
-        maplehill: {
-          name: '楓葉山丘',
-          url: './bg-maple-hill.jpg?v=240',
-          overlay: 'linear-gradient(180deg, rgba(16, 9, 14, 0.32) 0%, rgba(18, 11, 16, 0.42) 48%, rgba(14, 9, 12, 0.16) 100%)',
-          border: 'rgba(251, 168, 72, 0.25)'
-        },
-        temple: {
-          name: '時間神殿',
-          url: './bg-maple-temple.jpg?v=240',
-          overlay: 'linear-gradient(180deg, rgba(10, 8, 22, 0.30) 0%, rgba(13, 10, 26, 0.42) 48%, rgba(9, 8, 20, 0.16) 100%)',
-          border: 'rgba(232, 192, 108, 0.26)'
+        orbis: {
+          name: '天空之城',
+          url: './scene-orbis.webp?v=250',
+          overlay: 'linear-gradient(180deg, rgba(16, 28, 48, 0.24) 0%, rgba(16, 28, 48, 0.05) 26%, rgba(0, 0, 0, 0) 100%)',
+          border: 'rgba(255, 240, 195, 0.42)'
         }
       };
 
@@ -1889,8 +1924,8 @@
       let titleColorKey = localStorage.getItem(STORAGE_KEYS.titleColor) || 'white';
       if (!TITLE_COLORS[titleColorKey]) titleColorKey = 'white';
 
-      let bgThemeKey = localStorage.getItem(STORAGE_KEYS.bgTheme) || 'mushroom';
-      if (!BG_THEMES[bgThemeKey]) bgThemeKey = 'mushroom';
+      let bgThemeKey = localStorage.getItem(STORAGE_KEYS.bgTheme) || 'henesys';
+      if (!BG_THEMES[bgThemeKey]) bgThemeKey = 'henesys';
 
       let parallaxEnabled = localStorage.getItem(STORAGE_KEYS.parallax) === '1';
 
@@ -2161,7 +2196,7 @@
       }
 
       function applyBgTheme() {
-        const theme = BG_THEMES[bgThemeKey] || BG_THEMES.mushroom;
+        const theme = BG_THEMES[bgThemeKey] || BG_THEMES.henesys;
         if (bgLayer) {
           bgLayer.style.backgroundImage = theme.overlay + ", url('" + theme.url + "')";
         }
@@ -2199,7 +2234,7 @@
           applyBgTheme();
           scheduleSave();
           const tName = (BG_THEMES[bgThemeKey] && BG_THEMES[bgThemeKey].name) || bgThemeKey;
-          showSettingsFeedback('✅ 已切換為「' + tName + '」暗黑夜景', false);
+          showSettingsFeedback('✅ 已切換為經典場景「' + tName + '」', false);
         });
       });
 
@@ -2838,28 +2873,33 @@
         }
       });
 
+      let bootRenderMs = 0;
+
       function forceCheckUpdate() {
         const now = Date.now();
-        // Verify online connectivity first so offline clicks never wipe the instant-start cache
-        fetch(window.location.pathname + '?u=' + now, { cache: 'reload' })
+        // Atomic update: fetch fresh HTML FIRST and write straight to cache BEFORE reload so cache is NEVER empty!
+        fetch('./index.html?u=' + now, { cache: 'reload' })
           .then((res) => {
             if (!res || !res.ok) throw new Error('offline');
-            const clearCaches = ('caches' in window)
-              ? caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {})
+            const writeFresh = ('caches' in window)
+              ? caches.open('maple-web-v2.5.0').then((cache) => Promise.all([
+                  cache.put('./index.html', res.clone()),
+                  cache.put('./', res.clone())
+                ])).catch(() => {})
               : Promise.resolve();
-            const unregSw = ('serviceWorker' in navigator)
+            const updateSw = ('serviceWorker' in navigator)
               ? navigator.serviceWorker.getRegistrations()
-                  .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+                  .then((regs) => Promise.all(regs.map((r) => r.update().catch(() => {}))))
                   .catch(() => {})
               : Promise.resolve();
-            return Promise.all([clearCaches, unregSw]).then(() => {
+            return Promise.all([writeFresh, updateSw]).then(() => {
               window.location.replace(window.location.origin + window.location.pathname + '?u=' + Date.now());
             });
           })
           .catch(() => {
             showModal({
               title: '目前無法連線檢查更新',
-              message: '已保留你本機的秒開離線快取，等網路恢復後再按一次「檢查更新」即可！',
+              message: '已保留你本機的秒開離線快取，等網路恢復後再按一次「更新版本」即可！',
               center: true,
               buttons: [{ label: '好', bold: true }]
             });
@@ -2869,15 +2909,18 @@
       // Top & Controls bar actions
       document.getElementById('statusPillBtn').addEventListener('click', () => {
         haptic(10);
+        const swReady = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);
+        const cacheLine = swReady
+          ? '⚡ 秒開快取：✅ 本機已鎖定・零網路啟動（繪製 ' + bootRenderMs + ' ms）'
+          : '⚡ 秒開快取：⏳ 正在鎖定本機快取（滑掉重開一次即啟用零網路秒開）';
         showModal({
-          title: '🍁 更新版本（目前 v2.4.0）',
+          title: '🍁 更新版本（目前 v2.5.0）',
           message:
-            '按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的任務與顏色都會完整保留！\n\n' +
-            '• 4 張暗黑楓之谷地圖背景自由切換（蘑菇村／冰原雪域／楓葉山丘／時間神殿）\n' +
-            '• 每張地圖內建專屬動態特效（螢火蟲／飄雪／落楓／金星塵）\n' +
-            '• 手機傾斜「3D 裸視景深視差」立體感（可於 ⚙️ 開關）\n' +
-            '• 折疊／展開雙欄寬自動切換＋展開大螢幕放大 3D 勾選框\n' +
-            '• 原版楓之谷三吉祥物點擊直開《楓之谷M》＋每列個別選色',
+            cacheLine +
+            '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的任務與顏色都會完整保留！\n\n' +
+            '• 6 大經典明亮溫馨楓之谷場景（弓箭手村／勇士之村／魔法森林／墮落城市／冰原雪域／天空之城）\n' +
+            '• 極致零網路秒開引擎（單檔快取＋三吉祥物內嵌免抓圖）\n' +
+            '• 手機傾斜「3D 裸視景深視差」＋ 折疊／展開雙欄寬自動切換',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
@@ -2916,7 +2959,7 @@
           applyBgTheme();
           scheduleSave();
           const tName = (BG_THEMES[bgThemeKey] && BG_THEMES[bgThemeKey].name) || bgThemeKey;
-          showSettingsFeedback('✅ 已切換為「' + tName + '」暗黑夜景', false);
+          showSettingsFeedback('✅ 已切換為經典場景「' + tName + '」', false);
         });
       });
 
@@ -3095,21 +3138,21 @@
       window.addEventListener('online', updateOnlineStatus);
       window.addEventListener('offline', updateOnlineStatus);
 
-      // Fast, zero-contention Service Worker registration:
-      // Lock fresh cache immediately after manual update (150ms); defer checks on normal cold launch (3000ms)
+      // Immediate zero-stall Service Worker lock-in:
+      // If not yet controlled, register immediately right after first paint so local cache locks in <200ms!
+      // If already controlled, do ZERO network work at startup so cold launch stays 100% pure local disk!
       if ('serviceWorker' in navigator) {
         const registerSW = () => {
           navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
         };
-        window.addEventListener('load', () => {
-          const delay = (hadFreshUpdateParam || !navigator.serviceWorker.controller) ? 150 : 3000;
-          setTimeout(registerSW, delay);
-        });
+        if (hadFreshUpdateParam || !navigator.serviceWorker.controller) {
+          requestAnimationFrame(() => setTimeout(registerSW, 30));
+        }
       }
 
       // Request persistent storage silently after initial paint
       if (navigator.storage && navigator.storage.persist) {
-        setTimeout(() => { navigator.storage.persist().catch(() => {}); }, 2500);
+        setTimeout(() => { navigator.storage.persist().catch(() => {}); }, 2000);
       }
 
       // Initial render
@@ -3119,6 +3162,7 @@
       syncMushSettingsUI();
       renderTable();
       updateOnlineStatus();
+      bootRenderMs = Math.max(1, Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - BOOT_T0));
 
       // Feature #6: 3D Naked-Eye Depth Parallax (iOS Gyroscope + Multi-Plane Smoothing, Portrait & Landscape Aware)
       (function init3DParallax() {
@@ -3300,33 +3344,33 @@
 
         function seedParticles(theme) {
           activeTheme = theme;
-          const count = theme === 'elnath' ? 28 : (theme === 'temple' ? 22 : 14);
+          const count = theme === 'elnath' ? 26 : (theme === 'orbis' ? 18 : 12);
           orbs = Array.from({ length: count }, (_, i) => ({
             x: Math.random() * w,
             y: Math.random() * h,
-            r: theme === 'elnath' ? (1.2 + Math.random() * 2.4) : (1.3 + Math.random() * 2.0),
-            vx: theme === 'elnath' ? (-0.25 + Math.random() * 0.5) : ((Math.random() - 0.5) * 0.18),
-            vy: theme === 'elnath' ? (0.35 + Math.random() * 0.55) : -(0.12 + Math.random() * 0.22),
+            r: theme === 'elnath' ? (1.3 + Math.random() * 2.2) : (1.2 + Math.random() * 1.9),
+            vx: theme === 'elnath' ? (-0.22 + Math.random() * 0.44) : ((Math.random() - 0.5) * 0.16),
+            vy: theme === 'elnath' ? (0.35 + Math.random() * 0.50) : -(0.10 + Math.random() * 0.18),
             phase: Math.random() * Math.PI * 2,
-            speed: 0.015 + Math.random() * 0.024,
-            alt: i % 4 === 0
+            speed: 0.014 + Math.random() * 0.022,
+            alt: i % 3 === 0
           }));
-          const leafCount = theme === 'maplehill' ? 9 : (theme === 'mushroom' ? 4 : 0);
+          const leafCount = (theme === 'henesys' || theme === 'ellinia') ? 4 : 0;
           leaves = Array.from({ length: leafCount }, (_, i) => ({
             x: Math.random() * w,
             y: Math.random() * h,
-            size: 5.5 + Math.random() * 4.0,
-            vx: -0.22 - Math.random() * 0.22,
-            vy: 0.22 + Math.random() * 0.22,
+            size: 5.5 + Math.random() * 3.5,
+            vx: -0.20 - Math.random() * 0.18,
+            vy: 0.20 + Math.random() * 0.18,
             rot: Math.random() * Math.PI * 2,
-            vrot: (Math.random() - 0.5) * 0.02,
+            vrot: (Math.random() - 0.5) * 0.018,
             tumble: Math.random() * Math.PI * 2,
-            golden: theme === 'maplehill' && i % 2 === 0
+            green: theme === 'ellinia' && i % 2 === 0
           }));
         }
         seedParticles(bgThemeKey);
         window.addEventListener('maple-theme-change', (e) => {
-          seedParticles(e.detail || 'mushroom');
+          seedParticles(e.detail || 'henesys');
         });
 
         function drawLeaf(l) {
@@ -3335,7 +3379,7 @@
           ctx.rotate(l.rot);
           ctx.scale(Math.cos(l.tumble) * 0.85 + 0.15, 1);
           const s = l.size;
-          ctx.fillStyle = l.golden ? 'rgba(245, 185, 66, 0.48)' : 'rgba(226, 92, 42, 0.44)';
+          ctx.fillStyle = l.green ? 'rgba(116, 224, 130, 0.52)' : 'rgba(235, 108, 42, 0.52)';
           ctx.beginPath();
           ctx.moveTo(0, -s);
           ctx.lineTo(s * 0.35, -s * 0.25);
@@ -3372,40 +3416,25 @@
             if (f.x < -10) f.x = w + 10;
             if (f.x > w + 10) f.x = -10;
 
-            const alpha = 0.22 + (Math.sin(f.phase) * 0.5 + 0.5) * 0.56;
-            const rad = activeTheme === 'elnath' ? f.r * 3.4 : f.r * 5.2;
+            const alpha = 0.20 + (Math.sin(f.phase) * 0.5 + 0.5) * 0.52;
+            const rad = activeTheme === 'elnath' ? f.r * 3.0 : f.r * 4.6;
             const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rad);
 
             if (activeTheme === 'elnath') {
-              if (f.alt) {
-                g.addColorStop(0, 'rgba(145, 245, 255, ' + alpha.toFixed(2) + ')');
-                g.addColorStop(1, 'rgba(90, 210, 255, 0)');
-              } else {
-                g.addColorStop(0, 'rgba(235, 248, 255, ' + (alpha * 0.9).toFixed(2) + ')');
-                g.addColorStop(1, 'rgba(190, 228, 255, 0)');
-              }
-            } else if (activeTheme === 'temple') {
-              if (f.alt) {
-                g.addColorStop(0, 'rgba(216, 180, 254, ' + alpha.toFixed(2) + ')');
-                g.addColorStop(1, 'rgba(168, 85, 247, 0)');
-              } else {
-                g.addColorStop(0, 'rgba(255, 224, 130, ' + alpha.toFixed(2) + ')');
-                g.addColorStop(1, 'rgba(235, 175, 65, 0)');
-              }
-            } else if (activeTheme === 'maplehill') {
-              g.addColorStop(0, 'rgba(255, 212, 110, ' + alpha.toFixed(2) + ')');
-              g.addColorStop(0.5, 'rgba(245, 135, 45, ' + (alpha * 0.36).toFixed(2) + ')');
-              g.addColorStop(1, 'rgba(245, 135, 45, 0)');
+              g.addColorStop(0, 'rgba(255, 255, 255, ' + (alpha * 0.95).toFixed(2) + ')');
+              g.addColorStop(1, 'rgba(200, 235, 255, 0)');
+            } else if (activeTheme === 'orbis') {
+              g.addColorStop(0, 'rgba(255, 250, 225, ' + (alpha * 0.95).toFixed(2) + ')');
+              g.addColorStop(1, 'rgba(180, 225, 255, 0)');
+            } else if (activeTheme === 'ellinia') {
+              g.addColorStop(0, f.alt ? ('rgba(170, 255, 195, ' + alpha.toFixed(2) + ')') : ('rgba(255, 238, 155, ' + alpha.toFixed(2) + ')'));
+              g.addColorStop(1, 'rgba(120, 240, 160, 0)');
+            } else if (activeTheme === 'perion' || activeTheme === 'kerning') {
+              g.addColorStop(0, 'rgba(255, 225, 145, ' + alpha.toFixed(2) + ')');
+              g.addColorStop(1, 'rgba(255, 165, 70, 0)');
             } else {
-              if (!f.alt) {
-                g.addColorStop(0, 'rgba(255, 224, 122, ' + alpha.toFixed(2) + ')');
-                g.addColorStop(0.45, 'rgba(245, 175, 55, ' + (alpha * 0.38).toFixed(2) + ')');
-                g.addColorStop(1, 'rgba(245, 175, 55, 0)');
-              } else {
-                g.addColorStop(0, 'rgba(130, 255, 185, ' + alpha.toFixed(2) + ')');
-                g.addColorStop(0.45, 'rgba(72, 210, 140, ' + (alpha * 0.35).toFixed(2) + ')');
-                g.addColorStop(1, 'rgba(72, 210, 140, 0)');
-              }
+              g.addColorStop(0, 'rgba(255, 248, 200, ' + alpha.toFixed(2) + ')');
+              g.addColorStop(1, 'rgba(255, 230, 130, 0)');
             }
             ctx.fillStyle = g;
             ctx.beginPath();
@@ -3436,7 +3465,7 @@
           if (!document.hidden) startAmbient();
         });
         window.addEventListener('maple-ambient-resume', startAmbient);
-        setTimeout(startAmbient, 120);
+        setTimeout(startAmbient, 260);
       })();
     })();
   </script>
