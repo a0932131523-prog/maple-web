@@ -2595,6 +2595,28 @@
         selectCellForEditing(newRow.id, 'title');
       }
 
+      function confirmDeleteRow(rowId) {
+        const row = rows.find((r) => r.id === rowId);
+        if (!row) return;
+        haptic(12);
+        const displayName = (row.title || '').trim() || '未命名任務';
+        const noteText = (row.col4 || '').trim();
+        const detail = noteText ? ('（備註：' + noteText + '）\n') : '';
+        showModal({
+          title: '確定要刪除此列任務？',
+          message: '即將刪除「' + displayName + '」\n' + detail + '確定要刪除嗎？',
+          center: true,
+          buttons: [
+            { label: '取消', bold: true },
+            {
+              label: '確定刪除',
+              danger: true,
+              onClick: () => deleteRow(rowId)
+            }
+          ]
+        });
+      }
+
       function deleteRow(rowId) {
         const idx = rows.findIndex((r) => r.id === rowId);
         if (idx < 0) return;
@@ -2779,7 +2801,7 @@
         }
         const delBtn = e.target.closest('[data-del-id]');
         if (delBtn) {
-          deleteRow(delBtn.dataset.delId);
+          confirmDeleteRow(delBtn.dataset.delId);
           return;
         }
         const editBtn = e.target.closest('[data-edit-id]');
@@ -2885,7 +2907,7 @@
           .then((res) => {
             if (!res || !res.ok) throw new Error('offline');
             const writeFresh = ('caches' in window)
-              ? caches.open('maple-web-v2.7.1').then((cache) => Promise.all([
+              ? caches.open('maple-web-v2.7.2').then((cache) => Promise.all([
                   cache.put('./index.html', res.clone()),
                   cache.put('./', res.clone())
                 ])).catch(() => {})
@@ -2917,13 +2939,13 @@
           ? '⚡ 秒開快取：✅ 本機已鎖定・零網路啟動（繪製 ' + bootRenderMs + ' ms）'
           : '⚡ 秒開快取：⏳ 正在鎖定本機快取（滑掉重開一次即啟用零網路秒開）';
         showModal({
-          title: '🍁 更新版本（目前 v2.7.1 七城輪播極速版）',
+          title: '🍁 更新版本（目前 v2.7.2 七城輪播極速版）',
           message:
             cacheLine +
             '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的任務與顏色都會完整保留！\n\n' +
             '• 修正打完「備註可掛」收鍵盤時，表格列高被誤壓扁變矮的問題\n' +
-            '• 7 大經典名城週一～週日過 00:00 自動換圖（含全新🧸玩具城，隨時可手動切換）\n' +
-            '• 任務區黃金比例通透暗底＋零動畫空轉極致輕量',
+            '• 新增每列右側「×」防呆刪除確認視窗（避免誤觸刪除＋仍保留 4 秒復原）\n' +
+            '• 7 大經典名城週一～週日過 00:00 自動換圖（含全新🧸玩具城，隨時可手動切換）',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
