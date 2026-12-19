@@ -21,20 +21,20 @@
   <style>
     :root {
       --bg: #0A0D16;
-      --surface: rgba(13, 16, 24, 0.56);
-      --header-surface: rgba(16, 20, 32, 0.88);
+      --surface: rgba(13, 16, 24, 0.52);
+      --header-surface: rgba(12, 16, 26, 0.42);
       --panel: rgba(20, 24, 36, 0.94);
       --control-bg: rgba(28, 33, 48, 0.85);
       --seg-bg: rgba(34, 40, 58, 0.88);
       --seg-active: #3B445E;
-      --border: rgba(255, 255, 255, 0.09);
-      --subtle-border: rgba(255, 255, 255, 0.11);
-      --text-primary: #EDF0F7;
-      --text-secondary: #A6B0C3;
-      --text-tertiary: #8B95AA;
-      --text-muted: #5F697D;
+      --border: rgba(255, 255, 255, 0.14);
+      --subtle-border: rgba(255, 255, 255, 0.14);
+      --text-primary: #F2F5FA;
+      --text-secondary: #B8C2D6;
+      --text-tertiary: #B4BFD4;
+      --text-muted: #8C97AD;
       --accent-blue: #2A8BF2;
-      --checkbox-border: rgba(170, 185, 212, 0.42);
+      --checkbox-border: rgba(220, 232, 250, 0.62);
       --row-editing: rgba(42, 139, 242, 0.18);
       --cell-editing: rgba(42, 139, 242, 0.22);
       --emerald: #10B981;
@@ -461,35 +461,59 @@
     }
     .theme-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
     }
     .theme-chip {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 7px 6px;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
       border-radius: 8px;
       background: var(--seg-bg);
       border: 1.5px solid transparent;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text-secondary);
-      text-align: center;
       white-space: nowrap;
       transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.1s;
     }
     .theme-chip:active { transform: scale(0.97); }
     .theme-chip.active {
-      background: rgba(45, 53, 76, 0.92);
+      background: rgba(45, 53, 76, 0.94);
       border-color: var(--theme-accent, #F5C542);
       color: #FFFFFF;
+    }
+    .theme-chip .t-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
     }
     .theme-chip .t-ico {
       font-size: 15px;
       line-height: 1;
       flex-shrink: 0;
+    }
+    .theme-chip .t-day {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-tertiary);
+      flex-shrink: 0;
+    }
+    .theme-chip.active .t-day {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+    .theme-chip.today-btn {
+      justify-content: center;
+      color: #A7F3D0;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1.5px solid rgba(16, 185, 129, 0.34);
     }
     .sliders-grid {
       display: grid;
@@ -645,11 +669,11 @@
       overscroll-behavior: contain;
       touch-action: pan-x pan-y;
       scrollbar-width: none;
-      background: linear-gradient(180deg, rgba(14, 18, 28, 0.84) 0%, rgba(11, 15, 24, 0.80) 100%);
+      background: linear-gradient(180deg, rgba(12, 16, 26, 0.56) 0%, rgba(10, 14, 22, 0.48) 100%);
       border: 1px solid var(--card-border-accent);
       box-shadow:
-        0 10px 28px rgba(0, 0, 0, 0.36),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        0 10px 28px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
       border-radius: 13px;
     }
     #app.is-editing #tableScroll {
@@ -682,20 +706,21 @@
       color: var(--text-tertiary);
       font-size: 12px;
       font-weight: 500;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.78);
       flex-shrink: 0;
     }
     .th-title {
       position: sticky;
       left: 0;
       z-index: 25;
-      background: var(--header-surface);
+      background: transparent;
       border-right: 1px solid var(--border);
       width: var(--col-title);
       padding: 0 12px;
       gap: 5px;
     }
     #tableScroll.scrolled-x .th-title {
-      background: rgba(16, 20, 32, 0.96);
+      background: rgba(14, 18, 30, 0.92);
       box-shadow: 4px 0 12px rgba(0, 0, 0, 0.5);
     }
     #tableScroll.scrolled-x .td-title-wrap {
@@ -835,8 +860,9 @@
     }
     .cell-note-text {
       font-size: 15px;
-      font-weight: 400;
-      color: #D4D4D4;
+      font-weight: 500;
+      color: #F0F2F7;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
     }
 
     .td-check {
@@ -889,7 +915,7 @@
       height: 21px;
       border-radius: 5px;
       border: 1.6px solid var(--checkbox-border);
-      background: rgba(15, 19, 30, 0.45);
+      background: rgba(12, 16, 26, 0.52);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1530,28 +1556,42 @@
 
         <div style="display:flex; flex-direction:column; gap:8px;">
           <div class="settings-row">
-            <span class="settings-label" style="color: var(--text-primary);">🗺️ 經典楓之谷溫馨場景（6 選 1）：</span>
+            <span class="settings-label" style="color: var(--text-primary);">🗺️ 經典楓之谷 7 大名城（週一～週日）：</span>
+          </div>
+          <div class="settings-row">
+            <span class="settings-label" style="color: var(--text-secondary);">📅 每日凌晨 12 點自動換風景</span>
+            <label class="ios-switch">
+              <input id="autoDailyThemeToggle" type="checkbox" switch>
+              <span class="track"><span class="thumb"></span></span>
+            </label>
           </div>
           <div class="theme-grid">
             <button type="button" class="theme-chip" data-bg-theme="henesys" style="--theme-accent:#4ADE80;">
-              <span class="t-ico">🍄</span><span>弓箭手村</span>
+              <span class="t-main"><span class="t-ico">🍄</span><span>弓箭手村</span></span><span class="t-day">週一</span>
             </button>
             <button type="button" class="theme-chip" data-bg-theme="perion" style="--theme-accent:#FB923C;">
-              <span class="t-ico">🪨</span><span>勇士之村</span>
+              <span class="t-main"><span class="t-ico">🪨</span><span>勇士之村</span></span><span class="t-day">週二</span>
             </button>
             <button type="button" class="theme-chip" data-bg-theme="ellinia" style="--theme-accent:#34D399;">
-              <span class="t-ico">🌳</span><span>魔法森林</span>
+              <span class="t-main"><span class="t-ico">🌳</span><span>魔法森林</span></span><span class="t-day">週三</span>
             </button>
             <button type="button" class="theme-chip" data-bg-theme="kerning" style="--theme-accent:#F59E0B;">
-              <span class="t-ico">🏙️</span><span>墮落城市</span>
+              <span class="t-main"><span class="t-ico">🏙️</span><span>墮落城市</span></span><span class="t-day">週四</span>
+            </button>
+            <button type="button" class="theme-chip" data-bg-theme="ludibrium" style="--theme-accent:#F472B6;">
+              <span class="t-main"><span class="t-ico">🧸</span><span>玩具城</span></span><span class="t-day">週五</span>
             </button>
             <button type="button" class="theme-chip" data-bg-theme="elnath" style="--theme-accent:#7DD3FC;">
-              <span class="t-ico">❄️</span><span>冰原雪域</span>
+              <span class="t-main"><span class="t-ico">❄️</span><span>冰原雪域</span></span><span class="t-day">週六</span>
             </button>
             <button type="button" class="theme-chip" data-bg-theme="orbis" style="--theme-accent:#93C5FD;">
-              <span class="t-ico">☁️</span><span>天空之城</span>
+              <span class="t-main"><span class="t-ico">☁️</span><span>天空之城</span></span><span class="t-day">週日</span>
+            </button>
+            <button type="button" id="todayThemeBtn" class="theme-chip today-btn">
+              <span class="t-ico">📅</span><span>切回今日</span>
             </button>
           </div>
+          <span class="settings-label" style="font-size:11px; color: var(--text-tertiary);">💡 開啟自動輪播時仍可隨時手動切換，當天維持你的選擇，過 00:00 自動換下一張！</span>
         </div>
 
         <div class="settings-divider"></div>
@@ -1768,61 +1808,74 @@
         compactWidths: 'maple_web_colWidths_compact_v1',
         titleColor: 'maple_web_titleColor_v1',
         bgTheme: 'maple_web_bgTheme_v1',
+        autoDailyTheme: 'maple_web_autoDailyTheme_v1',
+        manualThemeDate: 'maple_web_manualThemeDate_v1',
         mushLink: 'maple_web_mush_link_v1'
       };
+
+      // 0=週日 .. 6=週六 (Mon-Sun 7 Classic MapleStory Towns)
+      const WEEKLY_THEMES = ['orbis', 'henesys', 'perion', 'ellinia', 'kerning', 'ludibrium', 'elnath'];
+      const WEEKDAY_NAMES = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
 
       const BG_THEMES = {
         henesys: {
           name: '弓箭手村',
           bgColor: '#25527E',
           url: './scene-henesys.webp?v=250',
-          overlay: 'linear-gradient(180deg, rgba(12, 24, 42, 0.24) 0%, rgba(12, 24, 42, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
-          border: 'rgba(255, 224, 130, 0.34)'
+          overlay: 'linear-gradient(180deg, rgba(12, 24, 42, 0.22) 0%, rgba(12, 24, 42, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
+          border: 'rgba(255, 224, 130, 0.36)'
         },
         perion: {
           name: '勇士之村',
           bgColor: '#4A2B1C',
           url: './scene-perion.webp?v=250',
-          overlay: 'linear-gradient(180deg, rgba(28, 16, 10, 0.24) 0%, rgba(28, 16, 10, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
-          border: 'rgba(251, 168, 72, 0.36)'
+          overlay: 'linear-gradient(180deg, rgba(28, 16, 10, 0.22) 0%, rgba(28, 16, 10, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
+          border: 'rgba(251, 168, 72, 0.38)'
         },
         ellinia: {
           name: '魔法森林',
           bgColor: '#193B2D',
           url: './scene-ellinia.webp?v=250',
-          overlay: 'linear-gradient(180deg, rgba(8, 24, 18, 0.22) 0%, rgba(8, 24, 18, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
-          border: 'rgba(110, 231, 183, 0.34)'
+          overlay: 'linear-gradient(180deg, rgba(8, 24, 18, 0.20) 0%, rgba(8, 24, 18, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
+          border: 'rgba(110, 231, 183, 0.36)'
         },
         kerning: {
           name: '墮落城市',
           bgColor: '#362330',
           url: './scene-kerning.webp?v=250',
-          overlay: 'linear-gradient(180deg, rgba(22, 16, 26, 0.24) 0%, rgba(22, 16, 26, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
-          border: 'rgba(245, 197, 66, 0.34)'
+          overlay: 'linear-gradient(180deg, rgba(22, 16, 26, 0.22) 0%, rgba(22, 16, 26, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
+          border: 'rgba(245, 197, 66, 0.36)'
+        },
+        ludibrium: {
+          name: '玩具城',
+          bgColor: '#2B5B8F',
+          url: './scene-ludibrium.webp?v=270',
+          overlay: 'linear-gradient(180deg, rgba(16, 30, 52, 0.22) 0%, rgba(16, 30, 52, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
+          border: 'rgba(255, 210, 125, 0.42)'
         },
         elnath: {
           name: '冰原雪域',
           bgColor: '#254769',
           url: './scene-elnath.webp?v=250',
-          overlay: 'linear-gradient(180deg, rgba(10, 24, 44, 0.24) 0%, rgba(10, 24, 44, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
-          border: 'rgba(147, 219, 255, 0.38)'
+          overlay: 'linear-gradient(180deg, rgba(10, 24, 44, 0.22) 0%, rgba(10, 24, 44, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
+          border: 'rgba(147, 219, 255, 0.40)'
         },
         orbis: {
           name: '天空之城',
           bgColor: '#2D5C8E',
           url: './scene-orbis.webp?v=250',
-          overlay: 'linear-gradient(180deg, rgba(16, 28, 48, 0.24) 0%, rgba(16, 28, 48, 0.05) 26%, rgba(0, 0, 0, 0) 100%)',
-          border: 'rgba(255, 240, 195, 0.42)'
+          overlay: 'linear-gradient(180deg, rgba(16, 28, 48, 0.22) 0%, rgba(16, 28, 48, 0.05) 26%, rgba(0, 0, 0, 0) 100%)',
+          border: 'rgba(255, 240, 195, 0.44)'
         }
       };
 
       const TITLE_COLORS = {
-        white:     { hex: '#E8E8E8', shadow: 'none' },
-        gold:      { hex: '#F5C542', shadow: '0 0 10px rgba(245, 197, 66, 0.16)' },
-        champagne: { hex: '#FFE184', shadow: '0 0 10px rgba(255, 225, 132, 0.14)' },
-        mint:      { hex: '#5EEAD4', shadow: 'none' },
-        sky:       { hex: '#7DD3FC', shadow: 'none' },
-        rose:      { hex: '#FDA4AF', shadow: 'none' }
+        white:     { hex: '#F4F6FA', shadow: '0 1px 3px rgba(0, 0, 0, 0.88)' },
+        gold:      { hex: '#F7C948', shadow: '0 1px 3px rgba(0, 0, 0, 0.90), 0 0 10px rgba(245, 197, 66, 0.24)' },
+        champagne: { hex: '#FFE38A', shadow: '0 1px 3px rgba(0, 0, 0, 0.88), 0 0 10px rgba(255, 225, 132, 0.20)' },
+        mint:      { hex: '#64F0DC', shadow: '0 1px 3px rgba(0, 0, 0, 0.88)' },
+        sky:       { hex: '#85D8FF', shadow: '0 1px 3px rgba(0, 0, 0, 0.88)' },
+        rose:      { hex: '#FFAEBA', shadow: '0 1px 3px rgba(0, 0, 0, 0.88)' }
       };
 
       const SPACING_HEIGHT = {
@@ -1882,8 +1935,38 @@
       let titleColorKey = localStorage.getItem(STORAGE_KEYS.titleColor) || 'white';
       if (!TITLE_COLORS[titleColorKey]) titleColorKey = 'white';
 
-      let bgThemeKey = localStorage.getItem(STORAGE_KEYS.bgTheme) || 'henesys';
-      if (!BG_THEMES[bgThemeKey]) bgThemeKey = 'henesys';
+      function getLocalDateKey(d) {
+        const dt = d || new Date();
+        return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+      }
+      function getTodayScheduledTheme(d) {
+        const dt = d || new Date();
+        return WEEKLY_THEMES[dt.getDay()] || 'henesys';
+      }
+
+      let autoDailyTheme = localStorage.getItem(STORAGE_KEYS.autoDailyTheme) !== '0';
+      let manualThemeDate = localStorage.getItem(STORAGE_KEYS.manualThemeDate) || '';
+
+      let bgThemeKey = localStorage.getItem(STORAGE_KEYS.bgTheme) || getTodayScheduledTheme();
+      if (!BG_THEMES[bgThemeKey]) bgThemeKey = getTodayScheduledTheme();
+
+      function resolveDailyBgTheme(persistChange) {
+        if (!autoDailyTheme) return false;
+        const todayKey = getLocalDateKey();
+        if (manualThemeDate === todayKey && BG_THEMES[bgThemeKey]) return false;
+        const scheduled = getTodayScheduledTheme();
+        const changed = (bgThemeKey !== scheduled) || !!manualThemeDate;
+        bgThemeKey = scheduled;
+        manualThemeDate = '';
+        if (changed && persistChange) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.bgTheme, bgThemeKey);
+            localStorage.removeItem(STORAGE_KEYS.manualThemeDate);
+          } catch (e) {}
+        }
+        return changed;
+      }
+      resolveDailyBgTheme(true);
 
       let mushConfig = loadJSON(STORAGE_KEYS.mushLink, null);
       if (!mushConfig || typeof mushConfig !== 'object') {
@@ -1905,6 +1988,8 @@
       const rootEl = document.documentElement;
       const appEl = document.getElementById('app');
       const bgLayer = document.getElementById('bgLayer');
+      const autoDailyThemeToggle = document.getElementById('autoDailyThemeToggle');
+      const todayThemeBtn = document.getElementById('todayThemeBtn');
       const syncDot = document.getElementById('syncDot');
       const rowCountText = document.getElementById('rowCountText');
       const statusDot = document.getElementById('statusDot');
@@ -2030,6 +2115,9 @@
           localStorage.setItem(STORAGE_KEYS.compactWidths, JSON.stringify(compactColWidths));
           localStorage.setItem(STORAGE_KEYS.titleColor, titleColorKey);
           localStorage.setItem(STORAGE_KEYS.bgTheme, bgThemeKey);
+          localStorage.setItem(STORAGE_KEYS.autoDailyTheme, autoDailyTheme ? '1' : '0');
+          if (manualThemeDate) localStorage.setItem(STORAGE_KEYS.manualThemeDate, manualThemeDate);
+          else localStorage.removeItem(STORAGE_KEYS.manualThemeDate);
         } catch (e) {}
         syncDot.classList.remove('saving');
       }
@@ -2789,7 +2877,7 @@
           .then((res) => {
             if (!res || !res.ok) throw new Error('offline');
             const writeFresh = ('caches' in window)
-              ? caches.open('maple-web-v2.6.2').then((cache) => Promise.all([
+              ? caches.open('maple-web-v2.7.0').then((cache) => Promise.all([
                   cache.put('./index.html', res.clone()),
                   cache.put('./', res.clone())
                 ])).catch(() => {})
@@ -2821,13 +2909,13 @@
           ? '⚡ 秒開快取：✅ 本機已鎖定・零網路啟動（繪製 ' + bootRenderMs + ' ms）'
           : '⚡ 秒開快取：⏳ 正在鎖定本機快取（滑掉重開一次即啟用零網路秒開）';
         showModal({
-          title: '🍁 更新版本（目前 v2.6.2 極速精簡版）',
+          title: '🍁 更新版本（目前 v2.7.0 七城輪播極速版）',
           message:
             cacheLine +
             '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的任務與顏色都會完整保留！\n\n' +
-            '• 徹底移除 3D 陀螺儀視差、光點粒子 Canvas 與即時毛玻璃（零動畫空轉、GPU 與記憶體極致精簡）\n' +
-            '• 零阻塞第一幀秒畫表格＋非同步單張背景解碼\n' +
-            '• 頂部吉祥物點了直接開啟《楓之谷M》＋折疊智慧自適應高度',
+            '• 新增第 7 張經典名城「🧸 玩具城」，週一～週日過凌晨 12:00 自動換一張風景（仍可隨時手動切換！）\n' +
+            '• 任務區升級為黃金比例通透暗底（背後風景清晰可賞＋文字加微陰影防反光）\n' +
+            '• 已徹底移除 3D 視差、光點粒子 Canvas 與即時毛玻璃（零動畫空轉極致輕量）',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
@@ -2861,14 +2949,73 @@
         });
       });
 
+      let midnightTimer = null;
+      function checkDailyThemeRollover() {
+        if (resolveDailyBgTheme(true)) {
+          applyBgTheme();
+        }
+      }
+      function scheduleMidnightThemeCheck() {
+        clearTimeout(midnightTimer);
+        if (!autoDailyTheme) return;
+        const now = new Date();
+        const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1, 0);
+        const ms = Math.max(2000, Math.min(nextMidnight.getTime() - now.getTime(), 86405000));
+        midnightTimer = setTimeout(() => {
+          checkDailyThemeRollover();
+          scheduleMidnightThemeCheck();
+        }, ms);
+      }
+
+      if (autoDailyThemeToggle) {
+        autoDailyThemeToggle.checked = autoDailyTheme;
+        autoDailyThemeToggle.addEventListener('change', () => {
+          haptic(10);
+          autoDailyTheme = !!autoDailyThemeToggle.checked;
+          if (autoDailyTheme) {
+            manualThemeDate = '';
+            bgThemeKey = getTodayScheduledTheme();
+            applyBgTheme();
+            scheduleMidnightThemeCheck();
+            const dName = WEEKDAY_NAMES[new Date().getDay()];
+            const tName = (BG_THEMES[bgThemeKey] && BG_THEMES[bgThemeKey].name) || bgThemeKey;
+            showSettingsFeedback('📅 已開啟每日 00:00 自動換圖（' + dName + '：' + tName + '）', false);
+          } else {
+            clearTimeout(midnightTimer);
+            manualThemeDate = '';
+            const tName = (BG_THEMES[bgThemeKey] && BG_THEMES[bgThemeKey].name) || bgThemeKey;
+            showSettingsFeedback('🔒 已固定使用「' + tName + '」（關閉自動輪播）', false);
+          }
+          scheduleSave();
+        });
+      }
+
+      if (todayThemeBtn) {
+        todayThemeBtn.addEventListener('click', () => {
+          haptic(10);
+          autoDailyTheme = true;
+          if (autoDailyThemeToggle) autoDailyThemeToggle.checked = true;
+          manualThemeDate = '';
+          bgThemeKey = getTodayScheduledTheme();
+          applyBgTheme();
+          scheduleMidnightThemeCheck();
+          scheduleSave();
+          const dName = WEEKDAY_NAMES[new Date().getDay()];
+          const tName = (BG_THEMES[bgThemeKey] && BG_THEMES[bgThemeKey].name) || bgThemeKey;
+          showSettingsFeedback('📅 已切回今日（' + dName + '）場景「' + tName + '」', false);
+        });
+      }
+
       document.querySelectorAll('.theme-chip[data-bg-theme]').forEach((chip) => {
         chip.addEventListener('click', () => {
           haptic(10);
           bgThemeKey = chip.dataset.bgTheme;
+          manualThemeDate = autoDailyTheme ? getLocalDateKey() : '';
           applyBgTheme();
           scheduleSave();
           const tName = (BG_THEMES[bgThemeKey] && BG_THEMES[bgThemeKey].name) || bgThemeKey;
-          showSettingsFeedback('✅ 已切換為經典場景「' + tName + '」', false);
+          const suffix = autoDailyTheme ? '（今天維持此張，過 00:00 自動換下一張）' : '';
+          showSettingsFeedback('✅ 已切換為「' + tName + '」' + suffix, false);
         });
       });
 
@@ -3007,14 +3154,19 @@
       });
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
+          checkDailyThemeRollover();
+          scheduleMidnightThemeCheck();
           handleViewportResize(true);
           setTimeout(() => handleViewportResize(true), 180);
         }
       });
       window.addEventListener('pageshow', () => {
+        checkDailyThemeRollover();
+        scheduleMidnightThemeCheck();
         handleViewportResize(true);
         setTimeout(() => handleViewportResize(true), 150);
       });
+      window.addEventListener('focus', checkDailyThemeRollover);
 
       if (window.ResizeObserver) {
         const ro = new ResizeObserver(handleViewportResize);
@@ -3067,6 +3219,7 @@
       requestAnimationFrame(() => {
         applyBgTheme();
         applyLayoutVars(true);
+        scheduleMidnightThemeCheck();
       });
       setTimeout(() => applyLayoutVars(true), 140);
     })();
