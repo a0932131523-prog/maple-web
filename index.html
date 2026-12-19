@@ -1637,7 +1637,7 @@
             </div>
             <div class="slider-box">
               <div class="slider-top">
-                <span>備註可掛</span>
+                <span>備註</span>
                 <span id="valNoteWidth" class="val">160px</span>
               </div>
               <input id="rangeNoteWidth" type="range" min="70" max="280" step="2" value="160">
@@ -1683,7 +1683,7 @@
         <div class="editor-top">
           <div class="col-pills">
             <button id="pillTitle" class="col-pill" onpointerdown="event.preventDefault()">角色</button>
-            <button id="pillNote" class="col-pill" onpointerdown="event.preventDefault()">備註可掛</button>
+            <button id="pillNote" class="col-pill" onpointerdown="event.preventDefault()">備註</button>
           </div>
           <span id="editorRowName" class="editor-row-name"></span>
           <div class="editor-nav">
@@ -1702,7 +1702,7 @@
         </div>
 
         <div class="editor-input-box">
-          <input id="editorInput" type="text" placeholder="輸入備註可掛..." enterkeyhint="done" autocomplete="off" autocorrect="off">
+          <input id="editorInput" type="text" placeholder="輸入備註..." enterkeyhint="done" autocomplete="off" autocorrect="off">
           <button id="clearEditorInputBtn" class="clear-input-btn hidden" onpointerdown="event.preventDefault()" aria-label="清除內容">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.54 12.12-1.42 1.42L12 13.41l-2.12 2.13-1.42-1.42L10.59 12 8.46 9.88l1.42-1.42L12 10.59l2.12-2.13 1.42 1.42L13.41 12l2.13 2.12z"/>
@@ -1754,7 +1754,7 @@
             <div class="v-div"></div>
             <div class="th-cell th-note">
               <span style="opacity:0.75;font-size:13px;">≡</span>
-              <span>備註可掛</span>
+              <span>備註</span>
             </div>
           </div>
 
@@ -2407,7 +2407,7 @@
         navUpBtn.disabled = idx <= 0;
         navDownBtn.disabled = idx < 0 || idx >= list.length - 1;
 
-        editorInput.placeholder = isTitle ? '輸入角色名稱...' : '輸入備註可掛...';
+        editorInput.placeholder = isTitle ? '輸入角色名稱...' : '輸入備註...';
         editorInput.classList.toggle('title-mode', isTitle);
         editorInput.style.color = isTitle ? rowColorPreset.hex : '#FFFFFF';
         editorInput.setAttribute('enterkeyhint', 'done');
@@ -2901,7 +2901,7 @@
           .then((res) => {
             if (!res || !res.ok) throw new Error('offline');
             const writeFresh = ('caches' in window)
-              ? caches.open('maple-web-v2.7.4').then((cache) => Promise.all([
+              ? caches.open('maple-web-v2.7.5').then((cache) => Promise.all([
                   cache.put('./index.html', res.clone()),
                   cache.put('./', res.clone())
                 ])).catch(() => {})
@@ -2933,11 +2933,11 @@
           ? '⚡ 秒開快取：✅ 本機已鎖定・零網路啟動（繪製 ' + bootRenderMs + ' ms）'
           : '⚡ 秒開快取：⏳ 正在鎖定本機快取（滑掉重開一次即啟用零網路秒開）';
         showModal({
-          title: '🍁 更新版本（目前 v2.7.4 七城輪播極速版）',
+          title: '🍁 更新版本（目前 v2.7.5 七城輪播極速版）',
           message:
             cacheLine +
             '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的任務與顏色都會完整保留！\n\n' +
-            '• 表頭欄位名稱精簡為「角色 / 掛 / 副 / 活」\n' +
+            '• 表頭欄位名稱精簡為「角色 / 掛 / 副 / 活 / 備註」\n' +
             '• 打字鍵盤右下角全部統一為藍色「✓ 完成」鍵（按完直接收鍵盤、不再自動跳下一列）\n' +
             '• 每列右側「×」防呆刪除確認視窗＋7 大經典名城過 00:00 自動換圖',
           buttons: [
