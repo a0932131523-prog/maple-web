@@ -2196,9 +2196,11 @@
         const viewportW = Math.max((tableScroll && tableScroll.clientWidth) || (window.innerWidth - (folded ? 26 : 34)), 280);
         const rowCount = rows.length;
         const isSettingsOpen = settingsPanel && !settingsPanel.classList.contains('hidden');
+        const kbOpen = !!(window.visualViewport && window.innerHeight && window.visualViewport.height < window.innerHeight - 100);
+        const appH = (appEl && Math.round(appEl.getBoundingClientRect().height)) || window.innerHeight;
         const sig = [
-          window.innerWidth, window.innerHeight, viewportW, rowCount, rowSpacing,
-          folded ? 1 : 0, isSettingsOpen ? 1 : 0, editingTarget ? 1 : 0,
+          window.innerWidth, window.innerHeight, appH, viewportW, rowCount, rowSpacing,
+          folded ? 1 : 0, isSettingsOpen ? 1 : 0, editingTarget ? 1 : 0, kbOpen ? 1 : 0,
           activeW.title, activeW.col4
         ].join('|');
         if (!force && sig === lastLayoutSig) return;
@@ -2220,17 +2222,17 @@
         rootEl.style.setProperty('--table-total-w', totalTableW + 'px');
 
         // Smart Auto-Fit Vertical Layout: guarantees all rows (1本~12蘋) fit 100% cleanly on ANY folded/unfolded screen height!
+        // Uses ONLY physical layout viewport height (NEVER keyboard-shrunk visualViewport.height!) so typing/closing keyboard NEVER squashes rows!
         const desiredRowH = SPACING_HEIGHT[rowSpacing] || 48;
         let effectiveRowH = desiredRowH;
-        const canAutoFit = !editingTarget && !isSettingsOpen && rowCount > 0 && rowCount <= 12 && appEl && tableViewport;
+        const canAutoFit = !editingTarget && !kbOpen && !isSettingsOpen && rowCount > 0 && rowCount <= 12 && appEl && tableViewport;
 
         if (canAutoFit) {
           const appRect = appEl.getBoundingClientRect();
           const appStyle = window.getComputedStyle(appEl);
           const appPadTop = parseFloat(appStyle.paddingTop) || 0;
           const appPadBot = parseFloat(appStyle.paddingBottom) || 0;
-          const vvH = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || appRect.height);
-          const winH = Math.min(window.innerHeight || appRect.height, vvH);
+          const winH = window.innerHeight || appRect.height;
           const innerAppH = Math.max(220, Math.min(appRect.height, winH) - appPadTop - appPadBot);
 
           // Hysteresis-free tight-mode check based solely on invariant innerAppH
@@ -2250,7 +2252,7 @@
           const fitRowH = Math.floor(availRowsH / rowCount);
           effectiveRowH = Math.max(28, Math.min(desiredRowH, fitRowH));
           appEl.classList.toggle('is-ultra-tight-h', needUltraTightH || effectiveRowH <= 37);
-        } else if (appEl && !editingTarget) {
+        } else if (appEl && !editingTarget && !kbOpen) {
           appEl.classList.remove('is-tight-h', 'is-ultra-tight-h');
         }
 
@@ -2512,7 +2514,7 @@
 
         setTimeout(() => {
           window.scrollTo(0, 0);
-          applyLayoutVars();
+          applyLayoutVars(true);
           const nextOpts = { behavior: 'smooth' };
           if (tableScroll.scrollLeft > 0) nextOpts.left = 0;
           if (getFilteredRows().length <= 10 && tableScroll.scrollTop > 0) nextOpts.top = 0;
@@ -2520,6 +2522,12 @@
             tableScroll.scrollTo(nextOpts);
           }
         }, 80);
+        setTimeout(() => {
+          if (!editingTarget) {
+            window.scrollTo(0, 0);
+            applyLayoutVars(true);
+          }
+        }, 360);
       }
 
       function jumpEditingRow(step) {
@@ -2877,7 +2885,7 @@
           .then((res) => {
             if (!res || !res.ok) throw new Error('offline');
             const writeFresh = ('caches' in window)
-              ? caches.open('maple-web-v2.7.0').then((cache) => Promise.all([
+              ? caches.open('maple-web-v2.7.1').then((cache) => Promise.all([
                   cache.put('./index.html', res.clone()),
                   cache.put('./', res.clone())
                 ])).catch(() => {})
@@ -2909,13 +2917,13 @@
           ? '⚡ 秒開快取：✅ 本機已鎖定・零網路啟動（繪製 ' + bootRenderMs + ' ms）'
           : '⚡ 秒開快取：⏳ 正在鎖定本機快取（滑掉重開一次即啟用零網路秒開）';
         showModal({
-          title: '🍁 更新版本（目前 v2.7.0 七城輪播極速版）',
+          title: '🍁 更新版本（目前 v2.7.1 七城輪播極速版）',
           message:
             cacheLine +
             '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的任務與顏色都會完整保留！\n\n' +
-            '• 新增第 7 張經典名城「🧸 玩具城」，週一～週日過凌晨 12:00 自動換一張風景（仍可隨時手動切換！）\n' +
-            '• 任務區升級為黃金比例通透暗底（背後風景清晰可賞＋文字加微陰影防反光）\n' +
-            '• 已徹底移除 3D 視差、光點粒子 Canvas 與即時毛玻璃（零動畫空轉極致輕量）',
+            '• 修正打完「備註可掛」收鍵盤時，表格列高被誤壓扁變矮的問題\n' +
+            '• 7 大經典名城週一～週日過 00:00 自動換圖（含全新🧸玩具城，隨時可手動切換）\n' +
+            '• 任務區黃金比例通透暗底＋零動畫空轉極致輕量',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
