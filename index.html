@@ -1998,7 +1998,21 @@
       let saveTimer = null;
       let undoTimer = null;
       let feedbackTimer = null;
+      let blurTimer = null;
+      let dismissTimer1 = null;
+      let dismissTimer2 = null;
+      let focusScrollTimer1 = null;
+      let focusScrollTimer2 = null;
       let isComposing = false;
+
+      function clearEditingTimers() {
+        clearTimeout(blurTimer);
+        clearTimeout(dismissTimer1);
+        clearTimeout(dismissTimer2);
+        clearTimeout(focusScrollTimer1);
+        clearTimeout(focusScrollTimer2);
+        blurTimer = dismissTimer1 = dismissTimer2 = focusScrollTimer1 = focusScrollTimer2 = null;
+      }
 
       // DOM refs
       const rootEl = document.documentElement;
@@ -2326,7 +2340,7 @@
         if (list.length === 0) {
           tableRowsEl.innerHTML =
             '<div class="empty-search">' +
-            '<span>尚未建立任何任務，點右上角 + 新增</span>' +
+            '<span>尚未建立任何角色，點右上角 ⚙️ 新增</span>' +
             '</div>';
           updateHeaderClearLabels();
           return;
@@ -2357,7 +2371,7 @@
           html +=
             '<button class="cell-tap-btn' + (isEditingTitle ? ' cell-active' : '') + '" data-edit-id="' + r.id + '" data-edit-field="title">' +
             '<span id="cell-title-' + r.id + '" class="cell-text cell-title-text' + (hasTitle ? '' : ' placeholder') + '" style="--row-title-color:' + rowColorPreset.hex + ';--row-title-shadow:' + rowColorPreset.shadow + ';">' +
-            escapeHtml(hasTitle ? r.title : '未命名任務') +
+            escapeHtml(hasTitle ? r.title : '未命名角色') +
             '</span></button></div>';
 
           // Columns 2, 3, 4: Direct-tap transparent <input type="checkbox" switch> overlay for real iOS 18/26/27 Taptic Engine haptics!
@@ -2499,6 +2513,8 @@
       }
 
       function selectCellForEditing(rowId, field) {
+        clearEditingTimers();
+        isComposing = false;
         if (!settingsPanel.classList.contains('hidden')) {
           settingsPanel.classList.add('hidden');
           settingsToggleBtn.classList.remove('active');
@@ -2519,45 +2535,67 @@
         syncHorizontalForEditingField();
 
         requestAnimationFrame(() => {
-          ensureEditingRowVisible();
+          if (editingTarget) ensureEditingRowVisible();
         });
-        setTimeout(() => {
-          ensureEditingRowVisible();
+        focusScrollTimer1 = setTimeout(() => {
+          if (editingTarget) ensureEditingRowVisible();
         }, 140);
-        setTimeout(() => {
-          ensureEditingRowVisible();
+        focusScrollTimer2 = setTimeout(() => {
+          if (editingTarget) ensureEditingRowVisible();
         }, 320);
       }
 
       function dismissEditing() {
         if (!editingTarget) return;
+        clearEditingTimers();
+        isComposing = false;
         editingTarget = null;
+        if (saveTimer) persistNow();
         editorInput.blur();
         editorBar.classList.add('hidden');
         appEl.classList.remove('is-editing');
         bottomSpacer.style.height = '0px';
         syncCellHighlight();
 
-        setTimeout(() => {
+        // Immediately clear horizontal offset & frozen-column shadow so return animation is 100% crisp
+        if (tableScroll) {
+          if (tableScroll.scrollLeft > 0) tableScroll.scrollLeft = 0;
+          tableScroll.classList.remove('scrolled-x');
+          if (getFilteredRows().length <= 12 && tableScroll.scrollTop > 0) {
+            tableScroll.scrollTop = 0;
+          }
+        }
+
+        dismissTimer1 = setTimeout(() => {
+          if (editingTarget) return;
           window.scrollTo(0, 0);
           applyLayoutVars(true);
-          const nextOpts = { behavior: 'smooth' };
-          if (tableScroll.scrollLeft > 0) nextOpts.left = 0;
-          if (getFilteredRows().length <= 10 && tableScroll.scrollTop > 0) nextOpts.top = 0;
-          if (nextOpts.left !== undefined || nextOpts.top !== undefined) {
-            tableScroll.scrollTo(nextOpts);
+          if (tableScroll) {
+            if (tableScroll.scrollLeft > 0) tableScroll.scrollLeft = 0;
+            tableScroll.classList.remove('scrolled-x');
+            if (getFilteredRows().length <= 12 && tableScroll.scrollTop > 0) {
+              tableScroll.scrollTop = 0;
+            }
           }
-        }, 80);
-        setTimeout(() => {
-          if (!editingTarget) {
-            window.scrollTo(0, 0);
-            applyLayoutVars(true);
+        }, 100);
+        dismissTimer2 = setTimeout(() => {
+          if (editingTarget) return;
+          window.scrollTo(0, 0);
+          applyLayoutVars(true);
+          if (tableScroll) {
+            if (tableScroll.scrollLeft > 0) tableScroll.scrollLeft = 0;
+            tableScroll.classList.remove('scrolled-x');
+            if (getFilteredRows().length <= 12 && tableScroll.scrollTop > 0) {
+              tableScroll.scrollTop = 0;
+            }
           }
-        }, 360);
+        }, 380);
       }
 
       function jumpEditingRow(step) {
         if (!editingTarget) return;
+        clearTimeout(blurTimer);
+        isComposing = false;
         const list = getFilteredRows();
         const idx = list.findIndex((r) => r.id === editingTarget.id);
         const nextIdx = idx + step;
@@ -2759,8 +2797,10 @@
           rows: rows,
           spacing: rowSpacing,
           colWidths: colWidths,
+          compactColWidths: compactColWidths,
           titleColor: titleColorKey,
-          bgTheme: bgThemeKey
+          bgTheme: bgThemeKey,
+          autoDailyTheme: autoDailyTheme
         }, null, 2);
       }
 
@@ -2768,6 +2808,7 @@
         try {
           const payload = JSON.parse(rawText);
           if (!payload || !Array.isArray(payload.rows) || payload.rows.length === 0) return false;
+          if (editingTarget) dismissEditing();
           rows = payload.rows.map((r) => ({
             id: typeof r.id === 'string' && r.id ? r.id : makeUUID(),
             title: typeof r.title === 'string' ? r.title : '',
@@ -2783,21 +2824,34 @@
           if (payload.titleColor && TITLE_COLORS[payload.titleColor]) {
             titleColorKey = payload.titleColor;
           }
+          if (typeof payload.autoDailyTheme === 'boolean') {
+            autoDailyTheme = payload.autoDailyTheme;
+            if (autoDailyThemeToggle) autoDailyThemeToggle.checked = autoDailyTheme;
+          }
           if (payload.bgTheme && BG_THEMES[payload.bgTheme]) {
             bgThemeKey = payload.bgTheme;
           }
           if (payload.colWidths && typeof payload.colWidths === 'object') {
             colWidths = {
               title: Number(payload.colWidths.title) || 160,
-              col1: Number(payload.colWidths.col1) || 60,
-              col2: Number(payload.colWidths.col2) || 60,
-              col3: Number(payload.colWidths.col3) || 60,
+              col1: Number(payload.colWidths.col1) || 64,
+              col2: Number(payload.colWidths.col2) || 64,
+              col3: Number(payload.colWidths.col3) || 64,
               col4: Number(payload.colWidths.col4) || 160
+            };
+          }
+          if (payload.compactColWidths && typeof payload.compactColWidths === 'object') {
+            compactColWidths = {
+              title: Number(payload.compactColWidths.title) || 102,
+              col1: Number(payload.compactColWidths.col1) || 44,
+              col2: Number(payload.compactColWidths.col2) || 44,
+              col3: Number(payload.compactColWidths.col3) || 44,
+              col4: Number(payload.compactColWidths.col4) || 94
             };
           }
           lastColumnBackup = { col1: null, col2: null, col3: null };
           persistNow();
-          applyLayoutVars();
+          applyLayoutVars(true);
           applyTitleColor();
           applyBgTheme();
           renderTable();
@@ -2914,9 +2968,18 @@
         el.addEventListener('change', () => handleClearColumn(el.dataset.clearCol));
       });
 
+      // Safe backdrop tap = Cancel (never triggers destructive confirm)
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) {
+          modalBackdrop.classList.add('hidden');
+        }
+      });
+
       // Notion Editor Bar events
       pillTitle.addEventListener('click', () => {
         if (!editingTarget) return;
+        clearTimeout(blurTimer);
+        isComposing = false;
         editingTarget = { id: editingTarget.id, field: 'title' };
         updateEditorUI();
         syncHorizontalForEditingField();
@@ -2925,6 +2988,8 @@
 
       pillNote.addEventListener('click', () => {
         if (!editingTarget) return;
+        clearTimeout(blurTimer);
+        isComposing = false;
         editingTarget = { id: editingTarget.id, field: 'col4' };
         updateEditorUI();
         syncHorizontalForEditingField();
@@ -2940,6 +3005,8 @@
 
       clearEditorInputBtn.addEventListener('click', () => {
         if (!editingTarget) return;
+        clearTimeout(blurTimer);
+        isComposing = false;
         haptic(10);
         editorInput.value = '';
         handleEditorInputChange('');
@@ -2959,10 +3026,10 @@
           const span = document.getElementById('cell-title-' + row.id);
           if (span) {
             const hasVal = val.length > 0;
-            span.textContent = hasVal ? val : '未命名任務';
+            span.textContent = hasVal ? val : '未命名角色';
             span.classList.toggle('placeholder', !hasVal);
           }
-          editorRowName.textContent = val.trim() || editorRowName.textContent;
+          editorRowName.textContent = val.trim() || '未命名角色';
         } else {
           const span = document.getElementById('cell-col4-' + row.id);
           if (span) {
@@ -3000,7 +3067,7 @@
           .then((res) => {
             if (!res || !res.ok) throw new Error('offline');
             const writeFresh = ('caches' in window)
-              ? caches.open('maple-web-v2.8.0').then((cache) => Promise.all([
+              ? caches.open('maple-web-v2.8.1').then((cache) => Promise.all([
                   cache.put('./index.html', res.clone()),
                   cache.put('./', res.clone())
                 ])).catch(() => {})
@@ -3032,13 +3099,13 @@
           ? '⚡ 秒開快取：✅ 本機已鎖定・零網路啟動（繪製 ' + bootRenderMs + ' ms）'
           : '⚡ 秒開快取：⏳ 正在鎖定本機快取（滑掉重開一次即啟用零網路秒開）';
         showModal({
-          title: '🍁 更新版本（目前 v2.8.0 怪物冒險＋備註一鍵清除版）',
+          title: '🍁 更新版本（目前 v2.8.1 穩定精修版）',
           message:
             cacheLine +
             '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的角色與顏色都會完整保留！\n\n' +
-            '• 7 大經典名城全面加入「專屬原住民怪物＋冒險者熱鬧戰鬥」（純靜態圖、零效能負擔、跟原本一樣秒開！）\n' +
-            '• 每列備註右側新增「⌫ 單列清除備註」鈕（有字才顯示＋防呆確認＋4 秒復原！）\n' +
-            '• 刪整列角色收進 ⚙️「🔧 管理角色列（排序與刪除）」，平常徹底杜絕誤刪角色',
+            '• 全面精修輸入與收鍵盤跳轉（消除快速切格亂捲、殘留陰影、注音卡鍵與切回遊戲漏存檔風險）\n' +
+            '• 7 大經典名城原住民怪物＋冒險者熱鬧戰鬥（純靜態零負擔、每日 00:00 自動換圖）\n' +
+            '• 每列備註「⌫ 單列一鍵清除（含防呆確認＋4 秒復原）」＋ 刪列收進 ⚙️ 安全管理',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
@@ -3158,6 +3225,7 @@
         editorColorStrip.querySelectorAll('.row-color-dot').forEach((dot) => {
           dot.addEventListener('click', () => {
             if (!editingTarget) return;
+            clearTimeout(blurTimer);
             const row = rows.find((r) => r.id === editingTarget.id);
             if (!row) return;
             haptic(10);
@@ -3246,7 +3314,8 @@
       undoDeleteBtn.addEventListener('click', undoDelete);
 
       editorInput.addEventListener('blur', () => {
-        setTimeout(() => {
+        clearTimeout(blurTimer);
+        blurTimer = setTimeout(() => {
           if (editingTarget && document.activeElement !== editorInput) {
             dismissEditing();
           }
@@ -3276,12 +3345,17 @@
         setTimeout(() => handleViewportResize(true), 500);
       });
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) {
+        if (document.hidden) {
+          if (saveTimer) persistNow();
+        } else {
           checkDailyThemeRollover();
           scheduleMidnightThemeCheck();
           handleViewportResize(true);
           setTimeout(() => handleViewportResize(true), 180);
         }
+      });
+      window.addEventListener('pagehide', () => {
+        if (saveTimer) persistNow();
       });
       window.addEventListener('pageshow', () => {
         checkDailyThemeRollover();

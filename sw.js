@@ -1,7 +1,7 @@
-// Ultra-Fast Zero-Network-At-Launch Service Worker (v2.8.0)
+// Ultra-Fast Zero-Network-At-Launch Service Worker (v2.8.1)
 // Core install caches ONLY 1 tiny HTML document (<120ms install guaranteed, never interrupted by iOS!).
 // Scenes & icons are lazy-cached on first view in a persistent media cache that survives code updates.
-const CORE_CACHE = 'maple-web-v2.8.0';
+const CORE_CACHE = 'maple-web-v2.8.1';
 const MEDIA_CACHE = 'maple-web-scenes-v280';
 let coreCacheP = null;
 let mediaCacheP = null;
