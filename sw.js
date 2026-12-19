@@ -1,8 +1,12 @@
-// Ultra-Fast Zero-Network-At-Launch Service Worker (v2.5.1)
+// Ultra-Fast Zero-Network-At-Launch Service Worker (v2.6.0)
 // Core install caches ONLY 1 tiny HTML document (<120ms install guaranteed, never interrupted by iOS!).
 // Scenes & icons are lazy-cached on first view in a persistent media cache that survives code updates.
-const CORE_CACHE = 'maple-web-v2.5.1';
+const CORE_CACHE = 'maple-web-v2.6.0';
 const MEDIA_CACHE = 'maple-web-scenes-v250';
+let coreCacheP = null;
+let mediaCacheP = null;
+function getCoreCache() { return coreCacheP || (coreCacheP = caches.open(CORE_CACHE)); }
+function getMediaCache() { return mediaCacheP || (mediaCacheP = caches.open(MEDIA_CACHE)); }
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -76,9 +80,9 @@ self.addEventListener('fetch', (event) => {
       return;
     }
 
-    // PURE LOCAL INSTANT LAUNCH: <5ms disk read, ZERO background network wakeups!
+    // PURE LOCAL INSTANT LAUNCH: <5ms disk read, cached handle, ZERO background network wakeups!
     event.respondWith(
-      caches.open(CORE_CACHE).then((cache) =>
+      getCoreCache().then((cache) =>
         cache.match('./index.html').then((cached) => {
           if (cached) return cached;
           return fetchWithTimeout(new Request('./index.html', { cache: 'no-cache' }), 6000)
@@ -98,7 +102,7 @@ self.addEventListener('fetch', (event) => {
 
   // Lazy Cache-First for classic town WebP scenes, icons & manifest (instant after first view)
   event.respondWith(
-    caches.open(MEDIA_CACHE).then((cache) =>
+    getMediaCache().then((cache) =>
       cache.match(event.request, { ignoreSearch: true }).then((cached) => {
         if (cached) return cached;
         return fetchWithTimeout(event.request, 8000).then((response) => {

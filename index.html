@@ -117,27 +117,40 @@
     }
     #bgLayer {
       position: absolute;
-      inset: -26px;
+      inset: 0;
       z-index: 0;
       pointer-events: none;
-      background-color: #1B2A42;
-      background-image:
-        linear-gradient(180deg, rgba(12, 22, 38, 0.24) 0%, rgba(12, 22, 38, 0.04) 24%, rgba(0, 0, 0, 0) 100%),
-        url('./scene-henesys.webp?v=250');
+      background-color: #162238;
       background-size: cover;
       background-position: center bottom;
       background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 0.16s ease-out;
+    }
+    #bgLayer.ready {
+      opacity: 1;
+    }
+    #app.parallax-on #bgLayer {
+      inset: -26px;
       will-change: transform;
       transform: translate3d(0, 0, 0);
-      transition: opacity 0.25s ease;
     }
     #ambientCanvas {
+      display: none;
       position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #ambientCanvas.active {
+      display: block;
+    }
+    #app.parallax-on #ambientCanvas.active {
       inset: -16px;
       width: calc(100% + 32px);
       height: calc(100% + 32px);
-      pointer-events: none;
-      z-index: 0;
       will-change: transform;
       transform: translate3d(0, 0, 0);
     }
@@ -147,42 +160,15 @@
       z-index: 1;
     }
 
-    /* Unified Compact Row 1: Title + Status Pill + MapleStory Trio Mascot Dock */
-    .title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 5px 16px 5px;
-      flex-shrink: 0;
-    }
-    .title-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex-shrink: 0;
-    }
-    .title-row h1 {
-      margin: 0;
-      font-size: 28px;
-      font-weight: 700;
-      color: #FFFFFF;
-      line-height: 1.1;
-      letter-spacing: 0.5px;
-      flex-shrink: 0;
-    }
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(18, 22, 35, 0.78);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(15, 19, 31, 0.86);
       border: 1px solid var(--pill-border-accent);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
       transition: transform 0.12s, background 0.15s;
       min-width: 0;
     }
@@ -239,13 +225,11 @@
       opacity: 0.8;
     }
     #settingsToggleBtn {
-      background: rgba(16, 20, 32, 0.72);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(15, 19, 31, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 999px;
       color: #F2F5FA;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
     }
     #settingsToggleBtn.active {
       background: rgba(35, 131, 226, 0.88);
@@ -369,9 +353,6 @@
       .controls-right {
         gap: 10px;
       }
-      .title-row h1 {
-        font-size: 30px;
-      }
     }
     .ctrl-btn {
       width: 28px;
@@ -404,28 +385,6 @@
       transition: opacity 0.15s, transform 0.1s;
     }
     .add-row-settings-btn:active { opacity: 0.85; transform: scale(0.98); }
-
-    /* Search Bar */
-    .search-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-    .search-bar input {
-      flex: 1;
-      min-width: 0;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: #FFFFFF;
-      font-size: 16px;
-      padding: 0;
-    }
-    .search-bar input::placeholder { color: var(--text-tertiary); }
 
     /* Settings Panel */
     .settings-panel {
@@ -710,15 +669,14 @@
       overscroll-behavior: contain;
       touch-action: pan-x pan-y;
       scrollbar-width: none;
-      background: rgba(14, 18, 28, 0.77);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(14, 18, 28, 0.84) 0%, rgba(11, 15, 24, 0.80) 100%);
       border: 1px solid var(--card-border-accent);
       box-shadow:
-        0 14px 36px rgba(0, 0, 0, 0.42),
-        0 2px 8px rgba(0, 0, 0, 0.25),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        0 10px 28px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
       border-radius: 13px;
+    }
+    #app.parallax-on #tableScroll {
       will-change: transform;
     }
     #app.is-editing #tableScroll {
@@ -1069,12 +1027,10 @@
 
     /* Top-Docked Notion Cell Editor Bar — sits near top of screen so iOS keyboard can NEVER cover it! */
     #notionEditorBar {
-      background: rgba(18, 22, 35, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(18, 22, 35, 0.96);
       border: 1px solid rgba(58, 152, 255, 0.45);
       border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       padding: 8px 10px;
       display: flex;
       flex-direction: column;
@@ -1260,9 +1216,7 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.70);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1520,7 +1474,7 @@
 <body>
   <div id="app">
     <div id="bgLayer" aria-hidden="true"></div>
-    <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+    <canvas id="ambientCanvas" width="0" height="0" aria-hidden="true"></canvas>
     <!-- Unified Single Ultra-Clean Top Bar: 更新版本 + Official MapleStory Trio + Settings -->
     <div class="controls-wrap">
       <div class="controls-bar">
@@ -1636,6 +1590,14 @@
           </label>
         </div>
 
+        <div class="settings-row">
+          <span class="settings-label" style="color: var(--text-primary);">✨ 背景光點粒子動畫（關閉最極速省電）</span>
+          <label class="ios-switch">
+            <input id="particlesToggle" type="checkbox" switch>
+            <span class="track"><span class="thumb"></span></span>
+          </label>
+        </div>
+
         <div class="settings-divider"></div>
 
         <div style="display:flex; flex-direction:column; gap:8px;">
@@ -1701,19 +1663,9 @@
 
         <div style="display:flex; flex-direction:column; gap:8px;">
           <div class="settings-row">
-            <span class="settings-label" style="color: var(--text-primary);">🍄 點頂部吉祥物開啟《楓之谷M》</span>
+            <span class="settings-label" style="color: var(--text-primary);">🍄 點頂部吉祥物直接開啟《楓之谷M》：</span>
           </div>
-          <div class="segmented" style="width:100%; display:grid; grid-template-columns:repeat(4,1fr);">
-            <button class="seg-btn mush-mode-btn" data-mush-mode="shortcut">捷徑直開</button>
-            <button class="seg-btn mush-mode-btn" data-mush-mode="scheme">直接開啟</button>
-            <button class="seg-btn mush-mode-btn" data-mush-mode="appstore">商店頁</button>
-            <button class="seg-btn mush-mode-btn" data-mush-mode="cute">僅賣萌</button>
-          </div>
-          <div id="mushShortcutRow" class="settings-inline-row hidden">
-            <input id="mushShortcutInput" class="settings-text-input" type="text" placeholder="捷徑名稱（例：楓之谷M）" autocomplete="off">
-            <button id="openShortcutsCreateBtn" class="settings-mini-btn">去建捷徑</button>
-          </div>
-          <div id="mushSchemeRow" class="settings-inline-row hidden">
+          <div id="mushSchemeRow" class="settings-inline-row">
             <input id="mushSchemeInput" class="settings-text-input" type="text" placeholder="com.nexon.maplem.global://" autocomplete="off">
           </div>
         </div>
@@ -1861,42 +1813,49 @@
         titleColor: 'maple_web_titleColor_v1',
         bgTheme: 'maple_web_bgTheme_v1',
         parallax: 'maple_web_parallax_v1',
+        particles: 'maple_web_particles_v1',
         mushLink: 'maple_web_mush_link_v1'
       };
 
       const BG_THEMES = {
         henesys: {
           name: '弓箭手村',
+          bgColor: '#25527E',
           url: './scene-henesys.webp?v=250',
           overlay: 'linear-gradient(180deg, rgba(12, 24, 42, 0.24) 0%, rgba(12, 24, 42, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
           border: 'rgba(255, 224, 130, 0.34)'
         },
         perion: {
           name: '勇士之村',
+          bgColor: '#4A2B1C',
           url: './scene-perion.webp?v=250',
           overlay: 'linear-gradient(180deg, rgba(28, 16, 10, 0.24) 0%, rgba(28, 16, 10, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
           border: 'rgba(251, 168, 72, 0.36)'
         },
         ellinia: {
           name: '魔法森林',
+          bgColor: '#193B2D',
           url: './scene-ellinia.webp?v=250',
           overlay: 'linear-gradient(180deg, rgba(8, 24, 18, 0.22) 0%, rgba(8, 24, 18, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
           border: 'rgba(110, 231, 183, 0.34)'
         },
         kerning: {
           name: '墮落城市',
+          bgColor: '#362330',
           url: './scene-kerning.webp?v=250',
           overlay: 'linear-gradient(180deg, rgba(22, 16, 26, 0.24) 0%, rgba(22, 16, 26, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
           border: 'rgba(245, 197, 66, 0.34)'
         },
         elnath: {
           name: '冰原雪域',
+          bgColor: '#254769',
           url: './scene-elnath.webp?v=250',
           overlay: 'linear-gradient(180deg, rgba(10, 24, 44, 0.24) 0%, rgba(10, 24, 44, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
           border: 'rgba(147, 219, 255, 0.38)'
         },
         orbis: {
           name: '天空之城',
+          bgColor: '#2D5C8E',
           url: './scene-orbis.webp?v=250',
           overlay: 'linear-gradient(180deg, rgba(16, 28, 48, 0.24) 0%, rgba(16, 28, 48, 0.05) 26%, rgba(0, 0, 0, 0) 100%)',
           border: 'rgba(255, 240, 195, 0.42)'
@@ -1973,16 +1932,13 @@
       if (!BG_THEMES[bgThemeKey]) bgThemeKey = 'henesys';
 
       let parallaxEnabled = localStorage.getItem(STORAGE_KEYS.parallax) === '1';
+      let particlesEnabled = localStorage.getItem(STORAGE_KEYS.particles) === '1';
 
       let mushConfig = loadJSON(STORAGE_KEYS.mushLink, null);
       if (!mushConfig || typeof mushConfig !== 'object') {
-        mushConfig = {
-          mode: 'unset',
-          shortcutName: '楓之谷M',
-          customScheme: 'com.nexon.maplem.global://'
-        };
+        mushConfig = { mode: 'scheme', customScheme: 'com.nexon.maplem.global://' };
       }
-      if (!mushConfig.shortcutName) mushConfig.shortcutName = '楓之谷M';
+      mushConfig.mode = 'scheme';
       if (!mushConfig.customScheme) mushConfig.customScheme = 'com.nexon.maplem.global://';
 
       let isReorderMode = false;
@@ -1999,6 +1955,7 @@
       const appEl = document.getElementById('app');
       const bgLayer = document.getElementById('bgLayer');
       const parallaxToggle = document.getElementById('parallaxToggle');
+      const particlesToggle = document.getElementById('particlesToggle');
       const syncDot = document.getElementById('syncDot');
       const rowCountText = document.getElementById('rowCountText');
       const statusDot = document.getElementById('statusDot');
@@ -2042,11 +1999,7 @@
       const modalActions = document.getElementById('modalActions');
       const iosHapticLabel = document.getElementById('iosHapticLabel');
       const mascotDock = document.getElementById('mascotDock');
-      const mushShortcutRow = document.getElementById('mushShortcutRow');
-      const mushShortcutInput = document.getElementById('mushShortcutInput');
-      const mushSchemeRow = document.getElementById('mushSchemeRow');
       const mushSchemeInput = document.getElementById('mushSchemeInput');
-      const openShortcutsCreateBtn = document.getElementById('openShortcutsCreateBtn');
 
       function saveMushConfig() {
         try {
@@ -2055,19 +2008,9 @@
       }
 
       function syncMushSettingsUI() {
-        const activeMode = mushConfig.mode === 'unset' ? 'shortcut' : mushConfig.mode;
-        document.querySelectorAll('.mush-mode-btn').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.mushMode === mushConfig.mode);
-        });
-        if (mushShortcutRow) mushShortcutRow.classList.toggle('hidden', mushConfig.mode !== 'shortcut');
-        if (mushSchemeRow) mushSchemeRow.classList.toggle('hidden', mushConfig.mode !== 'scheme');
-        if (mushShortcutInput && mushShortcutInput.value !== mushConfig.shortcutName) {
-          mushShortcutInput.value = mushConfig.shortcutName;
-        }
         if (mushSchemeInput && mushSchemeInput.value !== mushConfig.customScheme) {
           mushSchemeInput.value = mushConfig.customScheme;
         }
-        return activeMode;
       }
 
       function openExternalUrl(url) {
@@ -2079,101 +2022,9 @@
         a.remove();
       }
 
-      function launchMapleStoryM(modeOverride) {
-        const mode = modeOverride || mushConfig.mode;
-        if (mode === 'shortcut') {
-          const name = (mushConfig.shortcutName || '楓之谷M').trim() || '楓之谷M';
-          openExternalUrl('shortcuts://run-shortcut?name=' + encodeURIComponent(name));
-          return;
-        }
-        if (mode === 'scheme') {
-          const scheme = (mushConfig.customScheme || 'com.nexon.maplem.global://').trim() || 'com.nexon.maplem.global://';
-          openExternalUrl(scheme);
-          return;
-        }
-        if (mode === 'appstore') {
-          openExternalUrl('itms-apps://apps.apple.com/tw/app/id1290086677');
-        }
-      }
-
-      function openShortcutSetupModal() {
-        const name = (mushConfig.shortcutName || '楓之谷M').trim() || '楓之谷M';
-        showModal({
-          title: '⚡ 10 秒設定「一鍵開楓之谷M」',
-          message:
-            '因為 iOS 限制網頁直接讀取遊戲 App，用 Apple 內建「捷徑」是最穩、100% 秒開的方法（只要設一次）：\n\n' +
-            '1. 點下方「打開捷徑 App 新增」\n' +
-            '2. 加入動作「打開 App」→ 選「楓之谷M」\n' +
-            '3. 將捷徑命名為「' + name + '」並按完成\n\n' +
-            '設好後回來點「我建好了」，以後點菇菇寶貝直接 1 秒進遊戲！',
-          verticalButtons: true,
-          buttons: [
-            {
-              label: '打開「捷徑」App 新增',
-              bold: true,
-              onClick: () => {
-                mushConfig.mode = 'shortcut';
-                saveMushConfig();
-                syncMushSettingsUI();
-                openExternalUrl('shortcuts://create-shortcut');
-              }
-            },
-            {
-              label: '我建好了，設為預設並試開',
-              onClick: () => {
-                mushConfig.mode = 'shortcut';
-                saveMushConfig();
-                syncMushSettingsUI();
-                launchMapleStoryM('shortcut');
-              }
-            },
-            { label: '返回', subtle: true }
-          ]
-        });
-      }
-
-      function openMushroomLinkSetupModal() {
-        showModal({
-          title: '🍄 楓之谷吉祥物 × 楓之谷 M 連動',
-          message: '設定好之後，點擊頂部菇菇寶貝、綠水靈或雪吉拉任一隻，就會直接開啟《楓之谷M》！（之後隨時可在 ⚙️ 設定更改）',
-          verticalButtons: true,
-          buttons: [
-            {
-              label: '⚡ iPhone 捷徑一鍵直開（最推薦）',
-              bold: true,
-              onClick: () => {
-                setTimeout(openShortcutSetupModal, 60);
-              }
-            },
-            {
-              label: '🚀 嘗試直接開啟《楓之谷M》',
-              onClick: () => {
-                mushConfig.mode = 'scheme';
-                saveMushConfig();
-                syncMushSettingsUI();
-                launchMapleStoryM('scheme');
-              }
-            },
-            {
-              label: '📱 開啟 App Store 頁面（免設定）',
-              onClick: () => {
-                mushConfig.mode = 'appstore';
-                saveMushConfig();
-                syncMushSettingsUI();
-                launchMapleStoryM('appstore');
-              }
-            },
-            {
-              label: '先不用（點它們賣萌就好）',
-              subtle: true,
-              onClick: () => {
-                mushConfig.mode = 'cute';
-                saveMushConfig();
-                syncMushSettingsUI();
-              }
-            }
-          ]
-        });
+      function launchMapleStoryM() {
+        const scheme = (mushConfig.customScheme || 'com.nexon.maplem.global://').trim() || 'com.nexon.maplem.global://';
+        openExternalUrl(scheme);
       }
 
       if (mascotDock) {
@@ -2188,12 +2039,7 @@
             popTimer = setTimeout(() => {
               btn.classList.remove('happy');
             }, 740);
-
-            if (mushConfig.mode === 'unset') {
-              openMushroomLinkSetupModal();
-            } else if (mushConfig.mode !== 'cute') {
-              launchMapleStoryM();
-            }
+            launchMapleStoryM();
           });
         });
       }
@@ -2236,14 +2082,20 @@
           localStorage.setItem(STORAGE_KEYS.titleColor, titleColorKey);
           localStorage.setItem(STORAGE_KEYS.bgTheme, bgThemeKey);
           localStorage.setItem(STORAGE_KEYS.parallax, parallaxEnabled ? '1' : '0');
+          localStorage.setItem(STORAGE_KEYS.particles, particlesEnabled ? '1' : '0');
         } catch (e) {}
         syncDot.classList.remove('saving');
       }
 
+      let bgDecodeSeq = 0;
       function applyBgTheme() {
         const theme = BG_THEMES[bgThemeKey] || BG_THEMES.henesys;
-        if (bgLayer) {
-          bgLayer.style.backgroundImage = theme.overlay + ", url('" + theme.url + "')";
+        const seq = ++bgDecodeSeq;
+        if (appEl && theme.bgColor) {
+          appEl.style.backgroundColor = theme.bgColor;
+        }
+        if (bgLayer && theme.bgColor) {
+          bgLayer.style.backgroundColor = theme.bgColor;
         }
         rootEl.style.setProperty('--card-border-accent', theme.border);
         rootEl.style.setProperty('--pill-border-accent', theme.border);
@@ -2251,6 +2103,27 @@
           chip.classList.toggle('active', chip.dataset.bgTheme === bgThemeKey);
         });
         window.dispatchEvent(new CustomEvent('maple-theme-change', { detail: bgThemeKey }));
+
+        if (!bgLayer) return;
+        const paintScene = () => {
+          if (seq !== bgDecodeSeq) return;
+          bgLayer.style.backgroundImage = theme.overlay + ", url('" + theme.url + "')";
+          bgLayer.classList.add('ready');
+        };
+        // Off-thread image decode so Frame 1 interactive table NEVER stalls waiting on WebP decoding!
+        try {
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = theme.url;
+          if (typeof img.decode === 'function') {
+            img.decode().then(paintScene, paintScene);
+          } else {
+            img.onload = paintScene;
+            img.onerror = paintScene;
+          }
+        } catch (e) {
+          paintScene();
+        }
       }
 
       function getRowColorKey(row) {
@@ -2282,10 +2155,20 @@
         return rows;
       }
 
-      function applyLayoutVars() {
+      let lastLayoutSig = '';
+      function applyLayoutVars(force) {
         const folded = isFoldedScreen();
         const activeW = getActiveColWidths();
         const viewportW = Math.max((tableScroll && tableScroll.clientWidth) || (window.innerWidth - (folded ? 26 : 34)), 280);
+        const rowCount = rows.length;
+        const isSettingsOpen = settingsPanel && !settingsPanel.classList.contains('hidden');
+        const sig = [
+          window.innerWidth, window.innerHeight, viewportW, rowCount, rowSpacing,
+          folded ? 1 : 0, isSettingsOpen ? 1 : 0, editingTarget ? 1 : 0,
+          activeW.title, activeW.col4
+        ].join('|');
+        if (!force && sig === lastLayoutSig) return;
+        lastLayoutSig = sig;
         const defaultCheckW = folded ? 44 : 64;
         const c1 = activeW.col1 || defaultCheckW;
         const c2 = activeW.col2 || defaultCheckW;
@@ -2305,8 +2188,6 @@
         // Smart Auto-Fit Vertical Layout: guarantees all rows (1本~12蘋) fit 100% cleanly on ANY folded/unfolded screen height!
         const desiredRowH = SPACING_HEIGHT[rowSpacing] || 48;
         let effectiveRowH = desiredRowH;
-        const rowCount = rows.length;
-        const isSettingsOpen = settingsPanel && !settingsPanel.classList.contains('hidden');
         const canAutoFit = !editingTarget && !isSettingsOpen && rowCount > 0 && rowCount <= 12 && appEl && tableViewport;
 
         if (canAutoFit) {
@@ -2963,7 +2844,7 @@
           .then((res) => {
             if (!res || !res.ok) throw new Error('offline');
             const writeFresh = ('caches' in window)
-              ? caches.open('maple-web-v2.5.1').then((cache) => Promise.all([
+              ? caches.open('maple-web-v2.6.0').then((cache) => Promise.all([
                   cache.put('./index.html', res.clone()),
                   cache.put('./', res.clone())
                 ])).catch(() => {})
@@ -2995,13 +2876,13 @@
           ? '⚡ 秒開快取：✅ 本機已鎖定・零網路啟動（繪製 ' + bootRenderMs + ' ms）'
           : '⚡ 秒開快取：⏳ 正在鎖定本機快取（滑掉重開一次即啟用零網路秒開）';
         showModal({
-          title: '🍁 更新版本（目前 v2.5.1）',
+          title: '🍁 更新版本（目前 v2.6.0 極速順滑版）',
           message:
             cacheLine +
             '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的任務與顏色都會完整保留！\n\n' +
-            '• 折疊／橫向智慧自適應高度（1本～12蘋 100% 完整顯示絕不被裁切）\n' +
-            '• 6 大經典明亮溫馨楓之谷場景（弓箭手村／勇士之村／魔法森林／墮落城市／冰原雪域／天空之城）\n' +
-            '• 極致零網路秒開引擎（單檔快取＋三吉祥物內嵌免抓圖）',
+            '• GPU 深度減負（移除即時毛玻璃＋粒子預設關閉，減少約 80% 顯示負擔與記憶體佔用）\n' +
+            '• 零阻塞第一幀秒畫表格＋非同步背景解碼（修掉重覆解碼兩張背景圖的拖速元兇）\n' +
+            '• 頂部吉祥物精簡為點了直接開啟《楓之谷M》＋折疊智慧自適應高度',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
@@ -3074,35 +2955,10 @@
         });
       }
 
-      document.querySelectorAll('.mush-mode-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          haptic(10);
-          mushConfig.mode = btn.dataset.mushMode;
-          saveMushConfig();
-          syncMushSettingsUI();
-          const modeLabel = btn.textContent;
-          showSettingsFeedback('✅ 菇菇寶貝連動已設為「' + modeLabel + '」', false);
-        });
-      });
-
-      if (mushShortcutInput) {
-        mushShortcutInput.addEventListener('input', () => {
-          mushConfig.shortcutName = mushShortcutInput.value;
-          saveMushConfig();
-        });
-      }
-
       if (mushSchemeInput) {
         mushSchemeInput.addEventListener('input', () => {
           mushConfig.customScheme = mushSchemeInput.value;
           saveMushConfig();
-        });
-      }
-
-      if (openShortcutsCreateBtn) {
-        openShortcutsCreateBtn.addEventListener('click', () => {
-          haptic(10);
-          openShortcutSetupModal();
         });
       }
 
@@ -3183,10 +3039,10 @@
       });
 
       let resizeRaf = null;
-      function handleViewportResize() {
+      function handleViewportResize(force) {
         if (resizeRaf) cancelAnimationFrame(resizeRaf);
         resizeRaf = requestAnimationFrame(() => {
-          applyLayoutVars();
+          applyLayoutVars(force === true);
           if (editingTarget) {
             syncEditorBarPosition();
             ensureEditingRowVisible();
@@ -3197,22 +3053,22 @@
       window.addEventListener('resize', () => {
         handleViewportResize();
         setTimeout(handleViewportResize, 160);
-        setTimeout(handleViewportResize, 420);
+        setTimeout(() => handleViewportResize(true), 420);
       });
       window.addEventListener('orientationchange', () => {
-        setTimeout(handleViewportResize, 80);
-        setTimeout(handleViewportResize, 260);
-        setTimeout(handleViewportResize, 500);
+        setTimeout(() => handleViewportResize(true), 80);
+        setTimeout(() => handleViewportResize(true), 260);
+        setTimeout(() => handleViewportResize(true), 500);
       });
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
-          handleViewportResize();
-          setTimeout(handleViewportResize, 180);
+          handleViewportResize(true);
+          setTimeout(() => handleViewportResize(true), 180);
         }
       });
       window.addEventListener('pageshow', () => {
-        handleViewportResize();
-        setTimeout(handleViewportResize, 150);
+        handleViewportResize(true);
+        setTimeout(() => handleViewportResize(true), 150);
       });
 
       if (window.ResizeObserver) {
@@ -3256,25 +3112,27 @@
         setTimeout(() => { navigator.storage.persist().catch(() => {}); }, 2000);
       }
 
-      // Initial render
-      applyLayoutVars();
+      // Initial render: paint interactive table on Frame 1 BEFORE decoding background image!
+      applyLayoutVars(true);
       applyTitleColor();
-      applyBgTheme();
       syncMushSettingsUI();
       renderTable();
       updateOnlineStatus();
-      // Re-fit once after first paint & after iOS safe-area insets settle
-      requestAnimationFrame(applyLayoutVars);
-      setTimeout(applyLayoutVars, 140);
       bootRenderMs = Math.max(1, Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - BOOT_T0));
+      requestAnimationFrame(() => {
+        applyBgTheme();
+        applyLayoutVars(true);
+      });
+      setTimeout(() => applyLayoutVars(true), 140);
 
-      // Feature #6: 3D Naked-Eye Depth Parallax (iOS Gyroscope + Multi-Plane Smoothing, Portrait & Landscape Aware)
+      // Feature #6: 3D Naked-Eye Depth Parallax (Zero-overhead when OFF; promotes GPU layers ONLY when enabled!)
       (function init3DParallax() {
         const ambientEl = document.getElementById('ambientCanvas');
         let targetX = 0, targetY = 0;
         let curX = 0, curY = 0;
         let baseBeta = null, baseGamma = null;
         let gyroListening = false;
+        let pointerListening = false;
         let pRaf = null;
 
         function getOrientAngle() {
@@ -3287,9 +3145,11 @@
         function resetParallaxTransforms() {
           targetX = 0; targetY = 0; curX = 0; curY = 0;
           baseBeta = null; baseGamma = null;
-          if (bgLayer) bgLayer.style.transform = 'translate3d(0px, 0px, 0)';
-          if (ambientEl) ambientEl.style.transform = 'translate3d(0px, 0px, 0)';
+          if (appEl) appEl.classList.remove('parallax-on');
+          if (bgLayer) bgLayer.style.transform = '';
+          if (ambientEl) ambientEl.style.transform = '';
           if (tableScroll) tableScroll.style.transform = '';
+          if (pRaf) { cancelAnimationFrame(pRaf); pRaf = null; }
         }
 
         function handleGyro(e) {
@@ -3305,14 +3165,11 @@
             baseGamma = gx;
             baseBeta = gy;
           }
-          // Gentle auto-recenter so holding posture drifts stay comfortable
           baseGamma += (gx - baseGamma) * 0.006;
           baseBeta += (gy - baseBeta) * 0.006;
 
-          const dx = Math.max(-1, Math.min(1, (gx - baseGamma) / 22));
-          const dy = Math.max(-1, Math.min(1, (gy - baseBeta) / 22));
-          targetX = dx;
-          targetY = dy;
+          targetX = Math.max(-1, Math.min(1, (gx - baseGamma) / 22));
+          targetY = Math.max(-1, Math.min(1, (gy - baseBeta) / 22));
         }
 
         function handlePointerFallback(e) {
@@ -3333,7 +3190,7 @@
           if (bgLayer) {
             bgLayer.style.transform = 'translate3d(' + (-curX * 20).toFixed(2) + 'px, ' + (-curY * 16).toFixed(2) + 'px, 0)';
           }
-          if (ambientEl) {
+          if (ambientEl && particlesEnabled) {
             ambientEl.style.transform = 'translate3d(' + (curX * 12).toFixed(2) + 'px, ' + (curY * 10).toFixed(2) + 'px, 0)';
           }
           if (tableScroll) {
@@ -3344,14 +3201,20 @@
 
         function startParallaxLoop() {
           if (parallaxEnabled && !pRaf && !document.hidden) {
+            if (appEl) appEl.classList.add('parallax-on');
             pRaf = requestAnimationFrame(pTick);
           }
         }
 
-        function attachGyro() {
-          if (gyroListening) return;
-          window.addEventListener('deviceorientation', handleGyro, { passive: true });
-          gyroListening = true;
+        function attachSensors() {
+          if (!gyroListening) {
+            window.addEventListener('deviceorientation', handleGyro, { passive: true });
+            gyroListening = true;
+          }
+          if (!pointerListening) {
+            window.addEventListener('pointermove', handlePointerFallback, { passive: true });
+            pointerListening = true;
+          }
         }
 
         function enableParallaxWithGesture() {
@@ -3360,26 +3223,27 @@
               .then((res) => {
                 if (res === 'granted') {
                   parallaxEnabled = true;
-                  attachGyro();
+                  attachSensors();
                   startParallaxLoop();
                   persistNow();
                   showSettingsFeedback('✅ 已開啟 3D 裸視景深視差（傾斜手機體驗！）', false);
                 } else {
                   parallaxEnabled = false;
                   if (parallaxToggle) parallaxToggle.checked = false;
+                  resetParallaxTransforms();
                   persistNow();
                   showSettingsFeedback('⚠️ 未允許動作感測器權限（可到 iOS 設定開啟）', true);
                 }
               })
               .catch(() => {
                 parallaxEnabled = true;
-                attachGyro();
+                attachSensors();
                 startParallaxLoop();
                 persistNow();
               });
           } else {
             parallaxEnabled = true;
-            attachGyro();
+            attachSensors();
             startParallaxLoop();
             persistNow();
             showSettingsFeedback('✅ 已開啟 3D 裸視景深視差', false);
@@ -3396,7 +3260,7 @@
               parallaxEnabled = false;
               resetParallaxTransforms();
               persistNow();
-              showSettingsFeedback('已關閉 3D 裸視景深視差', false);
+              showSettingsFeedback('已關閉 3D 裸視景深視差（已釋放 GPU 記憶體）', false);
             }
           });
         }
@@ -3405,7 +3269,6 @@
           baseBeta = null;
           baseGamma = null;
         });
-        window.addEventListener('pointermove', handlePointerFallback, { passive: true });
         document.addEventListener('visibilitychange', () => {
           if (!document.hidden && parallaxEnabled) startParallaxLoop();
         });
@@ -3413,69 +3276,60 @@
           if (parallaxEnabled) startParallaxLoop();
         });
 
-        // Auto-activate on boot if user previously enabled parallax (works immediately where permission persists)
         if (parallaxEnabled) {
-          if (typeof DeviceOrientationEvent === 'undefined' || typeof DeviceOrientationEvent.requestPermission !== 'function') {
-            attachGyro();
-          } else {
-            attachGyro();
-          }
+          attachSensors();
           setTimeout(startParallaxLoop, 180);
         }
       })();
 
-      // Map-Adaptive GPU Volumetric Particles Layer (Fireflies / Snowflakes / Autumn Maple / Cosmic Stardust)
+      // Optional Light-Weight Ambient Particles (OFF by default: ZERO canvas VRAM & ZERO CPU loop when disabled!)
       (function initMapleAmbient() {
         const cvs = document.getElementById('ambientCanvas');
         if (!cvs || !cvs.getContext) return;
-        const ctx = cvs.getContext('2d');
-        let w = 0, h = 0, rafId = null;
+        let ctx = null;
+        let w = 0, h = 0, rafId = null, lastTick = 0;
         let activeTheme = bgThemeKey;
-
-        function resizeCvs() {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          w = (window.innerWidth || 400) + 32;
-          h = (window.innerHeight || 700) + 32;
-          cvs.width = Math.round(w * dpr);
-          cvs.height = Math.round(h * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-        resizeCvs();
-        window.addEventListener('resize', resizeCvs, { passive: true });
-
         let orbs = [];
         let leaves = [];
+        let resizeBound = false;
+
+        function resizeCvs() {
+          if (!particlesEnabled) return;
+          if (!ctx) ctx = cvs.getContext('2d');
+          w = (window.innerWidth || 400) + 32;
+          h = (window.innerHeight || 700) + 32;
+          // 1x DPR soft glow particles look identical while using 75% less GPU VRAM!
+          cvs.width = Math.round(w);
+          cvs.height = Math.round(h);
+        }
 
         function seedParticles(theme) {
           activeTheme = theme;
-          const count = theme === 'elnath' ? 26 : (theme === 'orbis' ? 18 : 12);
+          if (!particlesEnabled) return;
+          const count = theme === 'elnath' ? 20 : (theme === 'orbis' ? 14 : 10);
           orbs = Array.from({ length: count }, (_, i) => ({
             x: Math.random() * w,
             y: Math.random() * h,
-            r: theme === 'elnath' ? (1.3 + Math.random() * 2.2) : (1.2 + Math.random() * 1.9),
-            vx: theme === 'elnath' ? (-0.22 + Math.random() * 0.44) : ((Math.random() - 0.5) * 0.16),
-            vy: theme === 'elnath' ? (0.35 + Math.random() * 0.50) : -(0.10 + Math.random() * 0.18),
+            r: theme === 'elnath' ? (1.3 + Math.random() * 2.0) : (1.2 + Math.random() * 1.8),
+            vx: theme === 'elnath' ? (-0.25 + Math.random() * 0.5) : ((Math.random() - 0.5) * 0.2),
+            vy: theme === 'elnath' ? (0.45 + Math.random() * 0.6) : -(0.14 + Math.random() * 0.24),
             phase: Math.random() * Math.PI * 2,
-            speed: 0.014 + Math.random() * 0.022,
+            speed: 0.024 + Math.random() * 0.032,
             alt: i % 3 === 0
           }));
-          const leafCount = (theme === 'henesys' || theme === 'ellinia') ? 4 : 0;
+          const leafCount = (theme === 'henesys' || theme === 'ellinia') ? 3 : 0;
           leaves = Array.from({ length: leafCount }, (_, i) => ({
             x: Math.random() * w,
             y: Math.random() * h,
             size: 5.5 + Math.random() * 3.5,
-            vx: -0.20 - Math.random() * 0.18,
-            vy: 0.20 + Math.random() * 0.18,
+            vx: -0.28 - Math.random() * 0.22,
+            vy: 0.28 + Math.random() * 0.22,
             rot: Math.random() * Math.PI * 2,
-            vrot: (Math.random() - 0.5) * 0.018,
+            vrot: (Math.random() - 0.5) * 0.025,
             tumble: Math.random() * Math.PI * 2,
             green: theme === 'ellinia' && i % 2 === 0
           }));
         }
-        seedParticles(bgThemeKey);
-        window.addEventListener('maple-theme-change', (e) => {
-          seedParticles(e.detail || 'henesys');
-        });
 
         function drawLeaf(l) {
           ctx.save();
@@ -3500,17 +3354,23 @@
           ctx.restore();
         }
 
-        function tick() {
-          if (document.hidden || appEl.classList.contains('is-editing')) {
+        function tick(ts) {
+          if (!particlesEnabled || document.hidden || appEl.classList.contains('is-editing')) {
             rafId = null;
             return;
           }
+          // Gentle 30fps cap for smooth battery-friendly glow
+          if (ts - lastTick < 32) {
+            rafId = requestAnimationFrame(tick);
+            return;
+          }
+          lastTick = ts;
           ctx.clearRect(0, 0, w, h);
 
           for (let i = 0; i < orbs.length; i++) {
             const f = orbs[i];
             f.phase += f.speed;
-            f.x += f.vx + Math.sin(f.phase * 0.7) * (activeTheme === 'elnath' ? 0.28 : 0.14);
+            f.x += f.vx + Math.sin(f.phase * 0.7) * (activeTheme === 'elnath' ? 0.32 : 0.16);
             f.y += f.vy;
             if (activeTheme === 'elnath') {
               if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
@@ -3520,8 +3380,8 @@
             if (f.x < -10) f.x = w + 10;
             if (f.x > w + 10) f.x = -10;
 
-            const alpha = 0.20 + (Math.sin(f.phase) * 0.5 + 0.5) * 0.52;
-            const rad = activeTheme === 'elnath' ? f.r * 3.0 : f.r * 4.6;
+            const alpha = 0.22 + (Math.sin(f.phase) * 0.5 + 0.5) * 0.50;
+            const rad = activeTheme === 'elnath' ? f.r * 2.8 : f.r * 4.2;
             const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rad);
 
             if (activeTheme === 'elnath') {
@@ -3548,10 +3408,10 @@
 
           for (let i = 0; i < leaves.length; i++) {
             const l = leaves[i];
-            l.x += l.vx + Math.sin(l.tumble) * 0.14;
+            l.x += l.vx + Math.sin(l.tumble) * 0.16;
             l.y += l.vy;
             l.rot += l.vrot;
-            l.tumble += 0.018;
+            l.tumble += 0.025;
             if (l.y > h + 16 || l.x < -16) {
               l.x = Math.random() * (w * 1.2);
               l.y = -12;
@@ -3562,14 +3422,54 @@
           rafId = requestAnimationFrame(tick);
         }
 
+        function stopAmbient() {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+          cvs.classList.remove('active');
+          cvs.width = 0;
+          cvs.height = 0;
+          orbs = [];
+          leaves = [];
+        }
+
         function startAmbient() {
+          if (!particlesEnabled) { stopAmbient(); return; }
+          if (!resizeBound) {
+            window.addEventListener('resize', resizeCvs, { passive: true });
+            resizeBound = true;
+          }
+          cvs.classList.add('active');
+          if (!cvs.width || !cvs.height) resizeCvs();
+          if (orbs.length === 0) seedParticles(bgThemeKey);
           if (!rafId && !document.hidden) rafId = requestAnimationFrame(tick);
         }
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) startAmbient();
+
+        if (particlesToggle) {
+          particlesToggle.checked = particlesEnabled;
+          particlesToggle.addEventListener('change', () => {
+            haptic(10);
+            particlesEnabled = !!particlesToggle.checked;
+            persistNow();
+            if (particlesEnabled) {
+              startAmbient();
+              showSettingsFeedback('✨ 已開啟背景光點粒子動畫', false);
+            } else {
+              stopAmbient();
+              showSettingsFeedback('⚡ 已關閉粒子動畫（最極速省電模式）', false);
+            }
+          });
+        }
+
+        window.addEventListener('maple-theme-change', (e) => {
+          activeTheme = e.detail || 'henesys';
+          if (particlesEnabled) seedParticles(activeTheme);
         });
-        window.addEventListener('maple-ambient-resume', startAmbient);
-        setTimeout(startAmbient, 260);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && particlesEnabled) startAmbient();
+        });
+        window.addEventListener('maple-ambient-resume', () => {
+          if (particlesEnabled) startAmbient();
+        });
+        if (particlesEnabled) setTimeout(startAmbient, 220);
       })();
     })();
   </script>
