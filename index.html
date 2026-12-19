@@ -983,8 +983,9 @@
       .cell-note-text {
         font-size: 13.5px;
       }
-      .del-btn {
-        width: 24px;
+      .del-btn,
+      .clear-note-btn {
+        width: 28px;
       }
     }
 
@@ -994,18 +995,33 @@
       display: flex;
       align-items: stretch;
     }
-    .del-btn {
-      width: 30px;
+    .clear-note-btn {
+      width: 32px;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-muted);
-      transition: color 0.12s, background 0.12s;
+      color: rgba(255, 208, 128, 0.85);
+      transition: color 0.12s, background 0.12s, transform 0.1s;
+    }
+    .clear-note-btn:active {
+      color: #FFD782;
+      background: rgba(255, 208, 128, 0.16);
+      transform: scale(0.9);
+    }
+    .del-btn {
+      width: 32px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FB7185;
+      transition: color 0.12s, background 0.12s, transform 0.1s;
     }
     .del-btn:active {
-      color: var(--rose);
-      background: #262626;
+      color: #FDA4AF;
+      background: rgba(244, 63, 94, 0.18);
+      transform: scale(0.9);
     }
 
     .empty-search {
@@ -1648,7 +1664,7 @@
         <div class="settings-divider"></div>
 
         <div class="settings-row">
-          <span class="settings-label" style="color: var(--text-primary);">↕ 調整任務順序（顯示上下移動鈕）</span>
+          <span class="settings-label" style="color: var(--text-primary);">🔧 管理角色列（排序與刪除）</span>
           <label class="ios-switch">
             <input id="reorderToggle" type="checkbox" switch>
             <span class="track"><span class="thumb"></span></span>
@@ -1821,49 +1837,49 @@
         henesys: {
           name: '弓箭手村',
           bgColor: '#25527E',
-          url: './scene-henesys.webp?v=250',
+          url: './scene-henesys.webp?v=280',
           overlay: 'linear-gradient(180deg, rgba(12, 24, 42, 0.22) 0%, rgba(12, 24, 42, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
           border: 'rgba(255, 224, 130, 0.36)'
         },
         perion: {
           name: '勇士之村',
           bgColor: '#4A2B1C',
-          url: './scene-perion.webp?v=250',
+          url: './scene-perion.webp?v=280',
           overlay: 'linear-gradient(180deg, rgba(28, 16, 10, 0.22) 0%, rgba(28, 16, 10, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
           border: 'rgba(251, 168, 72, 0.38)'
         },
         ellinia: {
           name: '魔法森林',
           bgColor: '#193B2D',
-          url: './scene-ellinia.webp?v=250',
+          url: './scene-ellinia.webp?v=280',
           overlay: 'linear-gradient(180deg, rgba(8, 24, 18, 0.20) 0%, rgba(8, 24, 18, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
           border: 'rgba(110, 231, 183, 0.36)'
         },
         kerning: {
           name: '墮落城市',
           bgColor: '#362330',
-          url: './scene-kerning.webp?v=250',
+          url: './scene-kerning.webp?v=280',
           overlay: 'linear-gradient(180deg, rgba(22, 16, 26, 0.22) 0%, rgba(22, 16, 26, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
           border: 'rgba(245, 197, 66, 0.36)'
         },
         ludibrium: {
           name: '玩具城',
           bgColor: '#2B5B8F',
-          url: './scene-ludibrium.webp?v=270',
+          url: './scene-ludibrium.webp?v=280',
           overlay: 'linear-gradient(180deg, rgba(16, 30, 52, 0.22) 0%, rgba(16, 30, 52, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
           border: 'rgba(255, 210, 125, 0.42)'
         },
         elnath: {
           name: '冰原雪域',
           bgColor: '#254769',
-          url: './scene-elnath.webp?v=250',
+          url: './scene-elnath.webp?v=280',
           overlay: 'linear-gradient(180deg, rgba(10, 24, 44, 0.22) 0%, rgba(10, 24, 44, 0.04) 24%, rgba(0, 0, 0, 0) 100%)',
           border: 'rgba(147, 219, 255, 0.40)'
         },
         orbis: {
           name: '天空之城',
           bgColor: '#2D5C8E',
-          url: './scene-orbis.webp?v=250',
+          url: './scene-orbis.webp?v=280',
           overlay: 'linear-gradient(180deg, rgba(16, 28, 48, 0.22) 0%, rgba(16, 28, 48, 0.05) 26%, rgba(0, 0, 0, 0) 100%)',
           border: 'rgba(255, 240, 195, 0.44)'
         }
@@ -2353,16 +2369,26 @@
               '</div><div class="v-div"></div>';
           });
 
-          // Column 5: Note + Delete
+          // Column 5: Note + Per-Row Clear Note (normal mode, shown only when note has text) OR Red Delete Row (manage mode)
+          const hasNoteText = !!(r.col4 && r.col4.trim().length > 0);
           html +=
             '<div class="td-note-wrap">' +
             '<button class="cell-tap-btn' + (isEditingNote ? ' cell-active' : '') + '" data-edit-id="' + r.id + '" data-edit-field="col4">' +
             '<span id="cell-col4-' + r.id + '" class="cell-text cell-note-text">' +
             (r.col4 ? escapeHtml(r.col4) : '&nbsp;') +
-            '</span></button>' +
-            '<button class="del-btn" data-del-id="' + r.id + '" aria-label="刪除任務">' +
-            '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
-            '</button></div>';
+            '</span></button>';
+          if (isReorderMode) {
+            html +=
+              '<button class="del-btn" data-del-id="' + r.id + '" aria-label="刪除此列角色">' +
+              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' +
+              '</button>';
+          } else {
+            html +=
+              '<button id="clear-note-btn-' + r.id + '" class="clear-note-btn' + (hasNoteText ? '' : ' hidden') + '" data-clear-note-id="' + r.id + '" aria-label="清除此列備註">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>' +
+              '</button>';
+          }
+          html += '</div>';
 
           html += '</div>';
         }
@@ -2595,15 +2621,71 @@
         selectCellForEditing(newRow.id, 'title');
       }
 
+      function showUndoToast(text) {
+        undoToastText.textContent = text;
+        undoToast.classList.remove('hidden');
+        clearTimeout(undoTimer);
+        undoTimer = setTimeout(() => {
+          undoToast.classList.add('hidden');
+          recentlyDeleted = null;
+        }, 4000);
+      }
+
+      function confirmClearNote(rowId) {
+        const row = rows.find((r) => r.id === rowId);
+        if (!row || !(row.col4 || '').trim()) return;
+        if (editingTarget) dismissEditing();
+        haptic(12);
+        const displayName = (row.title || '').trim() || '未命名角色';
+        const rawNote = row.col4.trim();
+        const preview = rawNote.length > 40 ? rawNote.slice(0, 40) + '…' : rawNote;
+        showModal({
+          title: '確定要清除此列備註？',
+          message: '即將清除「' + displayName + '」的備註：\n「' + preview + '」',
+          center: true,
+          buttons: [
+            { label: '取消', bold: true },
+            {
+              label: '確定清除',
+              danger: true,
+              onClick: () => clearRowNote(rowId)
+            }
+          ]
+        });
+      }
+
+      function clearRowNote(rowId) {
+        const row = rows.find((r) => r.id === rowId);
+        if (!row) return;
+        const prevNote = row.col4 || '';
+        if (!prevNote) return;
+        haptic(18);
+        row.col4 = '';
+        recentlyDeleted = { type: 'note', rowId: row.id, prevNote: prevNote };
+        scheduleSave();
+
+        const span = document.getElementById('cell-col4-' + row.id);
+        if (span) span.innerHTML = '&nbsp;';
+        const btn = document.getElementById('clear-note-btn-' + row.id);
+        if (btn) btn.classList.add('hidden');
+        if (editingTarget && editingTarget.id === row.id && editingTarget.field === 'col4') {
+          editorInput.value = '';
+          clearEditorInputBtn.classList.add('hidden');
+        }
+
+        const displayName = (row.title || '').trim() || '未命名角色';
+        showUndoToast('已清除「' + displayName + '」的備註');
+      }
+
       function confirmDeleteRow(rowId) {
         const row = rows.find((r) => r.id === rowId);
         if (!row) return;
         haptic(12);
-        const displayName = (row.title || '').trim() || '未命名任務';
+        const displayName = (row.title || '').trim() || '未命名角色';
         const noteText = (row.col4 || '').trim();
         const detail = noteText ? ('（備註：' + noteText + '）\n') : '';
         showModal({
-          title: '確定要刪除此列任務？',
+          title: '確定要刪除此列角色？',
           message: '即將刪除「' + displayName + '」\n' + detail + '確定要刪除嗎？',
           center: true,
           buttons: [
@@ -2623,25 +2705,33 @@
         if (editingTarget && editingTarget.id === rowId) dismissEditing();
         haptic(20);
         const removed = rows.splice(idx, 1)[0];
-        recentlyDeleted = { row: removed, index: idx };
+        recentlyDeleted = { type: 'row', row: removed, index: idx };
         scheduleSave();
         applyLayoutVars();
         renderTable();
 
-        const displayName = (removed.title || '').trim() || '未命名任務';
-        undoToastText.textContent = '已刪除「' + displayName + '」';
-        undoToast.classList.remove('hidden');
-        clearTimeout(undoTimer);
-        undoTimer = setTimeout(() => {
-          undoToast.classList.add('hidden');
-          recentlyDeleted = null;
-        }, 4000);
+        const displayName = (removed.title || '').trim() || '未命名角色';
+        showUndoToast('已刪除「' + displayName + '」');
       }
 
       function undoDelete() {
         if (!recentlyDeleted) return;
         haptic(12);
         clearTimeout(undoTimer);
+        if (recentlyDeleted.type === 'note') {
+          const row = rows.find((r) => r.id === recentlyDeleted.rowId);
+          if (row) {
+            row.col4 = recentlyDeleted.prevNote;
+            const span = document.getElementById('cell-col4-' + row.id);
+            if (span) span.innerHTML = escapeHtml(row.col4);
+            const btn = document.getElementById('clear-note-btn-' + row.id);
+            if (btn) btn.classList.toggle('hidden', !row.col4.trim());
+          }
+          recentlyDeleted = null;
+          undoToast.classList.add('hidden');
+          scheduleSave();
+          return;
+        }
         const targetIdx = Math.min(recentlyDeleted.index, rows.length);
         rows.splice(targetIdx, 0, recentlyDeleted.row);
         recentlyDeleted = null;
@@ -2799,6 +2889,11 @@
           moveRow(moveBtn.dataset.move, parseInt(moveBtn.dataset.dir, 10));
           return;
         }
+        const clearNoteBtn = e.target.closest('[data-clear-note-id]');
+        if (clearNoteBtn) {
+          confirmClearNote(clearNoteBtn.dataset.clearNoteId);
+          return;
+        }
         const delBtn = e.target.closest('[data-del-id]');
         if (delBtn) {
           confirmDeleteRow(delBtn.dataset.delId);
@@ -2873,6 +2968,10 @@
           if (span) {
             span.innerHTML = val ? escapeHtml(val) : '&nbsp;';
           }
+          const cBtn = document.getElementById('clear-note-btn-' + row.id);
+          if (cBtn) {
+            cBtn.classList.toggle('hidden', !(val && val.trim().length > 0));
+          }
         }
       }
 
@@ -2901,7 +3000,7 @@
           .then((res) => {
             if (!res || !res.ok) throw new Error('offline');
             const writeFresh = ('caches' in window)
-              ? caches.open('maple-web-v2.7.5').then((cache) => Promise.all([
+              ? caches.open('maple-web-v2.8.0').then((cache) => Promise.all([
                   cache.put('./index.html', res.clone()),
                   cache.put('./', res.clone())
                 ])).catch(() => {})
@@ -2933,13 +3032,13 @@
           ? '⚡ 秒開快取：✅ 本機已鎖定・零網路啟動（繪製 ' + bootRenderMs + ' ms）'
           : '⚡ 秒開快取：⏳ 正在鎖定本機快取（滑掉重開一次即啟用零網路秒開）';
         showModal({
-          title: '🍁 更新版本（目前 v2.7.5 七城輪播極速版）',
+          title: '🍁 更新版本（目前 v2.8.0 怪物冒險＋備註一鍵清除版）',
           message:
             cacheLine +
-            '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的任務與顏色都會完整保留！\n\n' +
-            '• 表頭欄位名稱精簡為「角色 / 掛 / 副 / 活 / 備註」\n' +
-            '• 打字鍵盤右下角全部統一為藍色「✓ 完成」鍵（按完直接收鍵盤、不再自動跳下一列）\n' +
-            '• 每列右側「×」防呆刪除確認視窗＋7 大經典名城過 00:00 自動換圖',
+            '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的角色與顏色都會完整保留！\n\n' +
+            '• 7 大經典名城全面加入「專屬原住民怪物＋冒險者熱鬧戰鬥」（純靜態圖、零效能負擔、跟原本一樣秒開！）\n' +
+            '• 每列備註右側新增「⌫ 單列清除備註」鈕（有字才顯示＋防呆確認＋4 秒復原！）\n' +
+            '• 刪整列角色收進 ⚙️「🔧 管理角色列（排序與刪除）」，平常徹底杜絕誤刪角色',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
