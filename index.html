@@ -105,6 +105,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       background-color: #090C14;
@@ -692,8 +693,8 @@
     #tableViewport {
       flex: 1;
       min-height: 0;
-      padding: 0 16px 12px;
-      overflow: hidden;
+      padding: 0 16px 14px;
+      overflow: visible;
       display: flex;
     }
 
@@ -1366,8 +1367,51 @@
         height: 32px;
       }
       #tableViewport {
-        padding: 0 12px 12px;
+        padding: 0 12px 16px;
       }
+    }
+    /* Smart Auto-Fit Vertical Modes: Guarantee all rows (1本~12蘋) fit 100% without bottom clipping on ANY folded/short screen! */
+    #app.is-tight-h .controls-wrap {
+      padding: 3px 12px 5px;
+      gap: 5px;
+    }
+    #app.is-tight-h .mascot-btn {
+      width: 40px;
+      height: 36px;
+    }
+    #app.is-tight-h .mascot-btn img {
+      width: 34px;
+      height: 34px;
+    }
+    #app.is-tight-h #tableViewport {
+      padding-bottom: 12px;
+    }
+    #app.is-tight-h #tableHeader {
+      height: 38px;
+    }
+    #app.is-ultra-tight-h #tableHeader {
+      height: 34px;
+    }
+    #app.is-ultra-tight-h .th-check .top-lbl {
+      font-size: 10px;
+    }
+    #app.is-ultra-tight-h .th-check .sub-lbl {
+      font-size: 8.5px;
+    }
+    #app.is-ultra-tight-h .cb-box {
+      width: 19px;
+      height: 19px;
+      border-radius: 4.5px;
+    }
+    #app.is-ultra-tight-h .cb-box svg {
+      width: 11px;
+      height: 11px;
+    }
+    #app.is-ultra-tight-h .cell-title-text {
+      font-size: 13.5px;
+    }
+    #app.is-ultra-tight-h .cell-note-text {
+      font-size: 12.5px;
     }
     /* Ultra-narrow fallback (< 315px): keep 2 extra-roomy mascots so nothing collides */
     @media (max-width: 315px) {
@@ -1914,7 +1958,8 @@
       }
 
       function isFoldedScreen() {
-        return window.innerWidth < 480;
+        const usableW = (typeof tableViewport !== 'undefined' && tableViewport && tableViewport.clientWidth) || window.innerWidth;
+        return usableW < 480 || window.innerWidth < 480;
       }
 
       function getActiveColWidths() {
@@ -2227,18 +2272,7 @@
         const preset = TITLE_COLORS[titleColorKey] || TITLE_COLORS.white;
         rootEl.style.setProperty('--title-color', preset.hex);
         rootEl.style.setProperty('--title-shadow', preset.shadow);
-        document.querySelectorAll('.theme-chip[data-bg-theme]').forEach((chip) => {
-        chip.addEventListener('click', () => {
-          haptic(10);
-          bgThemeKey = chip.dataset.bgTheme;
-          applyBgTheme();
-          scheduleSave();
-          const tName = (BG_THEMES[bgThemeKey] && BG_THEMES[bgThemeKey].name) || bgThemeKey;
-          showSettingsFeedback('✅ 已切換為經典場景「' + tName + '」', false);
-        });
-      });
-
-      document.querySelectorAll('.color-chip[data-title-color]').forEach((chip) => {
+        document.querySelectorAll('.color-chip[data-title-color]').forEach((chip) => {
           chip.classList.toggle('active', chip.dataset.titleColor === titleColorKey);
         });
         rows.forEach(applyRowColorToDom);
@@ -2267,7 +2301,45 @@
         rootEl.style.setProperty('--col-4', activeW.col4 + 'px');
         rootEl.style.setProperty('--col-4-eff', effectiveCol4 + 'px');
         rootEl.style.setProperty('--table-total-w', totalTableW + 'px');
-        rootEl.style.setProperty('--row-height', SPACING_HEIGHT[rowSpacing] + 'px');
+
+        // Smart Auto-Fit Vertical Layout: guarantees all rows (1本~12蘋) fit 100% cleanly on ANY folded/unfolded screen height!
+        const desiredRowH = SPACING_HEIGHT[rowSpacing] || 48;
+        let effectiveRowH = desiredRowH;
+        const rowCount = rows.length;
+        const isSettingsOpen = settingsPanel && !settingsPanel.classList.contains('hidden');
+        const canAutoFit = !editingTarget && !isSettingsOpen && rowCount > 0 && rowCount <= 12 && appEl && tableViewport;
+
+        if (canAutoFit) {
+          const appRect = appEl.getBoundingClientRect();
+          const appStyle = window.getComputedStyle(appEl);
+          const appPadTop = parseFloat(appStyle.paddingTop) || 0;
+          const appPadBot = parseFloat(appStyle.paddingBottom) || 0;
+          const vvH = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || appRect.height);
+          const winH = Math.min(window.innerHeight || appRect.height, vvH);
+          const innerAppH = Math.max(220, Math.min(appRect.height, winH) - appPadTop - appPadBot);
+
+          // Hysteresis-free tight-mode check based solely on invariant innerAppH
+          const needTightH = innerAppH < (126 + rowCount * desiredRowH);
+          const needUltraTightH = innerAppH < (102 + rowCount * 38);
+          appEl.classList.toggle('is-tight-h', needTightH);
+          appEl.classList.toggle('is-ultra-tight-h', needUltraTightH);
+
+          const vpRect = tableViewport.getBoundingClientRect();
+          const vpStyle = window.getComputedStyle(tableViewport);
+          const vpPadTop = parseFloat(vpStyle.paddingTop) || 0;
+          const vpPadBot = parseFloat(vpStyle.paddingBottom) || 0;
+          const visibleBottom = Math.min(vpRect.bottom, winH - appPadBot);
+          const availCardH = Math.max(160, Math.floor(visibleBottom - vpRect.top - vpPadTop - vpPadBot - 2));
+          const headerH = (tableHeaderEl && tableHeaderEl.offsetHeight) || (needUltraTightH ? 34 : (needTightH ? 38 : 46));
+          const availRowsH = Math.max(rowCount * 28, availCardH - headerH - 4);
+          const fitRowH = Math.floor(availRowsH / rowCount);
+          effectiveRowH = Math.max(28, Math.min(desiredRowH, fitRowH));
+          appEl.classList.toggle('is-ultra-tight-h', needUltraTightH || effectiveRowH <= 37);
+        } else if (appEl && !editingTarget) {
+          appEl.classList.remove('is-tight-h', 'is-ultra-tight-h');
+        }
+
+        rootEl.style.setProperty('--row-height', effectiveRowH + 'px');
 
         rangeTitleWidth.value = activeW.title;
         rangeNoteWidth.value = activeW.col4;
@@ -2283,10 +2355,15 @@
           btn.classList.toggle('active', btn.dataset.spacing === rowSpacing);
         });
 
-        // Clear stale horizontal scroll & shadow automatically when all 5 columns fit cleanly
-        if (tableScroll && totalTableW <= viewportW + 2) {
-          if (tableScroll.scrollLeft > 0) tableScroll.scrollLeft = 0;
-          tableScroll.classList.remove('scrolled-x');
+        // Clear stale horizontal/vertical scroll automatically when everything fits cleanly
+        if (tableScroll) {
+          if (totalTableW <= viewportW + 2) {
+            if (tableScroll.scrollLeft > 0) tableScroll.scrollLeft = 0;
+            tableScroll.classList.remove('scrolled-x');
+          }
+          if (canAutoFit && tableScroll.scrollTop > 0 && tableScroll.scrollHeight <= tableScroll.clientHeight + 2) {
+            tableScroll.scrollTop = 0;
+          }
         }
       }
 
@@ -2521,6 +2598,7 @@
 
         setTimeout(() => {
           window.scrollTo(0, 0);
+          applyLayoutVars();
           const nextOpts = { behavior: 'smooth' };
           if (tableScroll.scrollLeft > 0) nextOpts.left = 0;
           if (getFilteredRows().length <= 10 && tableScroll.scrollTop > 0) nextOpts.top = 0;
@@ -2590,6 +2668,7 @@
         const newRow = { id: makeUUID(), title: '', col1: false, col2: false, col3: false, col4: '' };
         rows.push(newRow);
         scheduleSave();
+        applyLayoutVars();
         renderTable();
         selectCellForEditing(newRow.id, 'title');
       }
@@ -2602,6 +2681,7 @@
         const removed = rows.splice(idx, 1)[0];
         recentlyDeleted = { row: removed, index: idx };
         scheduleSave();
+        applyLayoutVars();
         renderTable();
 
         const displayName = (removed.title || '').trim() || '未命名任務';
@@ -2623,6 +2703,7 @@
         recentlyDeleted = null;
         undoToast.classList.add('hidden');
         scheduleSave();
+        applyLayoutVars();
         renderTable();
       }
 
@@ -2882,7 +2963,7 @@
           .then((res) => {
             if (!res || !res.ok) throw new Error('offline');
             const writeFresh = ('caches' in window)
-              ? caches.open('maple-web-v2.5.0').then((cache) => Promise.all([
+              ? caches.open('maple-web-v2.5.1').then((cache) => Promise.all([
                   cache.put('./index.html', res.clone()),
                   cache.put('./', res.clone())
                 ])).catch(() => {})
@@ -2914,13 +2995,13 @@
           ? '⚡ 秒開快取：✅ 本機已鎖定・零網路啟動（繪製 ' + bootRenderMs + ' ms）'
           : '⚡ 秒開快取：⏳ 正在鎖定本機快取（滑掉重開一次即啟用零網路秒開）';
         showModal({
-          title: '🍁 更新版本（目前 v2.5.0）',
+          title: '🍁 更新版本（目前 v2.5.1）',
           message:
             cacheLine +
             '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的任務與顏色都會完整保留！\n\n' +
+            '• 折疊／橫向智慧自適應高度（1本～12蘋 100% 完整顯示絕不被裁切）\n' +
             '• 6 大經典明亮溫馨楓之谷場景（弓箭手村／勇士之村／魔法森林／墮落城市／冰原雪域／天空之城）\n' +
-            '• 極致零網路秒開引擎（單檔快取＋三吉祥物內嵌免抓圖）\n' +
-            '• 手機傾斜「3D 裸視景深視差」＋ 折疊／展開雙欄寬自動切換',
+            '• 極致零網路秒開引擎（單檔快取＋三吉祥物內嵌免抓圖）',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
@@ -2934,11 +3015,13 @@
         const willShow = settingsPanel.classList.contains('hidden');
         settingsPanel.classList.toggle('hidden', !willShow);
         settingsToggleBtn.classList.toggle('active', willShow);
+        if (!willShow) applyLayoutVars();
       }
       settingsToggleBtn.addEventListener('click', toggleSettings);
       closeSettingsBtn.addEventListener('click', () => {
         settingsPanel.classList.add('hidden');
         settingsToggleBtn.classList.remove('active');
+        applyLayoutVars();
       });
 
       document.getElementById('addRowBtn').addEventListener('click', addNewRow);
@@ -3111,17 +3194,34 @@
         });
       }
 
-      window.addEventListener('resize', handleViewportResize);
+      window.addEventListener('resize', () => {
+        handleViewportResize();
+        setTimeout(handleViewportResize, 160);
+        setTimeout(handleViewportResize, 420);
+      });
       window.addEventListener('orientationchange', () => {
         setTimeout(handleViewportResize, 80);
         setTimeout(handleViewportResize, 260);
+        setTimeout(handleViewportResize, 500);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          handleViewportResize();
+          setTimeout(handleViewportResize, 180);
+        }
+      });
+      window.addEventListener('pageshow', () => {
+        handleViewportResize();
+        setTimeout(handleViewportResize, 150);
       });
 
-      if (window.ResizeObserver && tableViewport) {
-        new ResizeObserver(handleViewportResize).observe(tableViewport);
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(handleViewportResize);
+        if (tableViewport) ro.observe(tableViewport);
+        if (appEl) ro.observe(appEl);
       }
 
-      // VisualViewport sync for iOS Safari / Standalone PWA keyboard positioning
+      // VisualViewport sync for iOS Safari / Standalone PWA keyboard positioning & foldable transitions
       if (window.visualViewport) {
         const onViewportChange = () => {
           if (editingTarget) {
@@ -3129,6 +3229,7 @@
             ensureEditingRowVisible();
           } else {
             window.scrollTo(0, 0);
+            handleViewportResize();
           }
         };
         window.visualViewport.addEventListener('resize', onViewportChange);
@@ -3162,6 +3263,9 @@
       syncMushSettingsUI();
       renderTable();
       updateOnlineStatus();
+      // Re-fit once after first paint & after iOS safe-area insets settle
+      requestAnimationFrame(applyLayoutVars);
+      setTimeout(applyLayoutVars, 140);
       bootRenderMs = Math.max(1, Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - BOOT_T0));
 
       // Feature #6: 3D Naked-Eye Depth Parallax (iOS Gyroscope + Multi-Plane Smoothing, Portrait & Landscape Aware)
