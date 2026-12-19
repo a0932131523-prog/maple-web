@@ -99,7 +99,7 @@
       display: none !important;
     }
 
-    /* Root App Shell — 100% locked to viewport, multi-plane 3D Parallax Wallpaper + Particles */
+    /* Root App Shell — 100% locked to viewport, ultra-light GPU compositing */
     #app {
       position: fixed;
       inset: 0;
@@ -130,11 +130,6 @@
     #bgLayer.ready {
       opacity: 1;
     }
-    #app.parallax-on #bgLayer {
-      inset: -26px;
-      will-change: transform;
-      transform: translate3d(0, 0, 0);
-    }
     #ambientCanvas {
       display: none;
       position: absolute;
@@ -146,13 +141,6 @@
     }
     #ambientCanvas.active {
       display: block;
-    }
-    #app.parallax-on #ambientCanvas.active {
-      inset: -16px;
-      width: calc(100% + 32px);
-      height: calc(100% + 32px);
-      will-change: transform;
-      transform: translate3d(0, 0, 0);
     }
     .controls-wrap,
     #tableViewport {
@@ -675,9 +663,6 @@
         0 10px 28px rgba(0, 0, 0, 0.36),
         inset 0 1px 0 rgba(255, 255, 255, 0.14);
       border-radius: 13px;
-    }
-    #app.parallax-on #tableScroll {
-      will-change: transform;
     }
     #app.is-editing #tableScroll {
       height: 100%;
@@ -1583,14 +1568,6 @@
         </div>
 
         <div class="settings-row">
-          <span class="settings-label" style="color: var(--text-primary);">📱 3D 裸視景深視差（傾斜手機立體感）</span>
-          <label class="ios-switch">
-            <input id="parallaxToggle" type="checkbox" switch>
-            <span class="track"><span class="thumb"></span></span>
-          </label>
-        </div>
-
-        <div class="settings-row">
           <span class="settings-label" style="color: var(--text-primary);">✨ 背景光點粒子動畫（關閉最極速省電）</span>
           <label class="ios-switch">
             <input id="particlesToggle" type="checkbox" switch>
@@ -1812,7 +1789,6 @@
         compactWidths: 'maple_web_colWidths_compact_v1',
         titleColor: 'maple_web_titleColor_v1',
         bgTheme: 'maple_web_bgTheme_v1',
-        parallax: 'maple_web_parallax_v1',
         particles: 'maple_web_particles_v1',
         mushLink: 'maple_web_mush_link_v1'
       };
@@ -1931,7 +1907,6 @@
       let bgThemeKey = localStorage.getItem(STORAGE_KEYS.bgTheme) || 'henesys';
       if (!BG_THEMES[bgThemeKey]) bgThemeKey = 'henesys';
 
-      let parallaxEnabled = localStorage.getItem(STORAGE_KEYS.parallax) === '1';
       let particlesEnabled = localStorage.getItem(STORAGE_KEYS.particles) === '1';
 
       let mushConfig = loadJSON(STORAGE_KEYS.mushLink, null);
@@ -1954,7 +1929,6 @@
       const rootEl = document.documentElement;
       const appEl = document.getElementById('app');
       const bgLayer = document.getElementById('bgLayer');
-      const parallaxToggle = document.getElementById('parallaxToggle');
       const particlesToggle = document.getElementById('particlesToggle');
       const syncDot = document.getElementById('syncDot');
       const rowCountText = document.getElementById('rowCountText');
@@ -2081,7 +2055,6 @@
           localStorage.setItem(STORAGE_KEYS.compactWidths, JSON.stringify(compactColWidths));
           localStorage.setItem(STORAGE_KEYS.titleColor, titleColorKey);
           localStorage.setItem(STORAGE_KEYS.bgTheme, bgThemeKey);
-          localStorage.setItem(STORAGE_KEYS.parallax, parallaxEnabled ? '1' : '0');
           localStorage.setItem(STORAGE_KEYS.particles, particlesEnabled ? '1' : '0');
         } catch (e) {}
         syncDot.classList.remove('saving');
@@ -2844,7 +2817,7 @@
           .then((res) => {
             if (!res || !res.ok) throw new Error('offline');
             const writeFresh = ('caches' in window)
-              ? caches.open('maple-web-v2.6.0').then((cache) => Promise.all([
+              ? caches.open('maple-web-v2.6.1').then((cache) => Promise.all([
                   cache.put('./index.html', res.clone()),
                   cache.put('./', res.clone())
                 ])).catch(() => {})
@@ -2876,12 +2849,12 @@
           ? '⚡ 秒開快取：✅ 本機已鎖定・零網路啟動（繪製 ' + bootRenderMs + ' ms）'
           : '⚡ 秒開快取：⏳ 正在鎖定本機快取（滑掉重開一次即啟用零網路秒開）';
         showModal({
-          title: '🍁 更新版本（目前 v2.6.0 極速順滑版）',
+          title: '🍁 更新版本（目前 v2.6.1 極速順滑版）',
           message:
             cacheLine +
             '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的任務與顏色都會完整保留！\n\n' +
-            '• GPU 深度減負（移除即時毛玻璃＋粒子預設關閉，減少約 80% 顯示負擔與記憶體佔用）\n' +
-            '• 零阻塞第一幀秒畫表格＋非同步背景解碼（修掉重覆解碼兩張背景圖的拖速元兇）\n' +
+            '• 已完全移除 3D 陀螺儀視差＋即時毛玻璃，GPU 負擔與記憶體佔用再瘦身\n' +
+            '• 零阻塞第一幀秒畫表格＋非同步單張背景解碼\n' +
             '• 頂部吉祥物精簡為點了直接開啟《楓之谷M》＋折疊智慧自適應高度',
           buttons: [
             { label: '關閉' },
@@ -3124,163 +3097,6 @@
         applyLayoutVars(true);
       });
       setTimeout(() => applyLayoutVars(true), 140);
-
-      // Feature #6: 3D Naked-Eye Depth Parallax (Zero-overhead when OFF; promotes GPU layers ONLY when enabled!)
-      (function init3DParallax() {
-        const ambientEl = document.getElementById('ambientCanvas');
-        let targetX = 0, targetY = 0;
-        let curX = 0, curY = 0;
-        let baseBeta = null, baseGamma = null;
-        let gyroListening = false;
-        let pointerListening = false;
-        let pRaf = null;
-
-        function getOrientAngle() {
-          if (window.screen && screen.orientation && typeof screen.orientation.angle === 'number') {
-            return screen.orientation.angle;
-          }
-          return typeof window.orientation === 'number' ? window.orientation : 0;
-        }
-
-        function resetParallaxTransforms() {
-          targetX = 0; targetY = 0; curX = 0; curY = 0;
-          baseBeta = null; baseGamma = null;
-          if (appEl) appEl.classList.remove('parallax-on');
-          if (bgLayer) bgLayer.style.transform = '';
-          if (ambientEl) ambientEl.style.transform = '';
-          if (tableScroll) tableScroll.style.transform = '';
-          if (pRaf) { cancelAnimationFrame(pRaf); pRaf = null; }
-        }
-
-        function handleGyro(e) {
-          if (!parallaxEnabled || document.hidden || appEl.classList.contains('is-editing')) return;
-          if (typeof e.beta !== 'number' || typeof e.gamma !== 'number') return;
-          const ang = ((getOrientAngle() % 360) + 360) % 360;
-          let gx = e.gamma, gy = e.beta;
-          if (ang === 90) { gx = e.beta; gy = -e.gamma; }
-          else if (ang === 270) { gx = -e.beta; gy = e.gamma; }
-          else if (ang === 180) { gx = -e.gamma; gy = -e.beta; }
-
-          if (baseGamma === null || baseBeta === null) {
-            baseGamma = gx;
-            baseBeta = gy;
-          }
-          baseGamma += (gx - baseGamma) * 0.006;
-          baseBeta += (gy - baseBeta) * 0.006;
-
-          targetX = Math.max(-1, Math.min(1, (gx - baseGamma) / 22));
-          targetY = Math.max(-1, Math.min(1, (gy - baseBeta) / 22));
-        }
-
-        function handlePointerFallback(e) {
-          if (!parallaxEnabled || gyroListening || document.hidden || appEl.classList.contains('is-editing')) return;
-          const w = window.innerWidth || 1;
-          const h = window.innerHeight || 1;
-          targetX = ((e.clientX / w) - 0.5) * 1.4;
-          targetY = ((e.clientY / h) - 0.5) * 1.4;
-        }
-
-        function pTick() {
-          if (!parallaxEnabled || document.hidden || appEl.classList.contains('is-editing')) {
-            pRaf = null;
-            return;
-          }
-          curX += (targetX - curX) * 0.09;
-          curY += (targetY - curY) * 0.09;
-          if (bgLayer) {
-            bgLayer.style.transform = 'translate3d(' + (-curX * 20).toFixed(2) + 'px, ' + (-curY * 16).toFixed(2) + 'px, 0)';
-          }
-          if (ambientEl && particlesEnabled) {
-            ambientEl.style.transform = 'translate3d(' + (curX * 12).toFixed(2) + 'px, ' + (curY * 10).toFixed(2) + 'px, 0)';
-          }
-          if (tableScroll) {
-            tableScroll.style.transform = 'translate3d(' + (curX * 4).toFixed(2) + 'px, ' + (curY * 3).toFixed(2) + 'px, 0)';
-          }
-          pRaf = requestAnimationFrame(pTick);
-        }
-
-        function startParallaxLoop() {
-          if (parallaxEnabled && !pRaf && !document.hidden) {
-            if (appEl) appEl.classList.add('parallax-on');
-            pRaf = requestAnimationFrame(pTick);
-          }
-        }
-
-        function attachSensors() {
-          if (!gyroListening) {
-            window.addEventListener('deviceorientation', handleGyro, { passive: true });
-            gyroListening = true;
-          }
-          if (!pointerListening) {
-            window.addEventListener('pointermove', handlePointerFallback, { passive: true });
-            pointerListening = true;
-          }
-        }
-
-        function enableParallaxWithGesture() {
-          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-            DeviceOrientationEvent.requestPermission()
-              .then((res) => {
-                if (res === 'granted') {
-                  parallaxEnabled = true;
-                  attachSensors();
-                  startParallaxLoop();
-                  persistNow();
-                  showSettingsFeedback('✅ 已開啟 3D 裸視景深視差（傾斜手機體驗！）', false);
-                } else {
-                  parallaxEnabled = false;
-                  if (parallaxToggle) parallaxToggle.checked = false;
-                  resetParallaxTransforms();
-                  persistNow();
-                  showSettingsFeedback('⚠️ 未允許動作感測器權限（可到 iOS 設定開啟）', true);
-                }
-              })
-              .catch(() => {
-                parallaxEnabled = true;
-                attachSensors();
-                startParallaxLoop();
-                persistNow();
-              });
-          } else {
-            parallaxEnabled = true;
-            attachSensors();
-            startParallaxLoop();
-            persistNow();
-            showSettingsFeedback('✅ 已開啟 3D 裸視景深視差', false);
-          }
-        }
-
-        if (parallaxToggle) {
-          parallaxToggle.checked = parallaxEnabled;
-          parallaxToggle.addEventListener('change', () => {
-            haptic(10);
-            if (parallaxToggle.checked) {
-              enableParallaxWithGesture();
-            } else {
-              parallaxEnabled = false;
-              resetParallaxTransforms();
-              persistNow();
-              showSettingsFeedback('已關閉 3D 裸視景深視差（已釋放 GPU 記憶體）', false);
-            }
-          });
-        }
-
-        window.addEventListener('orientationchange', () => {
-          baseBeta = null;
-          baseGamma = null;
-        });
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden && parallaxEnabled) startParallaxLoop();
-        });
-        window.addEventListener('maple-ambient-resume', () => {
-          if (parallaxEnabled) startParallaxLoop();
-        });
-
-        if (parallaxEnabled) {
-          attachSensors();
-          setTimeout(startParallaxLoop, 180);
-        }
-      })();
 
       // Optional Light-Weight Ambient Particles (OFF by default: ZERO canvas VRAM & ZERO CPU loop when disabled!)
       (function initMapleAmbient() {
