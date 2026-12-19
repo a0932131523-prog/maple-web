@@ -1620,7 +1620,7 @@
               <span class="swatch"></span><span>櫻花粉橘</span>
             </button>
           </div>
-          <span class="settings-label" style="font-size:11px; color: var(--text-tertiary);">💡 想每列不同顏色？直接點表格裡的「任務名稱」即可單獨選色！</span>
+          <span class="settings-label" style="font-size:11px; color: var(--text-tertiary);">💡 想每列不同顏色？直接點表格裡的「角色」即可單獨選色！</span>
         </div>
 
         <div class="settings-divider"></div>
@@ -1630,7 +1630,7 @@
           <div class="sliders-grid">
             <div class="slider-box">
               <div class="slider-top">
-                <span>任務名稱</span>
+                <span>角色</span>
                 <span id="valTitleWidth" class="val">160px</span>
               </div>
               <input id="rangeTitleWidth" type="range" min="80" max="280" step="2" value="160">
@@ -1682,7 +1682,7 @@
       <div id="notionEditorBar" class="hidden">
         <div class="editor-top">
           <div class="col-pills">
-            <button id="pillTitle" class="col-pill" onpointerdown="event.preventDefault()">任務名稱</button>
+            <button id="pillTitle" class="col-pill" onpointerdown="event.preventDefault()">角色</button>
             <button id="pillNote" class="col-pill" onpointerdown="event.preventDefault()">備註可掛</button>
           </div>
           <span id="editorRowName" class="editor-row-name"></span>
@@ -1732,23 +1732,23 @@
           <div id="tableHeader">
             <div class="th-cell th-title">
               <span style="opacity:0.75;font-size:13px;">≡</span>
-              <span>任務名稱</span>
+              <span>角色</span>
             </div>
             <div class="th-cell th-check">
-              <input type="checkbox" switch tabindex="-1" class="ios-haptic-switch" data-clear-col="col1" aria-label="清空或還原掛機">
-              <span class="top-lbl"><span style="font-size:10px;opacity:0.75;">☑</span><span>掛機</span></span>
+              <input type="checkbox" switch tabindex="-1" class="ios-haptic-switch" data-clear-col="col1" aria-label="清空或還原掛">
+              <span class="top-lbl"><span style="font-size:10px;opacity:0.75;">☑</span><span>掛</span></span>
               <span id="clearLbl-col1" class="sub-lbl">清空</span>
             </div>
             <div class="v-div"></div>
             <div class="th-cell th-check">
-              <input type="checkbox" switch tabindex="-1" class="ios-haptic-switch" data-clear-col="col2" aria-label="清空或還原副本">
-              <span class="top-lbl"><span style="font-size:10px;opacity:0.75;">☑</span><span>副本</span></span>
+              <input type="checkbox" switch tabindex="-1" class="ios-haptic-switch" data-clear-col="col2" aria-label="清空或還原副">
+              <span class="top-lbl"><span style="font-size:10px;opacity:0.75;">☑</span><span>副</span></span>
               <span id="clearLbl-col2" class="sub-lbl">清空</span>
             </div>
             <div class="v-div"></div>
             <div class="th-cell th-check">
-              <input type="checkbox" switch tabindex="-1" class="ios-haptic-switch" data-clear-col="col3" aria-label="清空或還原活動">
-              <span class="top-lbl"><span style="font-size:10px;opacity:0.75;">☑</span><span>活動</span></span>
+              <input type="checkbox" switch tabindex="-1" class="ios-haptic-switch" data-clear-col="col3" aria-label="清空或還原活">
+              <span class="top-lbl"><span style="font-size:10px;opacity:0.75;">☑</span><span>活</span></span>
               <span id="clearLbl-col3" class="sub-lbl">清空</span>
             </div>
             <div class="v-div"></div>
@@ -2407,7 +2407,7 @@
         navUpBtn.disabled = idx <= 0;
         navDownBtn.disabled = idx < 0 || idx >= list.length - 1;
 
-        editorInput.placeholder = isTitle ? '輸入任務名稱...' : '輸入備註可掛...';
+        editorInput.placeholder = isTitle ? '輸入角色名稱...' : '輸入備註可掛...';
         editorInput.classList.toggle('title-mode', isTitle);
         editorInput.style.color = isTitle ? rowColorPreset.hex : '#FFFFFF';
         editorInput.setAttribute('enterkeyhint', 'done');
@@ -2901,7 +2901,7 @@
           .then((res) => {
             if (!res || !res.ok) throw new Error('offline');
             const writeFresh = ('caches' in window)
-              ? caches.open('maple-web-v2.7.3').then((cache) => Promise.all([
+              ? caches.open('maple-web-v2.7.4').then((cache) => Promise.all([
                   cache.put('./index.html', res.clone()),
                   cache.put('./', res.clone())
                 ])).catch(() => {})
@@ -2933,13 +2933,13 @@
           ? '⚡ 秒開快取：✅ 本機已鎖定・零網路啟動（繪製 ' + bootRenderMs + ' ms）'
           : '⚡ 秒開快取：⏳ 正在鎖定本機快取（滑掉重開一次即啟用零網路秒開）';
         showModal({
-          title: '🍁 更新版本（目前 v2.7.3 七城輪播極速版）',
+          title: '🍁 更新版本（目前 v2.7.4 七城輪播極速版）',
           message:
             cacheLine +
             '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的任務與顏色都會完整保留！\n\n' +
+            '• 表頭欄位名稱精簡為「角色 / 掛 / 副 / 活」\n' +
             '• 打字鍵盤右下角全部統一為藍色「✓ 完成」鍵（按完直接收鍵盤、不再自動跳下一列）\n' +
-            '• 每列右側「×」防呆刪除確認視窗＋修正收鍵盤列高壓扁問題\n' +
-            '• 7 大經典名城週一～週日過 00:00 自動換圖（含全新🧸玩具城，隨時可手動切換）',
+            '• 每列右側「×」防呆刪除確認視窗＋7 大經典名城過 00:00 自動換圖',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
@@ -3051,7 +3051,7 @@
           rows.forEach((r) => { delete r.titleColor; });
           applyTitleColor();
           scheduleSave();
-          showSettingsFeedback('✅ 已將全部列套用為「' + chip.textContent.trim() + '」（點單一任務名稱可個別改色）', false);
+          showSettingsFeedback('✅ 已將全部列套用為「' + chip.textContent.trim() + '」（點單一角色可個別改色）', false);
         });
       });
 
