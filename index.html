@@ -783,8 +783,13 @@
     .task-row:last-child {
       border-bottom: none;
     }
+    .task-row.row-done {
+      background: rgba(16, 185, 129, 0.08);
+      box-shadow: inset 3px 0 0 rgba(52, 211, 153, 0.85), inset 0 0 0 1px rgba(52, 211, 153, 0.30);
+    }
     .task-row.row-editing {
       background: var(--row-editing);
+      box-shadow: none;
     }
 
     /* Frozen First Column (Sticky Left) — Character name stays visible while panning right! */
@@ -1150,11 +1155,32 @@
       color: var(--text-tertiary);
       flex-shrink: 0;
     }
-    .editor-color-strip {
+    .editor-color-strip,
+    .editor-quick-strip {
       display: flex;
       align-items: center;
       gap: 8px;
       padding: 2px 2px 0;
+    }
+    .quick-note-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(42, 139, 242, 0.22);
+      border: 1px solid rgba(96, 176, 255, 0.52);
+      color: #EAF4FF;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      flex-shrink: 0;
+      transition: transform 0.1s, background 0.12s;
+    }
+    .quick-note-chip:active {
+      transform: scale(0.93);
+      background: rgba(42, 139, 242, 0.42);
     }
     .editor-color-lbl {
       font-size: 11px;
@@ -1468,7 +1494,8 @@
         min-width: 150px;
         padding: 6px 10px;
       }
-      #notionEditorBar .editor-color-strip {
+      #notionEditorBar .editor-color-strip,
+      #notionEditorBar .editor-quick-strip {
         flex: 0 0 auto;
         padding: 0;
         gap: 6px;
@@ -1736,6 +1763,11 @@
             <button type="button" class="row-color-dot" data-row-color="sky" onpointerdown="event.preventDefault()" style="--dot-c:#7DD3FC;--dot-glow:rgba(125,211,252,0.45);" aria-label="冰河天藍"></button>
             <button type="button" class="row-color-dot" data-row-color="rose" onpointerdown="event.preventDefault()" style="--dot-c:#FDA4AF;--dot-glow:rgba(253,164,175,0.45);" aria-label="櫻花粉橘"></button>
           </div>
+        </div>
+
+        <div id="editorQuickNoteStrip" class="editor-quick-strip hidden">
+          <span class="editor-color-lbl">常用</span>
+          <button type="button" class="quick-note-chip" data-quick-note="本" onpointerdown="event.preventDefault()">⚡ 本</button>
         </div>
       </div>
     </div>
@@ -2051,6 +2083,7 @@
       const editorInput = document.getElementById('editorInput');
       const clearEditorInputBtn = document.getElementById('clearEditorInputBtn');
       const editorColorStrip = document.getElementById('editorColorStrip');
+      const editorQuickNoteStrip = document.getElementById('editorQuickNoteStrip');
 
       const undoToast = document.getElementById('undoToast');
       const undoToastText = document.getElementById('undoToastText');
@@ -2352,9 +2385,10 @@
           const isEditingTitle = editingTarget && editingTarget.id === r.id && editingTarget.field === 'title';
           const isEditingNote = editingTarget && editingTarget.id === r.id && editingTarget.field === 'col4';
           const isEditingRow = isEditingTitle || isEditingNote;
+          const isRowDone = !!(r.col1 && r.col2 && r.col3);
           const hasTitle = r.title && r.title.length > 0;
 
-          html += '<div id="row-' + r.id + '" class="task-row' + (isEditingRow ? ' row-editing' : '') + '">';
+          html += '<div id="row-' + r.id + '" class="task-row' + (isRowDone ? ' row-done' : '') + (isEditingRow ? ' row-editing' : '') + '">';
 
           // Column 1: Title
           html += '<div class="td-title-wrap">';
@@ -2457,6 +2491,9 @@
           editorColorStrip.querySelectorAll('.row-color-dot').forEach((dot) => {
             dot.classList.toggle('active', dot.dataset.rowColor === rowColorKey);
           });
+        }
+        if (editorQuickNoteStrip) {
+          editorQuickNoteStrip.classList.toggle('hidden', isTitle);
         }
 
         const val = isTitle ? (row.title || '') : (row.col4 || '');
@@ -2625,6 +2662,10 @@
         if (cbBox) {
           cbBox.classList.toggle('checked', checked);
           cbBox.innerHTML = checked ? CHECK_SVG : '';
+        }
+        const rowEl = document.getElementById('row-' + row.id);
+        if (rowEl) {
+          rowEl.classList.toggle('row-done', !!(row.col1 && row.col2 && row.col3));
         }
         updateHeaderClearLabels();
         scheduleSave();
@@ -3067,7 +3108,7 @@
           .then((res) => {
             if (!res || !res.ok) throw new Error('offline');
             const writeFresh = ('caches' in window)
-              ? caches.open('maple-web-v2.8.1').then((cache) => Promise.all([
+              ? caches.open('maple-web-v2.9.0').then((cache) => Promise.all([
                   cache.put('./index.html', res.clone()),
                   cache.put('./', res.clone())
                 ])).catch(() => {})
@@ -3099,13 +3140,13 @@
           ? '⚡ 秒開快取：✅ 本機已鎖定・零網路啟動（繪製 ' + bootRenderMs + ' ms）'
           : '⚡ 秒開快取：⏳ 正在鎖定本機快取（滑掉重開一次即啟用零網路秒開）';
         showModal({
-          title: '🍁 更新版本（目前 v2.8.1 穩定精修版）',
+          title: '🍁 更新版本（目前 v2.9.0 快捷備註＋全勾翡翠框版）',
           message:
             cacheLine +
             '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的角色與顏色都會完整保留！\n\n' +
-            '• 全面精修輸入與收鍵盤跳轉（消除快速切格亂捲、殘留陰影、注音卡鍵與切回遊戲漏存檔風險）\n' +
-            '• 7 大經典名城原住民怪物＋冒險者熱鬧戰鬥（純靜態零負擔、每日 00:00 自動換圖）\n' +
-            '• 每列備註「⌫ 單列一鍵清除（含防呆確認＋4 秒復原）」＋ 刪列收進 ⚙️ 安全管理',
+            '• 備註編輯列新增「⚡ 本」常用詞快捷鍵（點一下瞬間填入「本」並自動收鍵盤，主畫面 0 佔空間）\n' +
+            '• 單列「掛 / 副 / 活」全勾完自動亮起極淡翡翠完成邊框（純靜態 CSS，零效能負擔！）\n' +
+            '• 7 大經典名城原住民怪物戰鬥＋每列備註 ⌫ 防呆一鍵清除',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
@@ -3234,6 +3275,29 @@
             updateEditorUI();
             scheduleSave();
             editorInput.focus({ preventScroll: true });
+          });
+        });
+      }
+
+      if (editorQuickNoteStrip) {
+        editorQuickNoteStrip.querySelectorAll('.quick-note-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            if (!editingTarget || editingTarget.field !== 'col4') return;
+            clearTimeout(blurTimer);
+            isComposing = false;
+            haptic(10);
+            const word = chip.dataset.quickNote || '';
+            const cur = (editorInput.value || '').trim();
+            if (!cur) {
+              editorInput.value = word;
+              handleEditorInputChange(word);
+              dismissEditing();
+            } else {
+              const nextVal = cur + ' ' + word;
+              editorInput.value = nextVal;
+              handleEditorInputChange(nextVal);
+              editorInput.focus({ preventScroll: true });
+            }
           });
         });
       }
