@@ -18,6 +18,18 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=250">
   <link rel="manifest" href="./manifest.json?v=250">
 
+  <script>
+    window.__HEAD_T0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    try {
+      var _bgMap = { henesys:'#25527E', perion:'#4A2B1C', ellinia:'#193B2D', kerning:'#362330', ludibrium:'#2B5B8F', elnath:'#254769', orbis:'#2D5C8E' };
+      var _wk = ['orbis','henesys','perion','ellinia','kerning','ludibrium','elnath'];
+      var _tk = localStorage.getItem('maple_web_bgTheme_v1') || _wk[new Date().getDay()] || 'henesys';
+      var _c = _bgMap[_tk] || '#25527E';
+      document.documentElement.style.backgroundColor = _c;
+      document.documentElement.style.setProperty('--bg', _c);
+    } catch (e) {}
+  </script>
+
   <style>
     :root {
       --bg: #0A0D16;
@@ -108,7 +120,7 @@
       height: 100dvh;
       display: flex;
       flex-direction: column;
-      background-color: #090C14;
+      background-color: var(--bg);
       overflow: hidden;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -1834,6 +1846,19 @@
 
         <div class="settings-divider"></div>
 
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div class="settings-row">
+            <span class="settings-label" style="color: var(--text-primary);">⚡ 啟動引擎（解黑畫面）：</span>
+            <div class="segmented">
+              <button type="button" class="seg-btn" data-sw-mode="sw">本機離線</button>
+              <button type="button" class="seg-btn" data-sw-mode="direct">無 SW 直連</button>
+            </div>
+          </div>
+          <span class="settings-label" style="font-size:11px; color: var(--text-tertiary);">💡 若切完遊戲回來偶爾黑畫面 3～5 秒，可改「無 SW 直連」避開 iOS Service Worker 冷啟動延遲（隨時可切回）</span>
+        </div>
+
+        <div class="settings-divider"></div>
+
         <div style="display:flex; flex-direction:column; gap:8px;">
           <span class="settings-label">資料備份與還原（與原生 iOS App 備份格式互通）：</span>
           <div class="backup-actions">
@@ -2035,8 +2060,11 @@
         bgTheme: 'maple_web_bgTheme_v1',
         autoDailyTheme: 'maple_web_autoDailyTheme_v1',
         manualThemeDate: 'maple_web_manualThemeDate_v1',
-        mushLink: 'maple_web_mush_link_v1'
+        mushLink: 'maple_web_mush_link_v1',
+        disableSw: 'maple_web_disable_sw_v1',
+        swMigrated: 'maple_web_sw_v310'
       };
+      const disableSwMode = localStorage.getItem(STORAGE_KEYS.disableSw) === '1';
 
       // 0=週日 .. 6=週六 (Mon-Sun 7 Classic MapleStory Towns)
       const WEEKLY_THEMES = ['orbis', 'henesys', 'perion', 'ellinia', 'kerning', 'ludibrium', 'elnath'];
@@ -3283,22 +3311,74 @@
 
       let bootRenderMs = 0;
 
+      function getStartupDiagText() {
+        const swReady = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);
+        let nav = null;
+        try {
+          const entries = performance.getEntriesByType && performance.getEntriesByType('navigation');
+          if (entries && entries.length) nav = entries[0];
+        } catch (e) {}
+
+        const swWakeMs = (nav && nav.workerStart > 0 && nav.fetchStart >= nav.workerStart)
+          ? Math.round(nav.fetchStart - nav.workerStart)
+          : 0;
+        const fetchMs = (nav && nav.responseEnd >= nav.fetchStart)
+          ? Math.round(nav.responseEnd - nav.fetchStart)
+          : 0;
+        const parseBase = (nav && nav.responseEnd > 0) ? nav.responseEnd : (window.__HEAD_T0 || 0);
+        const parseMs = Math.max(0, Math.round(BOOT_T0 - parseBase));
+        const totalMs = Math.max(bootRenderMs, Math.round(BOOT_T0 + bootRenderMs));
+        const txBytes = (nav && typeof nav.transferSize === 'number') ? nav.transferSize : -1;
+
+        const modeLine = disableSwMode
+          ? '⚡ 啟動模式：無 SW 直連模式（零 Service Worker 冷啟動）'
+          : (swReady
+              ? '⚡ 啟動模式：本機離線 SW（✅ 永久快取已鎖定）'
+              : '⚡ 啟動模式：本機離線 SW（⏳ 首次鎖定中，重開即生效）');
+
+        let sourceLine = '📡 讀取來源：本機快取';
+        if (txBytes === 0) {
+          sourceLine = disableSwMode
+            ? '📡 讀取來源：✅ Safari 本機快取（0 KB 零連網）'
+            : '📡 讀取來源：✅ 純本機快取（0 KB 零連網）';
+        } else if (txBytes > 0) {
+          sourceLine = '📡 讀取來源：🌐 連網抓檔 ' + Math.max(1, Math.round(txBytes / 1024)) + ' KB';
+        }
+
+        const timeLine =
+          '⏱️ 啟動耗時：總計 ' + totalMs + ' ms' +
+          '（SW喚醒 ' + swWakeMs + '｜取檔 ' + fetchMs + '｜解析 ' + parseMs + '｜繪製 ' + bootRenderMs + ' ms）';
+
+        return modeLine + '\n' + timeLine + '\n' + sourceLine;
+      }
+
       function forceCheckUpdate() {
         const now = Date.now();
-        // Atomic update: fetch fresh HTML FIRST and write straight to cache BEFORE reload so cache is NEVER empty!
+        // Atomic update: fetch fresh HTML FIRST and write clean non-redirected Response straight to permanent cache BEFORE reload!
         fetch('./index.html?u=' + now, { cache: 'reload' })
           .then((res) => {
             if (!res || !res.ok) throw new Error('offline');
+            if (disableSwMode) {
+              window.location.replace(window.location.origin + window.location.pathname + '?u=' + Date.now());
+              return;
+            }
             const writeFresh = ('caches' in window)
-              ? caches.open('maple-web-v3.0.0').then((cache) => Promise.all([
-                  cache.put('./index.html', res.clone()),
-                  cache.put('./', res.clone())
-                ])).catch(() => {})
+              ? res.clone().arrayBuffer().then((buf) => {
+                  const headers = new Headers({ 'content-type': res.headers.get('content-type') || 'text/html; charset=utf-8' });
+                  const c1 = new Response(buf.slice(0), { status: 200, statusText: 'OK', headers });
+                  const c2 = new Response(buf.slice(0), { status: 200, statusText: 'OK', headers });
+                  return caches.open('maple-web-core').then((cache) => Promise.all([
+                    cache.put('./index.html', c1),
+                    cache.put('./', c2)
+                  ]));
+                }).catch(() => {})
               : Promise.resolve();
             const updateSw = ('serviceWorker' in navigator)
-              ? navigator.serviceWorker.getRegistrations()
-                  .then((regs) => Promise.all(regs.map((r) => r.update().catch(() => {}))))
-                  .catch(() => {})
+              ? fetch('./sw.js', { cache: 'reload' }).catch(() => {}).then(() =>
+                  navigator.serviceWorker.getRegistrations()
+                    .then((regs) => Promise.all(regs.map((r) => r.update().catch(() => {}))))
+                    .catch(() => {})
+                )
               : Promise.resolve();
             return Promise.all([writeFresh, updateSw]).then(() => {
               window.location.replace(window.location.origin + window.location.pathname + '?u=' + Date.now());
@@ -3307,7 +3387,7 @@
           .catch(() => {
             showModal({
               title: '目前無法連線檢查更新',
-              message: '已保留你本機的秒開離線快取，等網路恢復後再按一次「更新版本」即可！',
+              message: '已保留你本機的秒開快取，等網路恢復後再按一次「更新版本」即可！',
               center: true,
               buttons: [{ label: '好', bold: true }]
             });
@@ -3317,18 +3397,14 @@
       // Top & Controls bar actions
       document.getElementById('statusPillBtn').addEventListener('click', () => {
         haptic(10);
-        const swReady = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);
-        const cacheLine = swReady
-          ? '⚡ 秒開快取：✅ 本機已鎖定・零網路啟動（繪製 ' + bootRenderMs + ' ms）'
-          : '⚡ 秒開快取：⏳ 正在鎖定本機快取（滑掉重開一次即啟用零網路秒開）';
         showModal({
-          title: '🍁 更新版本（目前 v3.0.0 上下滿列怪物直達版）',
+          title: '🍁 更新版本（目前 v3.1.0 黑畫面修復＋啟動測速版）',
           message:
-            cacheLine +
+            getStartupDiagText() +
             '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的角色與顏色都會完整保留！\n\n' +
-            '• 上下雙排正版楓之谷經典怪物（最多 17 隻完全不重複！依螢幕寬度自動單行塞滿，每隻一鍵直開《楓之谷M》）\n' +
-            '• 全部無損像素圖內嵌本機（僅 18 KB、零額外連線、零 GPU 濾鏡、啟動一樣極速）\n' +
-            '• 已移除極淡翡翠邊框、強化旋轉自適應高度與切換前自動即時存檔',
+            '• 修復 SW 冷啟動卡頓：改用永久不清空快取＋記憶體零 I/O 快取＋移除 updateViaCache 強制連網\n' +
+            '• 內建毫秒級啟動體檢（若仍遇黑畫面，截圖上方數據即可精準定位）\n' +
+            '• 設定 ⚙️ 新增「⚡ 啟動引擎」可一鍵切換「無 SW 直連」徹底避開 iOS SW 冷啟動延遲',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
@@ -3511,6 +3587,39 @@
         renderTable();
       });
 
+      document.querySelectorAll('.seg-btn[data-sw-mode]').forEach((btn) => {
+        const activeMode = disableSwMode ? 'direct' : 'sw';
+        btn.classList.toggle('active', btn.dataset.swMode === activeMode);
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.swMode;
+          if (target === activeMode) return;
+          haptic(12);
+          if (saveTimer) persistNow();
+          if (target === 'direct') {
+            try { localStorage.setItem(STORAGE_KEYS.disableSw, '1'); } catch (e) {}
+            const unreg = ('serviceWorker' in navigator)
+              ? navigator.serviceWorker.getRegistrations()
+                  .then((regs) => Promise.all(regs.map((r) => r.unregister().catch(() => {}))))
+                  .catch(() => {})
+              : Promise.resolve();
+            unreg.then(() => {
+              window.location.replace(window.location.origin + window.location.pathname);
+            });
+          } else {
+            try {
+              localStorage.removeItem(STORAGE_KEYS.disableSw);
+              localStorage.removeItem(STORAGE_KEYS.swMigrated);
+            } catch (e) {}
+            const reg = ('serviceWorker' in navigator)
+              ? navigator.serviceWorker.register('./sw.js', { updateViaCache: 'all' }).catch(() => {})
+              : Promise.resolve();
+            reg.then(() => {
+              window.location.replace(window.location.origin + window.location.pathname + '?u=' + Date.now());
+            });
+          }
+        });
+      });
+
       document.getElementById('copyBackupBtn').addEventListener('click', () => {
         copyToClipboard(exportBackupJSON()).then(() => {
           haptic(15);
@@ -3637,15 +3746,24 @@
       window.addEventListener('online', updateOnlineStatus);
       window.addEventListener('offline', updateOnlineStatus);
 
-      // Immediate zero-stall Service Worker lock-in:
-      // If not yet controlled, register immediately right after first paint so local cache locks in <200ms!
-      // If already controlled, do ZERO network work at startup so cold launch stays 100% pure local disk!
+      // Zero-Stall Service Worker Management:
+      // - Respects user's '無 SW 直連' bypass mode (unregisters SW so iOS never spawns SW process on cold launch!)
+      // - Uses updateViaCache: 'all' so iOS never forces an overseas network check on cold start!
       if ('serviceWorker' in navigator) {
-        const registerSW = () => {
-          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
-        };
-        if (hadFreshUpdateParam || !navigator.serviceWorker.controller) {
-          requestAnimationFrame(() => setTimeout(registerSW, 30));
+        if (disableSwMode) {
+          navigator.serviceWorker.getRegistrations()
+            .then((regs) => Promise.all(regs.map((r) => r.unregister().catch(() => {}))))
+            .catch(() => {});
+        } else {
+          const needsSwUpgrade = localStorage.getItem(STORAGE_KEYS.swMigrated) !== '1';
+          const registerSW = () => {
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'all' })
+              .then(() => { try { localStorage.setItem(STORAGE_KEYS.swMigrated, '1'); } catch (e) {} })
+              .catch(() => {});
+          };
+          if (hadFreshUpdateParam || !navigator.serviceWorker.controller || needsSwUpgrade) {
+            requestAnimationFrame(() => setTimeout(registerSW, 30));
+          }
         }
       }
 
