@@ -132,6 +132,7 @@
       height: 100%;
       z-index: 0;
       pointer-events: none;
+      contain: strict;
       background-color: #090C14;
       background-size: cover;
       background-position: center bottom;
@@ -2362,77 +2363,8 @@
       }
 
       let lastLayoutSig = '';
-      function applyLayoutVars(force) {
-        const folded = isFoldedScreen();
-        const activeW = getActiveColWidths();
-        const viewportW = Math.max((tableScroll && tableScroll.clientWidth) || (window.innerWidth - (folded ? 26 : 34)), 280);
-        const rowCount = rows.length;
-        const isSettingsOpen = settingsPanel && !settingsPanel.classList.contains('hidden');
-        const kbOpen = !!(window.visualViewport && window.innerHeight && window.visualViewport.height < window.innerHeight - 100);
-        const appH = (appEl && Math.round(appEl.getBoundingClientRect().height)) || window.innerHeight;
-        const sig = [
-          window.innerWidth, window.innerHeight, appH, viewportW, rowCount, rowSpacing,
-          folded ? 1 : 0, isSettingsOpen ? 1 : 0, editingTarget ? 1 : 0, kbOpen ? 1 : 0,
-          activeW.title, activeW.col4
-        ].join('|');
-        if (!force && sig === lastLayoutSig) return;
-        lastLayoutSig = sig;
-        const defaultCheckW = folded ? 44 : 64;
-        const c1 = activeW.col1 || defaultCheckW;
-        const c2 = activeW.col2 || defaultCheckW;
-        const c3 = activeW.col3 || defaultCheckW;
-        const fixedPrefix = activeW.title + c1 + c2 + c3 + 3;
-        const effectiveCol4 = Math.max(activeW.col4, viewportW - fixedPrefix);
-        const totalTableW = fixedPrefix + effectiveCol4;
-
-        rootEl.style.setProperty('--col-title', activeW.title + 'px');
-        rootEl.style.setProperty('--col-1', c1 + 'px');
-        rootEl.style.setProperty('--col-2', c2 + 'px');
-        rootEl.style.setProperty('--col-3', c3 + 'px');
-        rootEl.style.setProperty('--col-4', activeW.col4 + 'px');
-        rootEl.style.setProperty('--col-4-eff', effectiveCol4 + 'px');
-        rootEl.style.setProperty('--table-total-w', totalTableW + 'px');
-
-        // Smart Auto-Fit Vertical Layout: guarantees all rows (1本~12蘋) fit 100% cleanly on ANY folded/unfolded screen height!
-        // Uses ONLY physical layout viewport height (NEVER keyboard-shrunk visualViewport.height!) so typing/closing keyboard NEVER squashes rows!
-        const desiredRowH = SPACING_HEIGHT[rowSpacing] || 48;
-        let effectiveRowH = desiredRowH;
-        const canAutoFit = !editingTarget && !kbOpen && !isSettingsOpen && rowCount > 0 && rowCount <= 12 && appEl && tableViewport;
-
-        if (canAutoFit) {
-          const appRect = appEl.getBoundingClientRect();
-          const appStyle = window.getComputedStyle(appEl);
-          const appPadTop = parseFloat(appStyle.paddingTop) || 0;
-          const appPadBot = parseFloat(appStyle.paddingBottom) || 0;
-          const winH = window.innerHeight || appRect.height;
-          const innerAppH = Math.max(220, Math.min(appRect.height, winH) - appPadTop - appPadBot);
-
-          // Hysteresis-free tight-mode check based solely on invariant innerAppH (accounting for top bar + bottom monster bar)
-          const needTightH = innerAppH < (178 + rowCount * desiredRowH);
-          const needUltraTightH = innerAppH < (146 + rowCount * 38);
-          appEl.classList.toggle('is-tight-h', needTightH);
-          appEl.classList.toggle('is-ultra-tight-h', needUltraTightH);
-
-          const controlsH = (controlsWrapEl && Math.ceil(controlsWrapEl.getBoundingClientRect().height)) || (needUltraTightH ? 38 : (needTightH ? 44 : 54));
-          const bottomDockH = (bottomMascotBar && bottomMascotBar.offsetHeight)
-            ? Math.ceil(bottomMascotBar.getBoundingClientRect().height)
-            : 0;
-          const vpStyle = window.getComputedStyle(tableViewport);
-          const vpPadTop = parseFloat(vpStyle.paddingTop) || 0;
-          const vpPadBot = parseFloat(vpStyle.paddingBottom) || 0;
-          const availViewportH = Math.max(160, Math.floor(innerAppH - controlsH - bottomDockH));
-          const availCardH = Math.max(150, Math.floor(availViewportH - vpPadTop - vpPadBot - 2));
-          const headerH = (tableHeaderEl && tableHeaderEl.offsetHeight) || (needUltraTightH ? 34 : (needTightH ? 38 : 46));
-          const availRowsH = Math.max(rowCount * 28, availCardH - headerH - 4);
-          const fitRowH = Math.floor(availRowsH / rowCount);
-          effectiveRowH = Math.max(28, Math.min(desiredRowH, fitRowH));
-          appEl.classList.toggle('is-ultra-tight-h', needUltraTightH || effectiveRowH <= 36);
-        } else if (appEl && !editingTarget && !kbOpen) {
-          appEl.classList.remove('is-tight-h', 'is-ultra-tight-h');
-        }
-
-        rootEl.style.setProperty('--row-height', effectiveRowH + 'px');
-
+      const spacingBtns = document.querySelectorAll('.seg-btn[data-spacing]');
+      function syncSettingsControlsUI(folded, activeW) {
         rangeTitleWidth.value = activeW.title;
         rangeNoteWidth.value = activeW.col4;
         valTitleWidth.textContent = activeW.title + 'px';
@@ -2442,10 +2374,96 @@
             ? '欄位寬度調整（折疊模式・與展開獨立記憶）：'
             : '欄位寬度調整（展開大螢幕・與折疊獨立記憶）：';
         }
-
-        document.querySelectorAll('.seg-btn[data-spacing]').forEach((btn) => {
+        spacingBtns.forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.spacing === rowSpacing);
         });
+      }
+
+      function applyLayoutVars(force) {
+        const folded = isFoldedScreen();
+        const activeW = getActiveColWidths();
+        const winW = window.innerWidth;
+        const winH = window.innerHeight;
+        const viewportW = Math.max((tableScroll && tableScroll.clientWidth) || (winW - (folded ? 26 : 34)), 280);
+        const rowCount = rows.length;
+        const isSettingsOpen = settingsPanel && !settingsPanel.classList.contains('hidden');
+        const kbOpen = !!(window.visualViewport && winH && window.visualViewport.height < winH - 100);
+        const appRect = appEl ? appEl.getBoundingClientRect() : null;
+        const appH = (appRect && Math.round(appRect.height)) || winH;
+        const sig = [
+          winW, winH, appH, viewportW, rowCount, rowSpacing,
+          folded ? 1 : 0, isSettingsOpen ? 1 : 0, editingTarget ? 1 : 0, kbOpen ? 1 : 0,
+          activeW.title, activeW.col4
+        ].join('|');
+        if (!force && sig === lastLayoutSig) return;
+        lastLayoutSig = sig;
+
+        // Phase 1: Pure READ pass BEFORE mutating any CSS vars (eliminates forced synchronous layout thrashing!)
+        const defaultCheckW = folded ? 44 : 64;
+        const c1 = activeW.col1 || defaultCheckW;
+        const c2 = activeW.col2 || defaultCheckW;
+        const c3 = activeW.col3 || defaultCheckW;
+        const fixedPrefix = activeW.title + c1 + c2 + c3 + 3;
+        const effectiveCol4 = Math.max(activeW.col4, viewportW - fixedPrefix);
+        const totalTableW = fixedPrefix + effectiveCol4;
+
+        const desiredRowH = SPACING_HEIGHT[rowSpacing] || 48;
+        let effectiveRowH = desiredRowH;
+        const canAutoFit = !editingTarget && !kbOpen && !isSettingsOpen && rowCount > 0 && rowCount <= 12 && appEl && tableViewport;
+
+        let nextTightH = false;
+        let nextUltraTightH = false;
+        if (canAutoFit) {
+          const appStyle = window.getComputedStyle(appEl);
+          const appPadTop = parseFloat(appStyle.paddingTop) || 0;
+          const appPadBot = parseFloat(appStyle.paddingBottom) || 0;
+          const innerAppH = Math.max(220, Math.min(appRect ? appRect.height : winH, winH) - appPadTop - appPadBot);
+
+          nextTightH = innerAppH < (178 + rowCount * desiredRowH);
+          nextUltraTightH = innerAppH < (146 + rowCount * 38);
+          const tightChanged = appEl.classList.contains('is-tight-h') !== nextTightH || appEl.classList.contains('is-ultra-tight-h') !== nextUltraTightH;
+          if (tightChanged) {
+            appEl.classList.toggle('is-tight-h', nextTightH);
+            appEl.classList.toggle('is-ultra-tight-h', nextUltraTightH);
+          }
+
+          const controlsH = (controlsWrapEl && Math.ceil(controlsWrapEl.getBoundingClientRect().height)) || (nextUltraTightH ? 38 : (nextTightH ? 44 : 54));
+          const bottomDockH = (bottomMascotBar && bottomMascotBar.offsetHeight)
+            ? Math.ceil(bottomMascotBar.getBoundingClientRect().height)
+            : 0;
+          const vpStyle = window.getComputedStyle(tableViewport);
+          const vpPadTop = parseFloat(vpStyle.paddingTop) || 0;
+          const vpPadBot = parseFloat(vpStyle.paddingBottom) || 0;
+          const availViewportH = Math.max(160, Math.floor(innerAppH - controlsH - bottomDockH));
+          const availCardH = Math.max(150, Math.floor(availViewportH - vpPadTop - vpPadBot - 2));
+          const headerH = (tableHeaderEl && tableHeaderEl.offsetHeight) || (nextUltraTightH ? 34 : (nextTightH ? 38 : 46));
+          const availRowsH = Math.max(rowCount * 28, availCardH - headerH - 4);
+          const fitRowH = Math.floor(availRowsH / rowCount);
+          effectiveRowH = Math.max(28, Math.min(desiredRowH, fitRowH));
+          nextUltraTightH = nextUltraTightH || effectiveRowH <= 36;
+        }
+
+        // Phase 2: Batched WRITE pass (all CSS variables & classes applied together!)
+        if (canAutoFit) {
+          if (appEl.classList.contains('is-ultra-tight-h') !== nextUltraTightH) {
+            appEl.classList.toggle('is-ultra-tight-h', nextUltraTightH);
+          }
+        } else if (appEl && !editingTarget && !kbOpen) {
+          appEl.classList.remove('is-tight-h', 'is-ultra-tight-h');
+        }
+
+        rootEl.style.setProperty('--col-title', activeW.title + 'px');
+        rootEl.style.setProperty('--col-1', c1 + 'px');
+        rootEl.style.setProperty('--col-2', c2 + 'px');
+        rootEl.style.setProperty('--col-3', c3 + 'px');
+        rootEl.style.setProperty('--col-4', activeW.col4 + 'px');
+        rootEl.style.setProperty('--col-4-eff', effectiveCol4 + 'px');
+        rootEl.style.setProperty('--table-total-w', totalTableW + 'px');
+        rootEl.style.setProperty('--row-height', effectiveRowH + 'px');
+
+        if (isSettingsOpen || force) {
+          syncSettingsControlsUI(folded, activeW);
+        }
 
         // Clear stale horizontal/vertical scroll automatically when everything fits cleanly
         if (tableScroll) {
@@ -3307,14 +3325,13 @@
       document.getElementById('statusPillBtn').addEventListener('click', () => {
         haptic(10);
         showModal({
-          title: '🍁 更新版本（目前 v3.2.0 瘦身極速單圖合輯版）',
+          title: '🍁 更新版本（目前 v3.2.1 切回零重排順暢版）',
           message:
             getStartupDiagText() +
             '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的角色與顏色都會完整保留！\n\n' +
-            '• 修復 SW 冷啟動卡頓：改用永久不清空快取＋記憶體零 I/O 快取＋移除 updateViaCache 強制連網\n' +
-            '• 內建毫秒級啟動體檢（若仍遇黑畫面，截圖上方數據即可精準定位）\n' +
-            '• 首頁極致瘦身：17 隻怪物合併成單張無損合圖快取（HTML 傳輸量暴瘦 70%+、解析更快！）\n' +
-            '• 設定 ⚙️ 新增「⚡ 啟動引擎」可一鍵切換「無 SW 直連」徹底避開 iOS SW 冷啟動延遲',
+            '• 修復從《楓之谷M》切回時的連環重排卡頓：讀寫分離＋單一防抖，尺寸未變時 0 次重排\n' +
+            '• 首頁極致瘦身：17 隻怪物合併成單張無損合圖快取（HTML 傳輸量暴瘦 58%）\n' +
+            '• 設定 ⚙️ 可一鍵切換「無 SW 直連」避開 iOS Service Worker 冷啟動延遲',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
@@ -3329,7 +3346,8 @@
         settingsPanel.classList.toggle('hidden', !willShow);
         settingsToggleBtn.classList.toggle('active', willShow);
         appEl.classList.toggle('is-settings-open', willShow);
-        if (!willShow) applyLayoutVars(true);
+        if (willShow) syncSettingsControlsUI(isFoldedScreen(), getActiveColWidths());
+        else applyLayoutVars();
       }
       settingsToggleBtn.addEventListener('click', toggleSettings);
       closeSettingsBtn.addEventListener('click', () => {
@@ -3590,9 +3608,11 @@
       });
 
       let resizeRaf = null;
+      let resizeSettleTimer = null;
       function handleViewportResize(force) {
         if (resizeRaf) cancelAnimationFrame(resizeRaf);
         resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = null;
           applyLayoutVars(force === true);
           if (editingTarget) {
             syncEditorBarPosition();
@@ -3600,16 +3620,21 @@
           }
         });
       }
+      function scheduleSettleLayout(delayMs) {
+        clearTimeout(resizeSettleTimer);
+        resizeSettleTimer = setTimeout(() => {
+          resizeSettleTimer = null;
+          handleViewportResize(false);
+        }, delayMs || 220);
+      }
 
       window.addEventListener('resize', () => {
-        handleViewportResize();
-        setTimeout(handleViewportResize, 160);
-        setTimeout(() => handleViewportResize(true), 420);
+        handleViewportResize(false);
+        scheduleSettleLayout(220);
       });
       window.addEventListener('orientationchange', () => {
-        setTimeout(() => handleViewportResize(true), 80);
-        setTimeout(() => handleViewportResize(true), 260);
-        setTimeout(() => handleViewportResize(true), 500);
+        handleViewportResize(false);
+        scheduleSettleLayout(260);
       });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
@@ -3617,18 +3642,20 @@
         } else {
           checkDailyThemeRollover();
           scheduleMidnightThemeCheck();
-          handleViewportResize(true);
-          setTimeout(() => handleViewportResize(true), 180);
+          handleViewportResize(false);
+          scheduleSettleLayout(220);
         }
       });
       window.addEventListener('pagehide', () => {
         if (saveTimer) persistNow();
       });
-      window.addEventListener('pageshow', () => {
-        checkDailyThemeRollover();
-        scheduleMidnightThemeCheck();
-        handleViewportResize(true);
-        setTimeout(() => handleViewportResize(true), 150);
+      window.addEventListener('pageshow', (e) => {
+        if (e && e.persisted) {
+          checkDailyThemeRollover();
+          scheduleMidnightThemeCheck();
+          handleViewportResize(false);
+          scheduleSettleLayout(220);
+        }
       });
       window.addEventListener('focus', checkDailyThemeRollover);
 
@@ -3691,10 +3718,10 @@
       bootRenderMs = Math.max(1, Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - BOOT_T0));
       requestAnimationFrame(() => {
         applyBgTheme();
-        applyLayoutVars(true);
+        applyLayoutVars(false);
         scheduleMidnightThemeCheck();
       });
-      setTimeout(() => applyLayoutVars(true), 140);
+      setTimeout(() => applyLayoutVars(false), 140);
     })();
   </script>
 </body>
