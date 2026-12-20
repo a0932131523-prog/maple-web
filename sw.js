@@ -1,9 +1,11 @@
-// Ultra-Fast Zero-Stall Service Worker (v3.1.0)
+// Ultra-Fast Zero-Stall Service Worker (v3.2.0)
 // - Stable permanent CORE_CACHE ('maple-web-core') so app updates NEVER leave an empty cache window!
 // - In-memory HTML cache (0.1ms warm hit, zero SQLite disk I/O) + single-hop caches.match() cold hit!
+// - Precaches single 17-monster sprite sheet ('mascots-sheet.webp?v=320') into persistent MEDIA_CACHE!
 // - Sanitizes all responses (cleanResponse) to prevent iOS WebKit's redirected-response silent rejection bug!
 const CORE_CACHE = 'maple-web-core';
 const MEDIA_CACHE = 'maple-web-scenes-v280';
+const SPRITE_URL = './mascots-sheet.webp?v=320';
 let memHtmlBytes = null;
 let memHtmlHeaders = null;
 let mediaCacheP = null;
@@ -54,12 +56,20 @@ function fetchWithTimeout(request, ms) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    fetchWithTimeout(new Request('./index.html', { cache: 'reload' }), 7000)
-      .then((res) => {
-        if (res && res.status === 200) return storeCleanHtml(res);
-      })
-      .catch(() => {})
-      .then(() => self.skipWaiting())
+    Promise.all([
+      fetchWithTimeout(new Request('./index.html', { cache: 'reload' }), 7000)
+        .then((res) => {
+          if (res && res.status === 200) return storeCleanHtml(res);
+        })
+        .catch(() => {}),
+      fetchWithTimeout(new Request(SPRITE_URL), 7000)
+        .then((res) => {
+          if (res && res.status === 200 && !res.redirected) {
+            return getMediaCache().then((c) => c.put(SPRITE_URL, res.clone()));
+          }
+        })
+        .catch(() => {})
+    ]).then(() => self.skipWaiting())
   );
 });
 
