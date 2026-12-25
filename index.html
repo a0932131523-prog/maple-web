@@ -1186,13 +1186,16 @@
       align-items: center;
       gap: 8px;
       padding: 2px 2px 0;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .editor-quick-strip::-webkit-scrollbar { display: none; }
     .quick-note-chip {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      padding: 5px 14px;
+      padding: 5px 13px;
       border-radius: 999px;
       background: rgba(42, 139, 242, 0.22);
       border: 1px solid rgba(96, 176, 255, 0.52);
@@ -1206,6 +1209,22 @@
     .quick-note-chip:active {
       transform: scale(0.93);
       background: rgba(42, 139, 242, 0.42);
+    }
+    .quick-note-chip.chip-amber {
+      background: rgba(245, 158, 11, 0.20);
+      border-color: rgba(251, 191, 36, 0.52);
+      color: #FEF3C7;
+    }
+    .quick-note-chip.chip-amber:active {
+      background: rgba(245, 158, 11, 0.38);
+    }
+    .quick-note-chip.chip-mint {
+      background: rgba(16, 185, 129, 0.20);
+      border-color: rgba(52, 211, 153, 0.52);
+      color: #D1FAE5;
+    }
+    .quick-note-chip.chip-mint:active {
+      background: rgba(16, 185, 129, 0.38);
     }
     .editor-color-lbl {
       font-size: 11px;
@@ -1582,14 +1601,18 @@
       }
       #notionEditorBar .editor-input-box {
         flex: 1;
-        min-width: 150px;
+        min-width: 110px;
         padding: 6px 10px;
       }
       #notionEditorBar .editor-color-strip,
       #notionEditorBar .editor-quick-strip {
         flex: 0 0 auto;
         padding: 0;
-        gap: 6px;
+        gap: 5px;
+      }
+      #notionEditorBar .quick-note-chip {
+        padding: 4px 9px;
+        font-size: 12px;
       }
       #notionEditorBar .editor-color-lbl {
         display: none;
@@ -1862,6 +1885,8 @@
         <div id="editorQuickNoteStrip" class="editor-quick-strip hidden">
           <span class="editor-color-lbl">常用</span>
           <button type="button" class="quick-note-chip" data-quick-note="本" onpointerdown="event.preventDefault()">⚡ 本</button>
+          <button type="button" class="quick-note-chip chip-amber" data-quick-note="差本" onpointerdown="event.preventDefault()">⚡ 差本</button>
+          <button type="button" class="quick-note-chip chip-mint" data-quick-note="補" onpointerdown="event.preventDefault()">⚡ 補</button>
         </div>
       </div>
     </div>
@@ -3325,13 +3350,13 @@
       document.getElementById('statusPillBtn').addEventListener('click', () => {
         haptic(10);
         showModal({
-          title: '🍁 更新版本（目前 v3.2.1 切回零重排順暢版）',
+          title: '🍁 更新版本（目前 v3.2.2 常用備註三鍵升級版）',
           message:
             getStartupDiagText() +
             '\n\n按下方「立即更新版本」就會自動抓取最新改好的功能，你記錄的角色與顏色都會完整保留！\n\n' +
+            '• 備註編輯列「常用」新增「⚡ 差本」與「⚡ 補」（連同原本「⚡ 本」共三顆分色快捷鍵，點一下即填！）\n' +
             '• 修復從《楓之谷M》切回時的連環重排卡頓：讀寫分離＋單一防抖，尺寸未變時 0 次重排\n' +
-            '• 首頁極致瘦身：17 隻怪物合併成單張無損合圖快取（HTML 傳輸量暴瘦 58%）\n' +
-            '• 設定 ⚙️ 可一鍵切換「無 SW 直連」避開 iOS Service Worker 冷啟動延遲',
+            '• 首頁極致瘦身：17 隻怪物合併成單張無損合圖快取（HTML 傳輸量暴瘦 58%）',
           buttons: [
             { label: '關閉' },
             { label: '立即更新版本', bold: true, onClick: forceCheckUpdate }
